@@ -1,0 +1,14 @@
+{
+  "id": "clans",
+  "name": "Clans System",
+  "main": "main.js",
+  "commands": [
+    "commands.js"
+  ],
+  "permissions": {
+  "alter": {"group": "owner"},
+	"modify": {"group": "mod"},
+	"broadcast": {"group": "voice"}
+  },
+  "description": "Clan system for Pokemon Showdown"
+}
