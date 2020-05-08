@@ -329,7 +329,7 @@ module.exports = {
     App.logCommandAction(this);
 		let display1 = "<center>" + App.modules.clans.system.nameColor(userData.name, true) + " ha sido nombrado <b>Líder</b> de <b>" + clanUser + "</b>.</center>";
     this.send('/pminfobox ' + this.byIdent.id + ',' + display1, this.room);
-		let display2 = App.modules.clans.system.nameColor(this.byIdent.name, true) + " te ha nombrado <b>Líder</b> de <b>" + clanUser + "</b>.<br>Utiliza el comando .clanshelp para obtener más información.";
+		let display2 = App.modules.clans.system.nameColor(this.byIdent.name, true) + " te ha nombrado <b>Líder</b> de <b>" + clanUser + "</b>.<br>Utiliza el comando " + this.token + "clanshelp para obtener más información.";
     this.send('/pminfobox ' + targetU + ',' + display2, this.room);
   },
 
@@ -369,7 +369,7 @@ module.exports = {
       App.logCommandAction(this);
 			let display1 = "<center>" + App.modules.clans.system.nameColor(userData.name, true) + " ha sido nombrado <b>Sub-Líder</b> de <b>" + clanUser + "</b>.</center>";
       this.send('/pminfobox ' + this.byIdent.id + ',' + display1, this.room);
-			let display2 = App.modules.clans.system.nameColor(this.byIdent.name, true) + " te ha nombrado <b>Sub-Líder</b> de <b>" + clanTarget + "</b>.<br>Utiliza el comando .clanshelp para obtener más información.";
+			let display2 = App.modules.clans.system.nameColor(this.byIdent.name, true) + " te ha nombrado <b>Sub-Líder</b> de <b>" + clanTarget + "</b>.<br>Utiliza el comando " + this.token + "clanshelp para obtener más información.";
       this.send('/pminfobox ' + params[0] + ',' + display2, this.room);
 		}
   },
@@ -408,7 +408,7 @@ module.exports = {
       App.logCommandAction(this);
 			let display1 = "<center>" + App.modules.clans.system.nameColor(userData.name, true) + " ha sido nombrado <b>Oficial</b> de <b>" + clanUser + "</b>.</center>";
       this.send('/pminfobox ' + this.byIdent.id + ',' + display1, this.room);
-			let display2 = App.modules.clans.system.nameColor(this.byIdent.name, true) + " te ha nombrado <b>Oficial</b> de <b>" + clanTarget + "</b>.<br>Utiliza el comando .clanshelp para obtener más información.";
+			let display2 = App.modules.clans.system.nameColor(this.byIdent.name, true) + " te ha nombrado <b>Oficial</b> de <b>" + clanTarget + "</b>.<br>Utiliza el comando " + this.token + "clanshelp para obtener más información.";
       this.send('/pminfobox ' + params[0] + ',' + display2, this.room);
 		}
   },
