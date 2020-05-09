@@ -8,12 +8,12 @@
 
 const Path = require('path');
 const Text = Tools('text');
-const CLAN_COOLDOWN = 3 * 60 * 1000;
-let currenttime = [0, 0, 0];
+const CLAN_COOLDOWN = 2 * 60 * 1000;
+let currenttime = [0, 0];
 
 module.exports = {
     clans: function (App) {
-        if (Date.now() - currenttime[0] < CLAN_COOLDOWN) return this.errorReply("Solo usar este comando cada 3 minutos.");
+        if (Date.now() - currenttime[0] < CLAN_COOLDOWN) return this.errorReply("Solo puedes usar " + this.token + "clans cada 2 minutos.");
         let clansTableTitle = "Liga de Clanes de Pokémon Hispano";
         let target = this.arg.toLowerCase().trim();
         if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
@@ -48,7 +48,7 @@ module.exports = {
     clan: function (App) {
         let autoClan = null;
         let memberClanProfile = null;
-        if (Date.now() - currenttime[1] < CLAN_COOLDOWN) return this.errorReply("Solo usar este comando cada 3 minutos.");
+        if (Date.now() - currenttime[1] < CLAN_COOLDOWN) return this.errorReply("Solo puedes usar " + this.token + "clan cada 2 minutos.");
         let clanMember = "";
         let target = this.arg.toLowerCase().trim();
         if (!target) autoClan = true;
@@ -194,7 +194,7 @@ module.exports = {
         } else {
             App.modules.clans.system.save();
             App.logCommandAction(this);
-            this.restrictReply("Invitación aceptada. Ahora eres miembro del clan" + clanpropio + ".");
+            this.restrictReply("Invitación aceptada. Ahora eres miembro del clan " + clanpropio + ".");
         }
     },
 
@@ -313,7 +313,7 @@ module.exports = {
 
     setlider: 'leader',
     leader: function (App) {
-        if (!this.can('alter', this.room)) return this.replyAccessDenied('alter');
+        if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let target = this.arg.toLowerCase().trim();
         let targetU = Text.toId(target);
         if (!targetU || targetU === '') return this.restrictReply("Usage: " + this.token + "leader member");
@@ -468,30 +468,6 @@ module.exports = {
         }
     },
 
-    lema: function (App) {
-        let permisionClan = null;
-        let target = this.arg.trim();
-        if (!target) return this.restrictReply("Debes especificar un lema o descripción.");
-        let clanUser = App.modules.clans.system.findClanFromMember(this.byIdent.name);
-        if (clanUser) {
-            let clanUserid = Text.toId(clanUser);
-            let iduserwrit = Text.toId(this.byIdent.name);
-            let perminsionvalue = App.modules.clans.system.authMember(clanUserid, iduserwrit);
-            if (perminsionvalue === 3) permisionClan = true;
-            if (!permisionClan && !this.can('modify', this.room)) return null;
-        } else {
-            return null;
-        }
-        let claninfo = App.modules.clans.system.getElementalData(clanUser);
-        if (!App.modules.clans.system.setLema(clanUser, target)) {
-            this.restrictReply("El lema es mayor de 20 caracteres.");
-        } else {
-            App.modules.clans.system.save();
-            App.logCommandAction(this);
-            this.restrictReply("Un nuevo lema para " + clanUser + " ha sido establecido por " + this.byIdent.name + ".");
-        }
-    },
-
     logo: function (App) {
         let permisionClan = null;
         let target = this.arg.trim();
@@ -517,39 +493,27 @@ module.exports = {
     },
 
     call: function (App) {
-        let permisionClan = null;
-        if (Date.now() - currenttime[2] < CLAN_COOLDOWN) return this.errorReply("Solo usar este comando cada 3 minutos.");
-        let target = this.arg.trim();
-        let clanUser = App.modules.clans.system.findClanFromMember(this.byIdent.name);
-        if (clanUser) {
-            let clanUserid = Text.toId(clanUser);
-            let iduserwrit = Text.toId(this.byIdent.name);
-            let perminsionvalue = App.modules.clans.system.authMember(clanUserid, iduserwrit);
-            if (perminsionvalue === 2 || perminsionvalue === 3) permisionClan = true;
-            if (!permisionClan && !this.can('modify', this.room)) return null;
-        } else {
-            return null;
-        }
-        let claninfo = App.modules.clans.system.getElementalData(clanUser);
-        let clanMembers = App.modules.clans.system.getMembers(clanUser);
+        if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
+        let params = this.arg.split(',');
+        if (params.length !== 2) return this.reply("Usage: " + this.token + "call clan, mensaje");
+        let clanMembers = App.modules.clans.system.getMembers(params[0]);
         let targetUser;
         for (let i = 0; i < clanMembers.length; ++i) {
             targetUser = App.userdata.getLastSeen(clanMembers[i]);
             if (targetUser !== null) {
                 let ident = Text.toId(targetUser.name);
-                let display = "(Mensaje de " + App.modules.clans.system.nameColor(this.byIdent.name) + "): " + target;
+                let display = "(Mensaje de " + App.modules.clans.system.nameColor(this.byIdent.name) + "): " + params[1];
                 this.send('/pminfobox ' + ident + ',' + display, this.room);
             }
         }
-        currenttime[2] = Date.now();
         this.restrictReply("Has enviado un mensaje a todos los miembros del clan.");
-        let display = this.byIdent.name + " ha enviado un mensaje a todos los miembros de " + clanUser + ".";
+        let display = this.byIdent.name + " ha enviado un mensaje a todos los miembros de " + params[0] + ".";
         this.send('/modnote ' + display, this.room);
     },
 
     createclan: function (App) {
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
-        let target = this.arg.toLowerCase().trim();
+        let target = this.arg.trim();
         if (target.length < 2) {
             this.reply("El nombre asignado para el clan es demasiado corto.");
         } else {
