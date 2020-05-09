@@ -557,6 +557,7 @@ module.exports = {
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (!params || params.length !== 2) return this.reply("Usage: " + this.token + "setname clan, titulo");
+        params[1] = params[1].trim();
 
         if (!App.modules.clans.system.setCompname(params[0], params[1])) {
             this.reply("El clan no existe o el título es mayor de 80 caracteres.");
@@ -571,6 +572,7 @@ module.exports = {
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (!params || params.length !== 2) return this.reply("Usage: " + this.token + "setlema clan, lema");
+        params[1] = params[1].trim();
 
         if (!App.modules.clans.system.setLema(params[0], params[1])) {
             this.reply("El clan no existe o el lema es mayor de 80 caracteres.");
