@@ -8,6 +8,7 @@
 
 const Path = require('path');
 const Text = Tools('text');
+const Hastebin = Tools('hastebin');
 const CLAN_COOLDOWN = 2 * 60 * 1000;
 let currenttime = [0, 0];
 
@@ -670,5 +671,29 @@ module.exports = {
         this.restrictReply(this.byIdent.name + " ha reiniciado el Ranking de Clanes.");
         let display = "Ranking de Clanes reiniciado por " + this.byIdent.name + ".";
         this.send('/modnote ' + display, this.room);
+    },
+
+    clansdatahastebin: function (App) {
+        if (!this.isExcepted()) return;
+        let clandata = App.modules.clans.system.clans;
+        let clans = App.modules.clans.system.getClansList();
+        let names = Object.keys(clans);
+        if (!clandata || Object.keys(clandata).length === 0) {
+            return this.pmReply("No hay datos de clanes en este momento.");
+        }
+        let text = '';
+        text += 'Datos de clanes:\n\n';
+        let ClanData = Object.keys(clans).sort();
+        for (let i = 0; i < names.length; i++) {
+            text += JSON.stringify(App.modules.clans.system.clans[ClanData[i]]) + '\n';
+        }
+
+        Hastebin.upload(text, function (link, err) {
+            if (err) {
+                this.pmReply("Error de subida. Inténtalo de nuevo más tarde.");
+            } else {
+                this.pmReply(link);
+            }
+        }.bind(this));
     },
 };
