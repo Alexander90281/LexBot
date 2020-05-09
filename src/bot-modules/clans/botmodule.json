@@ -6,7 +6,7 @@
     "commands.js"
   ],
   "permissions": {
-  "alter": {"group": "owner"},
+	"alter": {"group": "owner"},
 	"modify": {"group": "mod"},
 	"broadcast": {"group": "voice"}
   },
