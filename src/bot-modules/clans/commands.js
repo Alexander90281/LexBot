@@ -95,7 +95,7 @@ module.exports = {
                 medalsClan += '<img id="' + u + '" src="' + encodeURI(clan.medals[u].logo) + '" width="16" title="' + Text.escapeHTML(clan.medals[u].desc) + '" />&nbsp;&nbsp;';
             }
         }
-        let display = '<div class="fichaclan"> <hr> <center><big><big><b><font size="3"><font color="#EE3131">' + Text.escapeHTML(clanTitle) + '</font></font></b></big></big> </center> <hr> <center> <br><img src="' + encodeURI(clan.logo) + '" width="128" height="128"></center> <br> <center> <button name="send" value="' + this.token + 'clans points" title="Ranking"><i class="fa fa-list-ol"></i> <strong>Ranking</strong></button> | <button name="send" value="' + this.token + 'clanmembers ' + Text.escapeHTML(App.modules.clans.system.getClanName(target)) + '" title="Miembros y Autoridades"><i class="fa fa-users"></i> <strong>Miembros</strong></button> | <button name="send" value="' + this.token + 'clanmedals ' + Text.escapeHTML(App.modules.clans.system.getClanName(target)) + '" title="Trofeos y Medallas"><i class="fa fa-trophy"></i> <strong>Logros</strong></button> </center> <hr> <center><b>Prestigio</b>: <font color="green"><b>' + clan.rating + '</b></font> <br>(<b>' + (clan.wins + clan.losses + clan.draws) + '</b> Guerras, <font color="green"><b>' + clan.wins + '</b></font> Triunfos, <b>' + clan.draws + '</b> Empates, <font color="red"><b>' + clan.losses + '</b></font> Derrotas)</center> <hr> <center><i>"' + Text.escapeHTML(clan.lema) + '."</i></center> <hr> </div>';
+        let display = '<div class="fichaclan"> <hr> <center><big><big><b><font size="3"><font color="#EE3131">' + Text.escapeHTML(clanTitle) + '</font></font></b></big></big> </center> <hr> <center> <br><img src="' + encodeURI(clan.logo) + '" width="128" height="128"></center> <br> <center> <button name="send" value="' + this.token + 'clanmembers ' + Text.escapeHTML(App.modules.clans.system.getClanName(target)) + '" title="Miembros y Autoridades"><i class="fa fa-users"></i> <strong>Miembros</strong></button> | <button name="send" value="' + this.token + 'clanmedals ' + Text.escapeHTML(App.modules.clans.system.getClanName(target)) + '" title="Trofeos y Medallas"><i class="fa fa-trophy"></i> <strong>Logros</strong></button> </center> <hr> <center><b>Prestigio</b>: <font color="green"><b>' + clan.rating + '</b></font> <br>(<b>' + (clan.wins + clan.losses + clan.draws) + '</b> Guerras, <font color="green"><b>' + clan.wins + '</b></font> Triunfos, <b>' + clan.draws + '</b> Empates, <font color="red"><b>' + clan.losses + '</b></font> Derrotas)</center> <hr> <center><i>"' + Text.escapeHTML(clan.lema) + '."</i></center> <hr> </div>';
         currenttime[1] = Date.now();
         this.send('/addhtmlbox ' + display, this.room);
     },
@@ -468,30 +468,6 @@ module.exports = {
         }
     },
 
-    logo: function (App) {
-        let permisionClan = null;
-        let target = this.arg.trim();
-        if (!target) return this.restrictReply("Debes especificar un logo.");
-        let clanUser = App.modules.clans.system.findClanFromMember(this.byIdent.name);
-        if (clanUser) {
-            let clanUserid = Text.toId(clanUser);
-            let iduserwrit = Text.toId(this.byIdent.name);
-            let perminsionvalue = App.modules.clans.system.authMember(clanUserid, iduserwrit);
-            if (perminsionvalue === 3) permisionClan = true;
-            if (!permisionClan && !this.can('modify', this.room)) return null;
-        } else {
-            return null;
-        }
-        let claninfo = App.modules.clans.system.getElementalData(clanUser);
-        if (!App.modules.clans.system.setLogo(clanUser, target)) {
-            this.restrictReply("El logo es mayor de 120 caracteres.");
-        } else {
-            App.modules.clans.system.save();
-            App.logCommandAction(this);
-            this.restrictReply("Un nuevo logo para " + clanUser + " ha sido establecido por " + this.byIdent.name + ".");
-        }
-    },
-
     call: function (App) {
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
@@ -593,7 +569,7 @@ module.exports = {
     setlema: function (App) {
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
-        if (!params || params.length !== 2) return this.reply("Usage: " + this.token + "lema clan, lema");
+        if (!params || params.length !== 2) return this.reply("Usage: " + this.token + "setlema clan, lema");
 
         if (!App.modules.clans.system.setLema(params[0], params[1])) {
             this.reply("El clan no existe o el lema es mayor de 80 caracteres.");
@@ -605,9 +581,9 @@ module.exports = {
     },
 
     setlogo: function (App) {
-        if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
+        if (!this.can('alter', this.room)) return this.replyAccessDenied('alter');
         let params = this.arg.split(',');
-        if (!params || params.length !== 2) return this.reply("Usage: " + this.token + "logo clan, imagen");
+        if (!params || params.length !== 2) return this.reply("Usage: " + this.token + "setlogo clan,imagen");
 
         if (!App.modules.clans.system.setLogo(params[0], params[1])) {
             this.reply("El clan no existe o el link del logo es mayor de 120 caracteres.");
@@ -653,7 +629,7 @@ module.exports = {
     setmedal: function (App) {
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
-        if (!params || params.length !== 4) return this.reply("Usage: " + this.token + "setmedal clan, id, imagen, descripción");
+        if (!params || params.length !== 4) return this.reply("Usage: " + this.token + "setmedal clan,id,imagen,descripción");
 
         if (!App.modules.clans.system.addMedal(params[0], params[1], params[2], params[3])) {
             this.reply("El clan no existe o alguno de los datos no es correcto");
