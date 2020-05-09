@@ -583,7 +583,8 @@ module.exports = {
     setlogo: function (App) {
         if (!this.can('alter', this.room)) return this.replyAccessDenied('alter');
         let params = this.arg.split(',');
-        if (!params || params.length !== 2) return this.reply("Usage: " + this.token + "setlogo clan,imagen");
+        if (!params || params.length !== 2) return this.reply("Usage: " + this.token + "setlogo clan, imagen");
+        params[1] = params[1].trim();
 
         if (!App.modules.clans.system.setLogo(params[0], params[1])) {
             this.reply("El clan no existe o el link del logo es mayor de 120 caracteres.");
@@ -629,7 +630,10 @@ module.exports = {
     setmedal: function (App) {
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
-        if (!params || params.length !== 4) return this.reply("Usage: " + this.token + "setmedal clan,id,imagen,descripción");
+        if (!params || params.length !== 4) return this.reply("Usage: " + this.token + "setmedal clan, id, imagen, descripción");
+        params[1] = params[1].trim();
+        params[2] = params[2].trim();
+        params[3] = params[3].trim();
 
         if (!App.modules.clans.system.addMedal(params[0], params[1], params[2], params[3])) {
             this.reply("El clan no existe o alguno de los datos no es correcto");
