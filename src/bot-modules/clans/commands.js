@@ -701,4 +701,42 @@ module.exports = {
             }
         }.bind(this));
     },
+
+    clanshelp: function (App) {
+        if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
+        let display = "<h4>Comandos Generales</h4><details><p><summary><b><font color=green><small>Información</small></font></b></summary><br>";
+        display += "<li><b>" + this.token + "clans</b> - muestra el ranking de clanes.<br>";
+        display += "<li><b>" + this.token + "clan</b> <font color=green>usuario / clan</font> - muestra información del clan de un usuario o de un clan en especifico.<br>";
+        display += "<li><b>" + this.token + "claninvite</b> <font color=green>usuario</font> - invita a un usuario a unirse al clan. (Líder, Sub-Líder, Oficial)<br>";
+        display += "<li><b>" + this.token + "claninvites</b> <font color=green>clan</font> - muestra la lista de invitaciones pendientes de un clan.</li>";
+        display += "<li><b>" + this.token + "clanclearinvites</b> - borra la lista de invitaciones del clan. (Líder)</li>";
+        display += "<li><b>" + this.token + "clanaccept</b> <font color=green>clan</font> - acepta la invitación de un clan.</li>";
+        display += "<li><b>" + this.token + "clanleave</b> - abandona el clan actual.</li>";
+        display += "<li><b>" + this.token + "clanmembers</b> <font color=green>clan</font> - muestra la lista de miembros de un clan.</li>";
+        display += "<li><b>" + this.token + "clanmedals</b> <font color=green>clan</font> - muestra la lista de medallas y trofeos de un clan.</li>";
+        display += "<li><b>" + this.token + "clankick</b> <font color=green>usuario</font> - expulsa a un usuario del clan. (Líder, Sub-Líder)</li><br></details>";
+        display += "<h4>Comandos Administrativos</h4><details><p><summary><b><font color=green><small>Creación</small></font></b></summary><br>";
+        display += "<li><b>" + this.token + "createclan</b> <font color=green>tag</font> - crea un clan. (#, @)</li>";
+        display += "<li><b>" + this.token + "deleteclan</b> <font color=green>tag</font> - borra un clan. (#)</li>";
+        display += "<li><b>" + this.token + "addmember</b> <font color=green>clan, usuario</font> - añade un usuario al clan. (#, @)</li>";
+        display += "<li><b>" + this.token + "removemember</b> <font color=green>clan, usuario</font> - remueve un usuario del clan. (#, @)</li><br></details><br>";
+        display += "<details><p><summary><b><font color=green><small>Personalización</small></font></b></summary><br>";
+        display += "<li><b>" + this.token + "setlogo</b> <font color=green>clan, imagen</font> - añade un logo al clan. (#)</li>";
+        display += "<li><b>" + this.token + "setname</b> <font color=green>clan, nombre completo</font> - añade el nombre completo al clan. (#, @)<br>";
+        display += "<li><b>" + this.token + "setlema</b> <font color=green>clan, lema</font> - añade un lema al clan. (#)</li>";
+        display += "<li><b>" + this.token + "setmedal</b> <font color=green>clan, id, imagen, descripción</font> - añade una medalla al clan. (#, @)</li>";
+        display += "<li><b>" + this.token + "removemedal</b> <font color=green>clan, id</font> - remueve una medalla del clan. (#, @)</li><br></details><br>";
+        display += "<details><p><summary><b><font color=green><small>Rangos</small></font></b></summary><br>";
+        display += "<li><b>" + this.token + "leader</b> <font color=green>miembro</font> - asciende a un miembro de clan a líder. (#)</li>";
+        display += "<li><b>" + this.token + "subleader</b> <font color=green>miembro</font> - asciende a un miembro de clan a sub-líder. (#, @, Líder)</li>";
+        display += "<li><b>" + this.token + "oficial</b> <font color=green>miembro</font> - asciende a un miembro de clan a oficial. (#, @, Líder)</li>";
+        display += "<li><b>" + this.token + "deauth</b> <font color=green>miembro</font> - degrada a un miembro de clan de su autoridad. (#, @, Líder)</li><br></details><br>";
+        display += "<details><p><summary><b><font color=green><small>Otros</small></font></b></summary><br>";
+        display += "<li><b>" + this.token + "call</b> <font color=green>clan</font> - anuncia un mensaje importante a un clan en especifico. (#)</li>";
+        display += "<li><b>" + this.token + "setgxe</b> <font color=green>clan, wins, losses, ties</font> - establece el gxe de un clan. (#, @)</li>";
+        display += "<li><b>" + this.token + "setpoints</b> <font color=green>clan, puntos</font> - establece la puntuación de un clan. (#, @)</li>";
+        display += "<li><b>" + this.token + "resetclanranking</b> - restablece el ranking de clanes. (#)</li>";
+        display += "<li><b>" + this.token + "clansdatahastebin</b> - obtiene los datos del registro de clanes. (#)</li><br></details>";
+        this.send('/addhtmlbox ' + display, this.room);
+    },
 };
