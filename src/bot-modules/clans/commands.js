@@ -173,7 +173,7 @@ module.exports = {
             clanUser = App.modules.clans.system.findClanFromMember(this.byIdent.name);
             App.modules.clans.system.save();
             App.logCommandAction(this);
-            let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + App.modules.clans.system.nameColor(userData.name, true) + "</b>, has sido invitado a unirte al clan <b>" + clanUser + "</b> por <b>" + App.modules.clans.system.nameColor(this.byIdent.name) + "</b>. Usa el siguiente botón en caso de querer unirte a él:<br><br><center><button name=\"send\" value=\"/msg obsidianbot," + this.token + "clanaccept " + clanUser + "\"><strong><font color=green>Aceptar</font></strong></button><br><br></center>";
+            let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + App.modules.clans.system.nameColor(userData.name, true) + "</b>, has sido invitado a unirte al clan <b>" + clanUser + "</b> por <b>" + App.modules.clans.system.nameColor(this.byIdent.name) + "</b>. Usa el siguiente botón en caso de querer unirte a él:<br><br><center><button name=\"send\" value=\"/msg hispanobott," + this.token + "clanaccept " + clanUser + "\"><strong><font color=green>Aceptar</font></strong></button><br><br></center>";
             this.send('/pminfobox ' + params[0] + ',' + display1, this.room);
             let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br>El usuario <b>" + App.modules.clans.system.nameColor(userData.name, true) + "</b> ha sido invitado a unirse al clan.";
             this.send('/pminfobox ' + this.byIdent.id + ',' + display2, this.room);
