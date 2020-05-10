@@ -26,7 +26,7 @@ module.exports = {
             target = "members";
             clansTableTitle = "Lista de Clanes por Miembros";
         }
-        let clansTable = '<br><center><b>' + clansTableTitle + '</b><br></center><table class="clanstable" style=" border-radius: 5px 5px 0 0;" width="100%" border="1" cellspacing="" cellpadding="3" target="_blank"><tr style="background: #35842F; color: #fff;"><td style="border-radius: 5px 0 0 0;"><center><strong>Clan</strong></center></td><td><center><strong>Nombre</strong></center></td><td><center><strong>Miembros</strong></center></td><td><center><strong>Guerras</strong></center></td><td><center><strong>Prestigio</strong></center></td></tr>';
+        let clansTable = '<br><center><b>' + clansTableTitle + '</b><br></center><table class="clanstable" style=" border-radius: 5px 5px 0 0;" width="100%" border="1" cellspacing="" cellpadding="3" target="_blank"><tr style="background: #DB1919; color: #fff;"><td style="border-radius: 5px 0 0 0;"><center><strong>Clan</strong></center></td><td><center><strong>Nombre</strong></center></td><td><center><strong>Miembros</strong></center></td><td><center><strong>Guerras</strong></center></td><td><center><strong>Prestigio</strong></center></td></tr>';
         let clansList = App.modules.clans.system.getClansList(Text.toId(target));
         let auxRating = {};
         let nMembers = 0;
