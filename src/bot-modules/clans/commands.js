@@ -371,9 +371,9 @@ module.exports = {
         } else {
             App.modules.clans.system.save();
             App.logCommandAction(this);
-            let display1 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + App.modules.clans.system.nameColor(userData.name, true) + "</b> ha sido ascendido a rango de <b>Sub-Líder de Clan</b>.";
+            let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + App.modules.clans.system.nameColor(userData.name, true) + "</b> ha sido ascendido a rango de <b>Sub-Líder de Clan</b>.";
             this.send('/pminfobox ' + this.byIdent.id + ',' + display1, this.room);
-            let display2 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + App.modules.clans.system.nameColor(userData.name, true) + "</b>, has sido ascendido a rango de <b>Sub-Líder de Clan</b> en <b>" + clanTarget + "</b> por <b>" + App.modules.clans.system.nameColor(this.byIdent.name) + "</b>.";
+            let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + App.modules.clans.system.nameColor(userData.name, true) + "</b>, has sido ascendido a rango de <b>Sub-Líder de Clan</b> en <b>" + clanUser + "</b> por <b>" + App.modules.clans.system.nameColor(this.byIdent.name) + "</b>.";
             this.send('/pminfobox ' + params[0] + ',' + display2, this.room);
         }
     },
@@ -410,9 +410,9 @@ module.exports = {
         } else {
             App.modules.clans.system.save();
             App.logCommandAction(this);
-            let display1 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + App.modules.clans.system.nameColor(userData.name, true) + "</b> ha sido ascendido a rango de <b>Oficial de Clan</b>.";
+            let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + App.modules.clans.system.nameColor(userData.name, true) + "</b> ha sido ascendido a rango de <b>Oficial de Clan</b>.";
             this.send('/pminfobox ' + this.byIdent.id + ',' + display1, this.room);
-            let display2 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + App.modules.clans.system.nameColor(userData.name, true) + "</b>, has sido ascendido a rango de <b>Oficial de Clan</b> en <b>" + clanTarget + "</b> por <b>" + App.modules.clans.system.nameColor(this.byIdent.name) + "</b>.";
+            let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + App.modules.clans.system.nameColor(userData.name, true) + "</b>, has sido ascendido a rango de <b>Oficial de Clan</b> en <b>" + clanUser + "</b> por <b>" + App.modules.clans.system.nameColor(this.byIdent.name) + "</b>.";
             this.send('/pminfobox ' + params[0] + ',' + display2, this.room);
         }
     },
