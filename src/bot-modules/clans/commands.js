@@ -706,7 +706,7 @@ module.exports = {
 
     clanshelp: function (App) {
         if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
-        let display = "<center><h2>Sistema de Clanes</h2></center>";
+        let display = "<center><font size=4><b>Sistema de Clanes</b></font></center>";
         display += "<h3><font color=green>Comandos Generales</font></h3><details><p><summary><b>Información</b></summary><br>";
         display += "<li><b>" + this.token + "clans</b> - muestra el ranking de clanes.<br>";
         display += "<li><b>" + this.token + "clan</b> <font color=green>usuario / clan</font> - muestra información de un clan o usuario especifico.<br>";
