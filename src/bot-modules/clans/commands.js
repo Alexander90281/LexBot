@@ -9,12 +9,9 @@
 const Path = require('path');
 const Text = Tools('text');
 const Hastebin = Tools('hastebin');
-const CLAN_COOLDOWN = 2 * 60 * 1000;
-let currenttime = [0, 0];
 
 module.exports = {
     clans: function (App) {
-        if (Date.now() - currenttime[0] < CLAN_COOLDOWN) return this.errorReply("Solo puedes usar " + this.token + "clans cada 2 minutos.");
         let clansTableTitle = "Liga de Clanes de Pokémon Hispano";
         let target = this.arg.toLowerCase().trim();
         if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
@@ -42,14 +39,12 @@ module.exports = {
             clansTable += '<tr style="background: radial-gradient(white , aliceblue);"><td><center><b><font color=red>' + Text.escapeHTML(App.modules.clans.system.getClanName(m)) + '</font></b></center></td><td><center><font color=black>' + Text.escapeHTML(auxRating.compname) + '</font></center></td><td><center><font color=black>' + nMembers + '</font></center></td><td><center><font color=black>' + (auxRating.wins + auxRating.losses + auxRating.draws) + '</font></center></td><td><center><font color=green><b>' + auxRating.rating + '</b></font></span></center></td></tr>';
         }
         clansTable += '<br></table><br>';
-        currenttime[0] = Date.now();
         this.send('/addhtmlbox ' + clansTable, this.room);
     },
 
     clan: function (App) {
         let autoClan = null;
         let memberClanProfile = null;
-        if (Date.now() - currenttime[1] < CLAN_COOLDOWN) return this.errorReply("Solo puedes usar " + this.token + "clan cada 2 minutos.");
         let clanMember = "";
         let target = this.arg.toLowerCase().trim();
         if (!target) autoClan = true;
@@ -97,7 +92,6 @@ module.exports = {
             }
         }
         let display = '<br><div class="fichaclan"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #68a ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(102 , 136 , 170 , 0.45)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 14px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; background-color: #E72E2E ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Logo</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 14px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; background-color: #E72E2E ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">' + Text.escapeHTML(clanTitle) + '</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 14px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; background-color: #E72E2E ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Información</th></tr><tr style="border: 1px solid #aaa ; text-align: center ; padding: 4px"><td style="border: 1px solid #aaa ; text-align: center ; padding: 0px ; width: 100px ; background: #ffffff"><br><img src="' + encodeURI(clan.logo) + '" width="80" height="80" style="border-radius: 80px"><br><br></td><td style="border: 1px solid #aaa ; text-align: left ; padding: 7px 8px 8px 6px ; color: black ; background: #ffffff"><b>Record</b><ul><li>Prestigio:<b><font color=green> ' + clan.rating + '</font></b></li><li>Guerras:<b> ' + (clan.wins + clan.losses + clan.draws) + '</b></li><li>Victorias:<b><font color=green> ' + clan.wins + '</font></b></li><li>Empates:<b> ' + clan.draws + '</b></li><li>Derrotas:<font color=red><b> ' + clan.losses + '</b></font></li></ul></td><td style="border: 1px solid #68a ; text-align: center ; padding: 4px ; width: 100px ; background: #ffffff"><button name="send" value="' + this.token + 'clanmembers ' + Text.escapeHTML(App.modules.clans.system.getClanName(target)) + '" title="Autoridades y Miembros"><i class="fa fa-users fa-lg"></i></button> <font color=black>|</font> <button name="send" value="' + this.token + 'clanmedals ' + Text.escapeHTML(App.modules.clans.system.getClanName(target)) + '" title="Medallas y Trofeos"><i class="fa fa-trophy fa-lg"></i></button></td></tr><td style="font-family: &quot;arial&quot; , sans-serif ; font-size: 14px ; font-weight: normal ; border: 1px solid #68a ; text-align: center ; padding: 4px ; text-align: left ; background-color: #E72E2E; color: #fff" colspan="3"><center><i>"' + Text.escapeHTML(clan.lema) + '"</i></center></td></tbody></table><br></div>';
-        currenttime[1] = Date.now();
         this.send('/addhtmlbox ' + display, this.room);
     },
 
@@ -720,7 +714,7 @@ module.exports = {
         display += "<li><b>" + this.token + "clankick</b> <font color=green>usuario</font> - expulsa a un usuario del clan. (Líder, Sub-Líder)</li><br></details>";
         display += "<h3><font color=green>Comandos Administrativos</font></h3><details><p><summary><b>Creación</b></summary><br>";
         display += "<li><b>" + this.token + "createclan</b> <font color=green>tag</font> - crea un clan. (#, @)</li>";
-        display += "<li><b>" + this.token + "deleteclan</b> <font color=green>tag</font> - borra un clan. (#)</li>";
+        display += "<li><b>" + this.token + "clandelete</b> <font color=green>tag</font> - borra un clan. (#)</li>";
         display += "<li><b>" + this.token + "addmember</b> <font color=green>clan, usuario</font> - añade un usuario al clan. (#, @)</li>";
         display += "<li><b>" + this.token + "removemember</b> <font color=green>clan, usuario</font> - remueve un usuario del clan. (#, @)</li><br></details><br>";
         display += "<details><p><summary><b>Personalización</b></summary><br>";
