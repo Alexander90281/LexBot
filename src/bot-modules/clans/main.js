@@ -381,11 +381,11 @@ class Clan {
         }
         return list;
     }
-    
+
     getMedalNumber(target) {
-      let clanId = Text.toId(target);
-      let num = Object.keys(this.clans[clanId].medals).length;
-      return num;
+        let clanId = Text.toId(target);
+        let num = Object.keys(this.clans[clanId].medals).length;
+        return num;
     }
 
     addMember(clan, user) {
