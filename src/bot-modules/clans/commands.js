@@ -9,7 +9,7 @@
 const Path = require('path');
 const Text = Tools('text');
 const Hastebin = Tools('hastebin');
-const botname = 'mimieux';
+const botname = 'phbot';
 
 module.exports = {
     clans: function (App) {
