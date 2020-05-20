@@ -3,7 +3,8 @@
   "name": "Clans System",
   "main": "main.js",
   "commands": [
-    "commands.js"
+    "wars/commands.js",
+    "clan/commands.js"
   ],
   "permissions": {
 	"alter": {"group": "owner"},
