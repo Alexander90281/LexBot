@@ -78,7 +78,7 @@ exports.setup = function (App) {
         for (let i in wars) {
             if (Text.toId(wars[i].teamA) === clanId || Text.toId(wars[i].teamB) === clanId) return i;
         }
-        return false;
+        return null;
     };
 
     exports.getTourData = function (room) {
@@ -126,7 +126,7 @@ exports.setup = function (App) {
         return Object.keys(avaliableMembers);
     };
 
-    exports.newTeamTour = function (room, type, format, size, teamA, teamB, custom = false, authA, authB) {
+    exports.newTeamTour = function (room, type, format, size, teamA, teamB, custom = null, authA, authB) {
         let roomId = Text.toId(room);
         wars[roomId] = {
             teamA: teamA,
@@ -306,7 +306,7 @@ exports.setup = function (App) {
         } else if (avaliableMembersA.length < avaliableMembersB.length) {
             wars[roomId].teamWithByes = wars[roomId].teamB;
         } else {
-            wars[roomId].teamWithByes = false;
+            wars[roomId].teamWithByes = null;
         }
         for (let m = memberCount; m < totalMemberCount; ++m) {
             if (avaliableMembersA.length > avaliableMembersB.length) byes[Text.toId(avaliableMembersA[m])] = 1;
@@ -383,7 +383,7 @@ exports.setup = function (App) {
         clans.logWarData(wars[roomId].teamA, wars[roomId].teamB, scoreA, scoreB, wars[roomId].type, wars[roomId].format, addpoints['A'], wars[roomId].tourRound);
         clans.logWarData(wars[roomId].teamB, wars[roomId].teamA, scoreB, scoreA, wars[roomId].type, wars[roomId].format, addpoints['B'], wars[roomId].tourRound);
         exports.endTeamTour(roomId);
-        return (viewTourStatus(roomId) + htmlEndTour);
+        return (exports.viewTourStatus(roomId) + htmlEndTour);
     };
 
     exports.isRoundEnded = function (room) {

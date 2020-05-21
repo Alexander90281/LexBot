@@ -240,7 +240,7 @@ module.exports = {
                 } else {
                     return this.reply("El usuario por el que reemplazas debe estar conectado.");
                 }
-                for (let b in this.wars[roomId].byes) {
+                for (let b in wars[roomId].byes) {
                     if (Text.toId(userb) === b) return this.errorReply("No puedes reemplazar por un usuario que pasó de ronda.");
                 }
                 let err5 = wars.replaceParticipant(roomId, params[1], params[2]);
@@ -258,7 +258,7 @@ module.exports = {
                 let matchupId = wars.findMatchup(roomId, params[1]);
                 if (!wars.invalidate(roomId, matchupId)) return this.reply("No se pudo invalidar el resultado. Puede que aún no se haya establecido ningún resultado.");
                 wars.invalidate(roomId, matchupId);
-                wars.writeWarDat();
+                wars.writeWarData();
                 App.logCommandAction(this);
                 let display7 = this.byIdent.name + ' ha invalidado la batalla entre ' + tourData5.matchups[matchupId].from + ' y ' + tourData5.matchups[matchupId].to + '.';
                 this.send("/modnote " + display7, this.room);
