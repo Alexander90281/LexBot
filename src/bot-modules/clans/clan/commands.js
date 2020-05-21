@@ -12,6 +12,7 @@ const Hastebin = Tools('hastebin');
 const botname = 'phbot';
 
 const clanes = require('./clan.js');
+const wars = require('../wars/war.js');
 
 module.exports = {
     clans: function (App) {
@@ -205,6 +206,11 @@ module.exports = {
         if (!clanUser) {
             return this.restrictReply("No perteneces a ningún clan.");
         }
+        let currentWar = wars.findClan(clanUser);
+        if (currentWar) {
+            let currentWarParticipants = wars.getTourData(currentWar);
+            if (currentWarParticipants.teamAMembers[Text.toId(this.byIdent.name)] || currentWarParticipants.teamBMembers[Text.toId(this.byIdent.name)]) return this.reply("No puedes salir del clan si estabas participando en una war.");
+        }
         if (!clanes.removeMember(clanUser, this.byIdent.name)) {
             this.restrictReply("Error al intentar salir del clan.");
         } else {
@@ -230,6 +236,11 @@ module.exports = {
             if (perminsionValue >= 2 && clanTarget === clanUser) permisionClan = true;
         }
         if (!permisionClan && !this.can('modify', this.room)) return;
+        let currentWar = wars.findClan(clanTarget);
+        if (currentWar) {
+            let currentWarParticipants = wars.getTourData(currentWar);
+            if (currentWarParticipants.teamAMembers[Text.toId(params[0])] || currentWarParticipants.teamBMembers[Text.toId(params[0])]) return this.reply("No puedes expulsar del clan si el miembro estaba participando en una guerra.");
+        }
         let userk = params[0].toLowerCase().trim();
         if (!clanTarget) {
             return this.restrictReply("El usuario no existe o no pertenece a ningún clan.");

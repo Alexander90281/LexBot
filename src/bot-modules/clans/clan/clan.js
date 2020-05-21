@@ -80,7 +80,7 @@ exports.getClansList = function (order) {
             }
             if (actualclanId) {
                 returnData[actualclanId] = 1;
-                actualclanId = false;
+                actualclanId = null;
                 actualMembers = -1;
             }
         }
@@ -187,7 +187,7 @@ exports.clancreate = function (name) {
         logo: "",
         lema: "Lema no establecido",
         medals: {},
-        searchingWar: false,
+        searchingWar: null,
         bank: 0,
         shield: 0,
         boost: [0, 0, 0],
@@ -202,6 +202,7 @@ exports.clandelete = function (name) {
     }
 
     delete clans[id];
+    if (warLog[id]) delete warLog[id];
 
     return true;
 };
@@ -609,6 +610,7 @@ exports.setWarResult = function (clanA, clanB, scoreA, scoreB, warStyle, warSize
     clans[clanBId].rating += (addPoints['B']);
     if (clans[clanAId].rating < 1000) clans[clanAId].rating = 1000;
     if (clans[clanBId].rating < 1000) clans[clanBId].rating = 1000;
+    exports.writeClanData();
 
     return addPoints;
 };
@@ -681,8 +683,8 @@ exports.expirationBoost = function (clan) {
     let uses = boost[2];
 
     if (Date.now() - date < (48 * 60 * 60 * 1000)) {
-        if (uses > 0) return false;
-        return false;
+        if (uses > 0) return null;
+        return null;
     }
     clans[clan].boost = [0, 0, 0];
     exports.writeClanData();
