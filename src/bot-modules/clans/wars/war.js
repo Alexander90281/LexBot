@@ -239,6 +239,8 @@ exports.setup = function (App) {
         if (!wars[roomId].teamAMembers[userId] && !wars[roomId].teamBMembers[userId]) return 'No estabas inscrito en la guerra.';
         if (wars[roomId].tourRound !== 0) {
             if (!exports.dqTeamTour(room, user, 'cmd')) return 'Ya habías sido descalificado o pasado a la siguiente ronda';
+            let disp = '<b>' + user + '</b> se ha autodescalificado de la guerra.';
+            App.bot.sendTo(roomId, '/addhtmlbox ' + disp);
             if (exports.isRoundEnded(roomId)) {
                 exports.autoEnd(roomId);
             }
@@ -315,7 +317,8 @@ exports.setup = function (App) {
         wars[roomId].matchups = matchups;
         wars[roomId].byes = byes;
         ++wars[roomId].tourRound;
-        return exports.viewTourStatus(roomId);
+        let disp = exports.viewTourStatus(roomId);
+        App.bot.sendTo(roomId, '/addhtmlbox ' + disp);
     };
 
     exports.autoEnd = function (room) {
@@ -367,6 +370,8 @@ exports.setup = function (App) {
             wars[roomId].teamBMembers = {};
             wars[roomId].teamBMembers[Text.toId(wars[roomId].authB)] = 1;
             ++wars[roomId].tourRound;
+            let disp = exports.viewTourStatus(roomId);
+            App.bot.sendTo(roomId, '/addhtmlbox ' + disp);
             return;
         }
         //raw of end
