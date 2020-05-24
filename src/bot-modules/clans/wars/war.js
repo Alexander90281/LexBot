@@ -98,7 +98,6 @@ exports.setup = function (App) {
             size: wars[roomId].size,
             type: wars[roomId].type,
             tourRound: wars[roomId].tourRound,
-            customTour: wars[roomId].custom,
         };
         return data;
     };
@@ -126,7 +125,7 @@ exports.setup = function (App) {
         return Object.keys(avaliableMembers);
     };
 
-    exports.newTeamTour = function (room, type, format, size, teamA, teamB, custom = null, authA, authB) {
+    exports.newTeamTour = function (room, type, format, size, teamA, teamB, authA, authB) {
         let roomId = Text.toId(room);
         wars[roomId] = {
             teamA: teamA,
@@ -142,7 +141,6 @@ exports.setup = function (App) {
             size: parseInt(size),
             type: Text.toId(type),
             tourRound: 0,
-            custom: custom,
         };
         return true;
     };
@@ -198,7 +196,7 @@ exports.setup = function (App) {
         }
         for (let n = 0; n < wars[roomId].size; ++n) {
             targetUser = App.userdata.getLastSeen(params[n + 1]);
-            if (!targetUser || !targetUser.connected) return Text.toId(params[n + 1]) + ' no existe o no está disponible. Todos los usuarios de la alineacón deben estarlo.';
+            if (!targetUser || targetUser === null) return Text.toId(params[n + 1]) + ' no existe o no está disponible. Todos los usuarios de la alineacón deben estarlo.';
             if (oldLineup[Text.toId(targetUser.name)] || lineup[Text.toId(targetUser.name)]) return Text.toId(params[n + 1]) + ' ya estaba en otro equipo o lo has escrito 2 veces.';
             if (!clans.findClanFromMember(targetUser.name) || Text.toId(clans.findClanFromMember(targetUser.name)) !== targetClan) return Text.toId(params[n + 1]) + ' no pertenece al clan.';
             lineup[Text.toId(targetUser.name)] = 1;
@@ -272,6 +270,7 @@ exports.setup = function (App) {
         }
         wars[roomId].matchups = matchups;
         wars[roomId].tourRound = 1;
+        exports.writeWarData();
         return true;
     };
 

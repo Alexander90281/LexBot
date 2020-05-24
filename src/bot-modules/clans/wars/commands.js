@@ -87,7 +87,7 @@ module.exports = {
                         let display5 = this.byIdent.name + " ha iniciado una Guerra Clásica entre " + Text.toId(params[4]) + " y " + Text.toId(params[5]) + " en " + format + ".";
                         this.send("/modnote " + display5, this.room);
                         let display6 = '<br><hr><center><font size=3><b>¡Ha iniciado una Guerra entre <font color=#048000>' + Text.escapeHTML(params[4]) + "</font> y <font color=#048000>" + Text.escapeHTML(params[5]) + '</font>!</b></font><br><br></center><b>- <font color="#048000">Host:</font></b> ' + this.byIdent.name + '<br><b>- <font color="#048000">Formato:</font></b> ' + format + '<br><b>- <font color="#048000">Modo:</font></b> Clásica<br><b>- <font color="#048000">Capitanes:</font></b> <b>(' + Text.escapeHTML(params[4]) + ')</b> ' + userCapA.name + ' y <b>(' + Text.escapeHTML(params[5]) + ')</b> ' + userCapB.name + '<b><br>- <font color="#048000">Jugadores:</font></b> ' + size + ' vs ' + size + '<br>- <b><font color="#048000">Registro de alineaciones:</font></b> /war reg, Miembro 1, Miembro 2, Miembro 3, ...<br><br><center><button name="send" value="/war rules" title="Click para reglas"><i class="fa fa-wrench " style="color:black"></i> <strong>Rules</strong></button> | <button name="send" value="/war help" title="Click para comandos"><i class="fa fa-gear " style="color:black"></i> <strong>Help </strong></button><hr></center><br><b><font color=red><center>Los miembros han de ser registrados según el orden de Tiers a decidir entre capitanes. Ejemplo: Miembro 1 jugara SM OU, Miembro 2 jugara SM UU...</center></font></b><br>';
-                        this.send("/addhtmlbox " + display3, this.room);
+                        this.send("/addhtmlbox " + display6, this.room);
                         break;
                     default:
                         return this.reply("El modo de guerra ha de ser uno de estos: [standard/total/lineups]");
@@ -116,10 +116,10 @@ module.exports = {
                 if (err) return this.reply(err);
                 let freePlaces = wars.getFreePlaces(roomId);
                 if (freePlaces > 0) {
-                    let display1 = '<b>' + this.byIdent.name + '</b> se ha unido a la guerra. Quedan <b>' + freePlaces + '</b> plazas.';
+                    let display1 = '<b>' + clan.nameColor(this.byIdent.name) + '</b> se ha unido a la guerra. Quedan <b>' + freePlaces + '</b> plazas.';
                     this.send("/addhtmlbox " + display1, this.room);
                 } else {
-                    let display2 = '<b>' + this.byIdent.name + '</b> se ha unido a la guerra. Comienza la guerra!';
+                    let display2 = '<b>' + clan.nameColor(this.byIdent.name) + '</b> se ha unido a la guerra. Comienza la guerra!';
                     this.send("/addhtmlbox " + display2, this.room);
                     wars.startTeamTour(roomId);
                     let view = wars.viewTourStatus(roomId);
@@ -134,7 +134,7 @@ module.exports = {
                 App.logCommandAction(this);
                 if (err1) return this.reply(err1);
                 let freePlaces1 = wars.getFreePlaces(roomId);
-                let display3 = '<b>' + this.byIdent.name + '</b> ha salido de la guerra. Quedan <b>' + freePlaces1 + '</b> plazas.';
+                let display3 = '<b>' + clan.nameColor(this.byIdent.name) + '</b> ha salido de la guerra. Quedan <b>' + freePlaces1 + '</b> plazas.';
                 this.send("/addhtmlbox " + display3, this.room);
                 break;
             case 'auth':
@@ -154,7 +154,7 @@ module.exports = {
                 wars.writeWarData();
                 App.logCommandAction(this);
                 if (err2) return this.reply(err2);
-                let display4 = '(<b>' + this.byIdent.name + '</b> ha cambiado los Capitanes para la guerra.)';
+                let display4 = this.byIdent.name + ' ha cambiado los Capitanes para la guerra.';
                 this.send("/modnote " + display4, this.room);
                 break;
             case 'lineup':
@@ -169,8 +169,8 @@ module.exports = {
                 wars.writeWarData();
                 App.logCommandAction(this);
                 if (err3) return this.reply(err3);
-                if (Text.toId(this.byIdent.name) === Text.toId(tourData2.authA)) disp = ' <b>' + this.byIdent.name + '</b> ha registrado la alineación para el clan <b>' + tourData2.teamA + '</b>.';
-                if (Text.toId(this.byIdent.name) === Text.toId(tourData2.authB)) disp = ' <b>' + this.byident.name + '</b> ha registrado la alineación para el clan <b>' + tourData2.teamB + '</b>.';
+                if (Text.toId(this.byIdent.name) === Text.toId(tourData2.authA)) disp = ' <b>' + clan.nameColor(this.byIdent.name) + '</b> ha registrado la alineación para el clan <b>' + tourData2.teamA + '</b>.';
+                if (Text.toId(this.byIdent.name) === Text.toId(tourData2.authB)) disp = ' <b>' + clan.nameColor(this.byident.name) + '</b> ha registrado la alineación para el clan <b>' + tourData2.teamB + '</b>.';
                 this.send("/addhtmlbox " + disp, this.room);
                 break;
             case 'empezar':
@@ -194,10 +194,10 @@ module.exports = {
                 if (err4) return this.reply(err4);
                 let freePlaces3 = wars.getFreePlaces(roomId);
                 if (freePlaces3 > 0) {
-                    disp1 = '<b>' + this.byIdent.name + '</b> ha cambiado la cantidad de jugadores a <b>' + parseInt(params[1]) + '</b>. Quedan <b>' + freePlaces3 + '</b> plazas.';
+                    disp1 = '<b>' + clan.nameColor(this.byIdent.name) + '</b> ha cambiado la cantidad de jugadores a <b>' + parseInt(params[1]) + '</b>. Quedan <b>' + freePlaces3 + '</b> plazas.';
                     this.send("/addhtmlbox " + disp1, this.room);
                 } else {
-                    disp1 = '<b>' + this.byIdent.name + '</b> ha cambiado la cantidad de jugadores a <b>' + parseInt(params[1]) + '</b>. Comienza la guerra!';
+                    disp1 = '<b>' + clan.nameColor(this.byIdent.name) + '</b> ha cambiado la cantidad de jugadores a <b>' + parseInt(params[1]) + '</b>. Comienza la guerra!';
                     this.send("/addhtmlbox" + disp1, this.room);
                     wars.startTeamTour(roomId);
                     let view2 = wars.viewTourStatus(roomId);
@@ -240,7 +240,7 @@ module.exports = {
                 } else {
                     return this.reply("El usuario por el que reemplazas debe estar conectado.");
                 }
-                for (let b in wars[roomId].byes) {
+                for (let b in wars.wars[roomId].byes) {
                     if (Text.toId(userb) === b) return this.errorReply("No puedes reemplazar por un usuario que pasó de ronda.");
                 }
                 let err5 = wars.replaceParticipant(roomId, params[1], params[2]);
