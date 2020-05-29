@@ -175,7 +175,7 @@ module.exports = {
                 App.logCommandAction(this);
                 if (err3) return this.reply(err3);
                 if (Text.toId(this.byIdent.name) === Text.toId(tourData2.authA)) disp = ' <b>' + clan.nameColor(this.byIdent.name) + '</b> ha registrado la alineación para el clan <b>' + tourData2.teamA + '</b>.';
-                if (Text.toId(this.byIdent.name) === Text.toId(tourData2.authB)) disp = ' <b>' + clan.nameColor(this.byident.name) + '</b> ha registrado la alineación para el clan <b>' + tourData2.teamB + '</b>.';
+                if (Text.toId(this.byIdent.name) === Text.toId(tourData2.authB)) disp = ' <b>' + clan.nameColor(this.byIdent.name) + '</b> ha registrado la alineación para el clan <b>' + tourData2.teamB + '</b>.';
                 this.send("/addhtmlbox " + disp, this.room);
                 break;
             case 'empezar':
