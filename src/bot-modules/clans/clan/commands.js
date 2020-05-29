@@ -583,7 +583,7 @@ module.exports = {
     },
 
     setlema: function (App) {
-        if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
+        if (!this.can('alter', this.room)) return this.replyAccessDenied('alter');
         let params = this.arg.split(',');
         if (!params || params.length !== 2) return this.reply("Usage: " + this.token + "setlema clan, lema");
         params[1] = params[1].trim();
@@ -846,7 +846,7 @@ module.exports = {
         display += "<li><b>" + this.token + "war</b> - muestra el estado de la guerra en curso.</li>";
         display += "<li><b>" + this.token + "war join</b> - permite unirse a una guerra sin alineaciones fijas.</li>";
         display += "<li><b>" + this.token + "war leave</b> - permite abandonar la guerra en curso.</li>";
-        display += "<li><b>" + this.token + "war search</b> <font color=green>clan</font> - muestra las guerras en curso de otras salas.</li>";
+        display += "<li><b>" + this.token + "war search</b> - muestra las guerras en curso de otras salas.</li>";
         display += "<li><b>" + this.token + "war rules</b> - muestra el reglamento general para guerras de clanes.</li><br></details><br>";
         display += "<details><p><summary><b><font color=green>Administración</font></b><br>Comandos asignados al Staff de Clanes para la creación de guerras.</summary><br>";
         display += "<li><b>" + this.token + "war new</b>, <font color=green>lineups, multitier, jugadores, clan 1, clan 2, capitán 1, capitán 2</font> - crea una guerra clásica. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
