@@ -49,6 +49,8 @@ module.exports = {
                 }
                 if (format.includes('Random') || format.includes('Challenge Cup')) return this.errorReply('No está permitido jugar un formato aleatorio.');
                 if (!clan.getProfile(params[4]) || !clan.getProfile(params[5])) return this.errorReply("Alguno de los clanes no existía.");
+                let dataClanA = clan.getProfile(params[4]);
+                let dataClanB = clan.getProfile(params[5]);
                 params[4] = clan.getClanName(params[4]);
                 params[5] = clan.getClanName(params[5]);
                 switch (Text.toId(params[1])) {
@@ -58,8 +60,9 @@ module.exports = {
                         App.logCommandAction(this);
                         let display1 = this.byIdent.name + " ha iniciado una Guerra Standard entre " + Text.toId(params[4]) + " y " + Text.toId(params[5]) + " de Tier " + format + ".";
                         this.send("/modnote " + display1, this.room);
-                        let display2 = '<br><hr><center><font size=3><b>¡Ha iniciado una Guerra entre <font color=#048000>' + Text.escapeHTML(params[4]) + "</font> y <font color=#048000>" + Text.escapeHTML(params[5]) + '</font>!</b></font><br><br></center><b>- <font color="#048000">Host:</font></b> ' + this.byIdent.name + '<br><b>- <font color="#048000">Formato:</font></b> ' + format + '<br><b>- <font color="#048000">Modo:</font></b> Standard<br><b>- <font color="#048000">Jugadores:</font></b> ' + size + ' vs ' + size + '<br><br><center><button name="send" value="/war join" title="Click para unirse"><i class="fa fa-check-circle " style="color:green"></i> <strong>Join</strong></button> | <button name="send" value="/war rules" title="Click para reglas"><i class="fa fa-wrench " style="color:black"></i> <strong>Rules</strong></button> | <button name="send" value="/war help" title="Click para comandos"><i class="fa fa-gear " style="color:black"></i> <strong>Help </strong></button> | <button name="send" value="/war leave" title="Click para salir"><i class="fa fa-times-circle " style="color:red"></i> <strong>Leave</strong></button></center><hr><br>';
-                        this.send("/addhtmlbox " + display2, this.room);
+                        let display2 = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><br><hr><center><font size="3"><b>¡Ha iniciado una Guerra entre <font color="#048000">' + Text.escapeHTML(dataClanA.compname) + '</font> y <font color="#048000">' + Text.escapeHTML(dataClanB.compname) + '</font>!</b></font><br><br><font color="#048000" size="3"><b>' + Text.escapeHTML(params[4]) + '</b></font>&nbsp;&nbsp;&nbsp;&nbsp;<img width="100" height="100" src="' + encodeURI(dataClanA.logo) + '">&nbsp;&nbsp;&nbsp;&nbsp;<font style="font-family: &quot;times&quot; , serif" size="4">vs</font>&nbsp;&nbsp;&nbsp;&nbsp;<img width="100" height="100" src="' + encodeURI(dataClanB.logo) + '">&nbsp;&nbsp;&nbsp;&nbsp;<font color="#048000" size="3"><b>' + Text.escapeHTML(params[5]) + '</b></font><br><br><br></center><center><b><font color="#048000">Host:</font></b> ' + this.byIdent.name + '<b> | <font color="#048000">Formato:</font></b> ' + format + '<b> | <font color="#048000">Modo:</font></b> Standard<b> | <font color="#048000">Jugadores:</font></b> ' + size + ' vs ' + size + '</center><br><br><center>';
+                        display2 += '<font style="font-family: &quot;times&quot; , serif" size="3">Para unirte, escribe <code>' + this.token + 'war join</code> en la sala. Para mas información sobre las guerras <code>' + this.token + 'warhelp</code> y para las reglas usa <code>' + this.token + 'warrules</code></font></center><hr><br></div>';
+                        this.send("/adduhtml phbot," + display2, this.room);
                         break;
                     case 'total':
                         wars.newTeamTour(this.room, 'total', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]));
@@ -67,8 +70,9 @@ module.exports = {
                         App.logCommandAction(this);
                         let display3 = this.byIdent.name + " ha iniciado una Guerra Total entre " + Text.toId(params[4]) + " y " + Text.toId(params[5]) + " en " + format + ".";
                         this.send("/modnote " + display3, this.room);
-                        let display4 = '<br><hr><center><font size=3><b>¡Ha iniciado una Guerra entre <font color=#048000>' + Text.escapeHTML(params[4]) + "</font> y <font color=#048000>" + Text.escapeHTML(params[5]) + '</font>!</b></font><br><br></center><b>- <font color="#048000">Host:</font></b> ' + this.byIdent.name + '<br><b>- <font color="#048000">Formato:</font></b> ' + format + '<br><b>- <font color="#048000">Modo:</font></b> Total<br><b>- <font color="#048000">Jugadores:</font></b> ' + size + ' vs ' + size + '<br><br><center><button name="send" value="/war join" title="Click para unirse"><i class="fa fa-check-circle " style="color:green"></i> <strong>Join</strong></button> | <button name="send" value="/war rules" title="Click para reglas"><i class="fa fa-wrench " style="color:black"></i> <strong>Rules</strong></button> | <button name="send" value="/war help" title="Click para comandos"><i class="fa fa-gear " style="color:black"></i> <strong>Help </strong></button> | <button name="send" value="/war leave" title="Click para salir"><i class="fa fa-times-circle " style="color:red"></i> <strong>Leave</strong></button></center><hr><br>';
-                        this.send("/addhtmlbox " + display4, this.room);
+                        let display4 = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><br><hr><center><font size="3"><b>¡Ha iniciado una Guerra entre <font color="#048000">' + Text.escapeHTML(dataClanA.compname) + '</font> y <font color="#048000">' + Text.escapeHTML(dataClanB.compname) + '</font>!</b></font><br><br><font color="#048000" size="3"><b>' + Text.escapeHTML(params[4]) + '</b></font>&nbsp;&nbsp;&nbsp;&nbsp;<img width="100" height="100" src="' + encodeURI(dataClanA.logo) + '">&nbsp;&nbsp;&nbsp;&nbsp;<font style="font-family: &quot;times&quot; , serif" size="4">vs</font>&nbsp;&nbsp;&nbsp;&nbsp;<img width="100" height="100" src="' + encodeURI(dataClanB.logo) + '">&nbsp;&nbsp;&nbsp;&nbsp;<font color="#048000" size="3"><b>' + Text.escapeHTML(params[5]) + '</b></font><br><br><br></center><center><b><font color="#048000">Host:</font></b> ' + this.byIdent.name + '<b> | <font color="#048000">Formato:</font></b> ' + format + '<b> | <font color="#048000">Modo:</font></b> Total<b> | <font color="#048000">Jugadores:</font></b> ' + size + ' vs ' + size + '</center><br><br><center>';
+                        display4 += '<font style="font-family: &quot;times&quot; , serif" size="3">Para unirte, escribe <code>' + this.token + 'war join</code> en la sala. Para mas información sobre las guerras <code>' + this.token + 'warhelp</code> y para las reglas usa <code>' + this.token + 'warrules</code></font></center><hr><br></div>';
+                        this.send("/adduhtml phbot," + display4, this.room);
                         break;
                     case 'lineups':
                         if (params.length < 8) return this.reply("Usage: " + this.token + "war new, lineups, multitier, [tamano], [clanA], [clanB], [capitanA], [capitanB]");
@@ -86,8 +90,9 @@ module.exports = {
                         App.logCommandAction(this);
                         let display5 = this.byIdent.name + " ha iniciado una Guerra Clásica entre " + Text.toId(params[4]) + " y " + Text.toId(params[5]) + " en " + format + ".";
                         this.send("/modnote " + display5, this.room);
-                        let display6 = '<br><hr><center><font size=3><b>¡Ha iniciado una Guerra entre <font color=#048000>' + Text.escapeHTML(params[4]) + "</font> y <font color=#048000>" + Text.escapeHTML(params[5]) + '</font>!</b></font><br><br></center><b>- <font color="#048000">Host:</font></b> ' + this.byIdent.name + '<br><b>- <font color="#048000">Formato:</font></b> ' + format + '<br><b>- <font color="#048000">Modo:</font></b> Clásica<br><b>- <font color="#048000">Capitanes:</font></b> <b>(' + Text.escapeHTML(params[4]) + ')</b> ' + userCapA.name + ' y <b>(' + Text.escapeHTML(params[5]) + ')</b> ' + userCapB.name + '<b><br>- <font color="#048000">Jugadores:</font></b> ' + size + ' vs ' + size + '<br>- <b><font color="#048000">Registro de alineaciones:</font></b> /war reg, Miembro 1, Miembro 2, Miembro 3, ...<br><br><center><button name="send" value="/war rules" title="Click para reglas"><i class="fa fa-wrench " style="color:black"></i> <strong>Rules</strong></button> | <button name="send" value="/war help" title="Click para comandos"><i class="fa fa-gear " style="color:black"></i> <strong>Help </strong></button><hr></center><br><b><font color=red><center>Los miembros han de ser registrados según el orden de Tiers a decidir entre capitanes. Ejemplo: Miembro 1 jugara SM OU, Miembro 2 jugara SM UU...</center></font></b><br>';
-                        this.send("/addhtmlbox " + display6, this.room);
+                        let display6 = '<div style="background-size: 100% 100%; box-sizing: border-box; min-height: 150px; padding: 10px 20px; border-radius: 8px; box-shadow: inset 0 0 20px 5px rgba(0, 0, 0, .2), 0 0 0 1px rgba(0, 0, 0, .35); border: 1px dashed #555; position: relative; overflow-y: hidden;"><br><hr><center><font size=3><b>¡Ha iniciado una Guerra entre <font color=#048000>' + Text.escapeHTML(dataClanA.compname) + '</font> y <font color=#048000>' + Text.escapeHTML(dataClanB.compname) + '</font>!</b></font><br><br><font color=#048000 size="3"><b>' + Text.escapeHTML(params[4]) + '</b></font>&nbsp;&nbsp;&nbsp;&nbsp;<img width="100" height="100" src="' + encodeURI(dataClanA.logo) + '" />&nbsp;&nbsp;&nbsp;&nbsp;<font style="font-family:times, serif" size="4">vs</font>&nbsp;&nbsp;&nbsp;&nbsp;<img width="100" height="100" src="' + encodeURI(dataClanB.logo) + '" />&nbsp;&nbsp;&nbsp;&nbsp;<font color=#048000 size="3"><b>' + Text.escapeHTML(params[5]) + '</b></font><br><br></center><br><center><b><font color="#048000">Host:</font></b> ' + this.byIdent.name + '<b> | <font color="#048000">Formato:</font></b> ' + format + '<b> | <font color="#048000">Modo:</font></b> Clásica<b> | <font color="#048000">Capitanes:</font></b> <b>(' + Text.escapeHTML(params[4]) + ')</b> ' + userCapA.name + ' y <b>(' + Text.escapeHTML(params[5]) + ')</b> ' + userCapB.name + '<b> | <font color="#048000">Jugadores:</font></b> ' + size + ' vs ' + size + '<b> | <font color="#048000">Registro de alineaciones:</font></b> <code>' + this.token + 'war reg, Miembro 1, Miembro 2, Miembro 3, ...</code></center><br><center><center>';
+                        display6 += '<font style="font-family:times, serif" size="3">Para mas información sobre las guerras <code>' + this.token + 'warhelp</code> y para las reglas usa <code>' + this.token + 'warrules</code></font></center><hr></center><br><b><font color=red><center>Los miembros han de ser registrados según el orden de Tiers a decidir entre capitanes. Ejemplo: Miembro 1 jugara SM OU, Miembro 2 jugara SM UU...</center></font></b><br></div>';
+                        this.send("/adduhtml phbot," + display6, this.room);
                         break;
                     default:
                         return this.reply("El modo de guerra ha de ser uno de estos: [standard/total/lineups]");
@@ -123,7 +128,7 @@ module.exports = {
                     this.send("/addhtmlbox " + display2, this.room);
                     wars.startTeamTour(roomId);
                     let view = wars.viewTourStatus(roomId);
-                    this.send("/addhtmlbox " + view, this.room);
+                    this.send('/adduhtml phbot,' + view, this.room);
                 }
                 break;
             case 'l':
@@ -184,7 +189,7 @@ module.exports = {
                 if (freePlaces2 > 0) return this.reply("Aún quedan plazas libres.");
                 wars.startTeamTour(roomId);
                 let view1 = wars.viewTourStatus(roomId);
-                this.send("/addhtmlbox " + view1, this.room);
+                this.send('/adduhtml phbot,' + view1, this.room);
                 break;
             case 'size':
                 let disp1;
@@ -201,7 +206,7 @@ module.exports = {
                     this.send("/addhtmlbox" + disp1, this.room);
                     wars.startTeamTour(roomId);
                     let view2 = wars.viewTourStatus(roomId);
-                    this.send("/addhtmlbox " + view2, this.room);
+                    this.send('/adduhtml phbot,' + view2, this.room);
                 }
                 break;
             case 'disqualify':
@@ -267,7 +272,7 @@ module.exports = {
             case 'round':
                 if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
                 let display = wars.viewTourStatus(roomId);
-                return this.send('/addhtmlbox ' + display, this.room);
+                return this.send('/adduhtml phbot,' + display, this.room);
             default:
                 this.reply("No se reconoce el comando. Quizás te pueda ayudar " + this.token + "warhelp.");
         }

@@ -317,7 +317,7 @@ exports.setup = function (App) {
         wars[roomId].byes = byes;
         ++wars[roomId].tourRound;
         let disp = exports.viewTourStatus(roomId);
-        App.bot.sendTo(roomId, '/addhtmlbox ' + disp);
+        App.bot.sendTo(roomId, '/adduhtml phbot,' + disp);
     };
 
     exports.autoEnd = function (room) {
@@ -370,7 +370,7 @@ exports.setup = function (App) {
             wars[roomId].teamBMembers[Text.toId(wars[roomId].authB)] = 1;
             ++wars[roomId].tourRound;
             let disp = exports.viewTourStatus(roomId);
-            App.bot.sendTo(roomId, '/addhtmlbox ' + disp);
+            App.bot.sendTo(roomId, '/adduhtml phbot,' + disp);
             return;
         }
         //raw of end
@@ -378,14 +378,14 @@ exports.setup = function (App) {
         let htmlEndTour = '';
         let points;
         if (scoreA > scoreB) {
-            htmlEndTour = '<br><hr><center><b><big><font color=green>¡Felicidades</font> <b>' + wars[roomId].teamA + '</b><font color=green>!</font></big></b></center><center>¡Han ganado la <b>Guerra en Formato ' + wars[roomId].format + '</b> contra <b>' + wars[roomId].teamB + "</b>!</center><br><center>Prestigio ganado de <strong>" + wars[roomId].teamA + "</strong>: <strong style='color: green'>+" + addpoints['A'] + "</strong> | Prestigio perdido de <strong>" + wars[roomId].teamB + "</strong>: <strong style='color: red'>" + addpoints['B'] + "</strong></center><hr><br>";
+            htmlEndTour = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><br><hr><center><b><big><font color=green>¡Felicidades</font> <b>' + wars[roomId].teamA + '</b><font color=green>!</font></big></b></center><center>¡Han ganado la <b>Guerra en Formato ' + wars[roomId].format + '</b> contra <b>' + wars[roomId].teamB + "</b>!</center><br><center>Prestigio ganado de <strong>" + wars[roomId].teamA + "</strong>: <strong style='color: green'>+" + addpoints['A'] + "</strong> | Prestigio perdido de <strong>" + wars[roomId].teamB + "</strong>: <strong style='color: red'>" + addpoints['B'] + "</strong></center><hr><br></div>";
         } else if (scoreA < scoreB) {
-            htmlEndTour = '<br><hr><center><b><big><font color=green>¡Felicidades</font> <b>' + wars[roomId].teamB + '</b><font color=green>!</font></big></b></center><center>¡Han ganado la <b>Guerra en Formato ' + wars[roomId].format + '</b> contra <b>' + wars[roomId].teamA + "</b>!</center><br><center>Prestigio ganado de <strong>" + wars[roomId].teamB + "</strong>: <strong style='color: green'>+" + addpoints['B'] + "</strong> | Prestigio perdido de <strong>" + wars[roomId].teamA + "</strong>: <strong style='color: red'>" + addpoints['A'] + "</strong></center><hr><br>";
+            htmlEndTour = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><br><hr><center><b><big><font color=green>¡Felicidades</font> <b>' + wars[roomId].teamB + '</b><font color=green>!</font></big></b></center><center>¡Han ganado la <b>Guerra en Formato ' + wars[roomId].format + '</b> contra <b>' + wars[roomId].teamA + "</b>!</center><br><center>Prestigio ganado de <strong>" + wars[roomId].teamB + "</strong>: <strong style='color: green'>+" + addpoints['B'] + "</strong> | Prestigio perdido de <strong>" + wars[roomId].teamA + "</strong>: <strong style='color: red'>" + addpoints['A'] + "</strong></center><hr><br></div>";
         } else if (scoreA === scoreB) {
-            htmlEndTour = '<br><hr><center><b><big><font color=red>¡La Guerra ' + wars[roomId].format + ' entre  ' + wars[roomId].teamA + ' y ' + wars[roomId].teamB + ' ha terminado en empate!</font></big></b></center><hr><br>';
+            htmlEndTour = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><br><hr><center><b><big><font color=red>¡La Guerra ' + wars[roomId].format + ' entre  ' + wars[roomId].teamA + ' y ' + wars[roomId].teamB + ' ha terminado en empate!</font></big></b></center><hr><br></div>';
         }
-        let disp = exports.viewTourStatus(roomId) + htmlEndTour;
-        App.bot.sendTo(roomId, '/addhtmlbox ' + disp);
+        let disp = exports.viewTourStatus(roomId) + '<br>' + htmlEndTour;
+        App.bot.sendTo(roomId, '/adduhtml phbot,' + disp);
         clans.logWarData(wars[roomId].teamA, wars[roomId].teamB, scoreA, scoreB, wars[roomId].type, wars[roomId].format, addpoints['A'], wars[roomId].tourRound);
         clans.logWarData(wars[roomId].teamB, wars[roomId].teamA, scoreB, scoreA, wars[roomId].type, wars[roomId].format, addpoints['B'], wars[roomId].tourRound);
         exports.endTeamTour(roomId);
@@ -474,19 +474,19 @@ exports.setup = function (App) {
         if (wars[roomId].tourRound === 0) {
             switch (wars[roomId].type) {
                 case 'standard':
-                    rawStatus = '<hr /><h2><font color="green"> Inscribanse a la guerra en formato ' + wars[roomId].format + ' entre ' + wars[roomId].teamA + " y " + wars[roomId].teamB + '.</font></h2><b>Para unirse a la war: <button name="send" value="/war join">/war join</button></b><br /><b><font color="blueviolet">Jugadores por clan:</font></b> ' + wars[roomId].size + '<br /><font color="blue"><b>FORMATO:</b></font> ' + wars[roomId].format + '<hr /><br /><font color="red"><b>Recuerda que debes mantener tu nombre durante toda la duración de la guerra.</b></font>';
+                    rawStatus = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><font size="4" color="green"><b> Inscribanse a la guerra en formato ' + wars[roomId].format + ' entre ' + wars[roomId].teamA + ' y ' + wars[roomId].teamB + '.</b></font><br><b>Para unirse a la war:</b> <code>,war join</code><br><b><font color="blueviolet">Jugadores por clan:</font></b> ' + wars[roomId].size + '<br><font color="blue"><b>FORMATO:</b></font> ' + wars[roomId].format + '<hr><br><font color="red"><b>Recuerda que debes mantener tu nombre durante toda la duración de la guerra.</b></font></div>';
                     break;
                 case 'total':
-                    rawStatus = '<hr /><h2><font color="green"> Inscribanse a la guerra total en formato ' + wars[roomId].format + ' entre ' + wars[roomId].teamA + " y " + wars[roomId].teamB + '.</font></h2><b>Para unirse a la war: <button name="send" value="/war join">/war join</button></b><br /><b><font color="blueviolet">Jugadores por clan:</font></b> ' + wars[roomId].size + '<br /><font color="blue"><b>FORMATO:</b></font> ' + wars[roomId].format + '<hr /><br /><font color="red"><b>Recuerda que debes mantener tu nombre durante toda la duración de la guerra.</b></font>';
+                    rawStatus = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><font size="4" color="green"><b> Inscribanse a la guerra total en formato ' + wars[roomId].format + ' entre ' + wars[roomId].teamA + ' y ' + wars[roomId].teamB + '.</b></font><br><b>Para unirse a la war:</b> <code>,war join</code><br><b><font color="blueviolet">Jugadores por clan:</font></b> ' + wars[roomId].size + '<br><font color="blue"><b>FORMATO:</b></font> ' + wars[roomId].format + '<hr><br><font color="red"><b>Recuerda que debes mantener tu nombre durante toda la duración de la guerra.</b></font></div>';
                     break;
                 case 'lineups':
-                    rawStatus = '<hr /><h2><font color="green"> Guerra en formato ' + wars[roomId].format + ' entre ' + wars[roomId].teamA + " y " + wars[roomId].teamB + '.</font></h2><b><font color="orange">Capitanes de equipo: </font>' + wars[roomId].authA + ' y ' + wars[roomId].authB + '</font></b> <br /><b><font color="blueviolet">Jugadores por equipo:</font></b> ' + wars[roomId].size + '<br /><font color="blue"><b>FORMATO:</b></font> ' + wars[roomId].format + '<hr /><br /><b><font color="red">Recuerda que debes mantener tu nombre durante toda la duración de la guerra.</font> <br />Los capitales deben usar /war reg, [miembro1], [miembro2]... para registrar las alineaciones.</b>';
+                    rawStatus = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr /><font size= "3" color="green"><b> Guerra en formato ' + wars[roomId].format + ' entre ' + wars[roomId].teamA + ' y ' + wars[roomId].teamB + '.</b></font><br><br><b><font color="orange">Capitanes de equipo: </font>' + wars[roomId].authA + ' y ' + wars[roomId].authB + '</b><br /><b><font color="blueviolet">Jugadores por equipo:</font></b> ' + wars[roomId].size + '<br /><font color="blue"><b>FORMATO:</b></font> ' + wars[roomId].format + '<hr /><br /><b><font color="red">Recuerda que debes mantener tu nombre durante toda la duración de la guerra.</font> <br />Los capitales deben usar <code>,war reg, [miembro1], [miembro2]...</code> para registrar las alineaciones.</b></div>'
             }
             return rawStatus;
         } else {
             //round
-            let htmlSource = '<br><hr /><center><font color=green><big><b>' + wars[roomId].teamA + " vs. " + wars[roomId].teamB + '</b></big></font></center><center><b>Formato:</b> ' + wars[roomId].format + "</center><hr /><center><small><font color=red><b>Red</b></font> = Lost | <font color=green><b>Green</b></font> = Won | <a class='ilink'><b>Blue</b></a> = In Combat</small></center><br />";
-            if (wars[roomId].type === 'total') htmlSource = '<br><hr /><center><font color=green><big><b>' + wars[roomId].teamA + " vs. " + wars[roomId].teamB + '</b></big></font></center><center><b>Formato:</b> ' + wars[roomId].format + "</center><hr /><center><small><font color=red><b>Red</b></font> = Lost | <font color=green><b>Green</b></font> = Won | <a class='ilink'><b>Blue</b></a> = In Combat</small></center><br />";
+            let htmlSource = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><br><hr /><center><font color=green><big><b>' + wars[roomId].teamA + " vs. " + wars[roomId].teamB + '</b></big></font></center><center><b>Formato:</b> ' + wars[roomId].format + "</center><hr /><center><small><font color=red><b>Red</b></font> = Lost | <font color=green><b>Green</b></font> = Won</small></center><br />";
+            if (wars[roomId].type === 'total') htmlSource = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><br><hr /><center><font color=green><big><b>' + wars[roomId].teamA + " vs. " + wars[roomId].teamB + '</b></big></font></center><center><b>Formato:</b> ' + wars[roomId].format + "</center><hr /><center><small><font color=red><b>Red</b></font> = Lost | <font color=green><b>Green</b></font> = Won</small></center><br />";
             for (let t in wars[roomId].byes) {
                 let userFreeBye = App.userdata.getLastSeen(t);
                 if (!userFreeBye) { userFreeBye = t; } else { userFreeBye = userFreeBye.name; }
@@ -513,7 +513,7 @@ exports.setup = function (App) {
                         break;
                 }
             }
-            matchupsTable += '</table></td><td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img width="100" height="100" src="' + encodeURI(clans.getProfile(wars[roomId].teamB).logo) + '" /></td></tr></table><hr />';
+            matchupsTable += '</table></td><td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img width="100" height="100" src="' + encodeURI(clans.getProfile(wars[roomId].teamB).logo) + '" /></td></tr></table><hr /><br></div>';
             htmlSource += matchupsTable;
             return htmlSource;
         }

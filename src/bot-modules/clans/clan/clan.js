@@ -731,7 +731,7 @@ exports.setup = function (App) {
     };
 
     exports.getWarLogTable = function (clan) {
-        let exportsTable = '<table border="1" cellspacing="0" cellpadding="3" target="_blank"><tbody><tr target="_blank"><th target="_blank">Fecha</th><th target="_blank">Tier</th><th target="_blank">Rival</th><th target="_blank">Modo</th><th target="_blank">Resultado</th><th target="_blank">Matchups</th><th target="_blank">Puntos</th><th target="_blank">Rondas</th></tr>';
+        let exportsTable = '<table style="border-radius: 5px 5px 0 0" width="100%" border="1" cellspacing="1" cellpadding="3"><tbody><tr style="background: #d82d2d ; color: #fff"><th>Fecha</th><th>Tier</th><th>Rival</th><th>Modo</th><th>Resultado</th><th>Matchups</th><th>Puntos</th><th>Rondas</th></tr>';
         let warLogId = Text.toId(clan);
         if (!warLog[warLogId]) return '<b>A&uacute;n no se ha registrado ninguna Guerra.</b>';
         let nWars = warLog[warLogId].nWarsRegistered;
@@ -746,12 +746,12 @@ exports.setup = function (App) {
             if (styleName === "standard") styleName = "Standard";
             if (styleName === "total") styleName = "Total";
             if (styleName === "lineups") styleName = "Cl&aacute;sica";
-            exportsTable += '<td align="center">' + warLog[warLogId].warData[nWars - t - 1].dateWar + '</td><td align="center">' +
-                warLog[warLogId].warData[nWars - t - 1].warFormat + '</td><td align="center">' +
-                warLog[warLogId].warData[nWars - t - 1].against + '</td><td align="center">' + styleName + '</td>' +
-                '<td align="center">' + resultName + '</td><td align="center">' + warLog[warLogId].warData[nWars - t - 1].scoreA + ' - ' +
-                warLog[warLogId].warData[nWars - t - 1].scoreB + '</td><td align="center">' + warLog[warLogId].warData[nWars - t - 1].addPoints +
-                '</td><td align="center">Ronda ' + warLog[warLogId].warData[nWars - t - 1].warRound + '</td>';
+            exportsTable += '<tr style="background: #ffffff"><td align="center"><font color="black">' + warLog[warLogId].warData[nWars - t - 1].dateWar + '</font></td><td align="center"><font color="black">' +
+                warLog[warLogId].warData[nWars - t - 1].warFormat + '</font></td><td align="center"><font color="black">' +
+                warLog[warLogId].warData[nWars - t - 1].against + '</font></td><td align="center"><font color="black">' + styleName + '</font></td>' +
+                '<td align="center">' + resultName + '</td><td align="center"><font color="black">' + warLog[warLogId].warData[nWars - t - 1].scoreA + ' - ' +
+                warLog[warLogId].warData[nWars - t - 1].scoreB + '</font></td><td align="center"><font color="black">' + warLog[warLogId].warData[nWars - t - 1].addPoints +
+                '</font></td><td align="center"><font color="black">Ronda ' + warLog[warLogId].warData[nWars - t - 1].warRound + '</font></td>';
 
             exportsTable += '</tr>';
         }
