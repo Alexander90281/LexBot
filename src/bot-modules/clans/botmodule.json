@@ -9,7 +9,7 @@
   "permissions": {
 	"alter": {"group": "owner"},
 	"modify": {"group": "mod"},
-    "war": {"group": "driver"},
+	"war": {"group": "driver"},
 	"broadcast": {"group": "voice"}
   },
   "description": "Clan system for Pokemon Showdown"
