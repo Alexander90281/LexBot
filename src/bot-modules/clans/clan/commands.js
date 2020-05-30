@@ -750,6 +750,53 @@ module.exports = {
         this.send("/addhtmlbox " + display, this.room);
     },
 
+    datawarlog: 'warlogdata',
+    warlogdata: function (App) {
+        let target = this.arg.toLowerCase().trim();
+        if (!target) return this.restrictReply("Usage: " + this.token + "warlogdata clan");
+        let warlogdata = clanes.warLog;
+        let warlog = clanes.getWarLogTable(target);
+        if (!warlogdata || warlogdata[target] === undefined) {
+            return this.pmReply("No hay datos de warlog para " + clanes.getClanName(target) + " en este momento.");
+        }
+        let text = '';
+        let nWars = clanes.warLog[target].nWarsRegistered;
+        let resultName = '';
+        let styleName = '';
+        text += 'Historial de Guerras de ' + clanes.getClanName(target) + ':\n';
+        text += '______________________________________________________________________________________________\n';
+        text += '|   Fecha   |    Tier    | Rival |  Modo  |  Resultado  |  Matchups  |  Puntos  |  Rondas  |\n';
+        for (let t = 0; t < nWars; ++t) {
+            resultName = 'Victoria';
+            if (clanes.warLog[target].warData[nWars - t - 1].scoreB > clanes.warLog[target].warData[nWars - t - 1].scoreA) resultName = 'Derrota ';
+            if (clanes.warLog[target].warData[nWars - t - 1].scoreB === clanes.warLog[target].warData[nWars - t - 1].scoreA) resultName = 'Empate';
+            styleName = Text.toId(clanes.warLog[target].warData[nWars - t - 1].warStyle);
+            if (styleName === "standard") styleName = "STAND";
+            if (styleName === "total") styleName = "TOTAL";
+            if (styleName === "lineups") styleName = "Cl&aacute;sica";
+            text += '| ' + clanes.warLog[target].warData[nWars - t - 1].dateWar + ' | ' + clanes.warLog[target].warData[nWars - t - 1].warFormat + ' |   ';
+            text += clanes.warLog[target].warData[nWars - t - 1].against + '  |  ' + styleName + ' |  ' + resultName + '   |    ';
+            text += clanes.warLog[target].warData[nWars - t - 1].scoreA + ' - ' + clanes.warLog[target].warData[nWars - t - 1].scoreB + '   |    ';
+            text += clanes.warLog[target].warData[nWars - t - 1].addPoints + '    | Ronda ' + clanes.warLog[target].warData[nWars - t - 1].warRound + '  |\n';
+        }
+
+        Hastebin.upload(text, function (link, err) {
+            if (err) {
+                this.pmReply("Error de subida. Inténtalo de nuevo más tarde.");
+            } else {
+                this.pmReply(link);
+            }
+        }.bind(this));
+    },
+
+    resetwarlog: function (App) {
+        if (!this.isExcepted()) return;
+        clanes.resetWarLog();
+        this.restrictReply(this.byIdent.name + " ha reiniciado el Warlog.");
+        let display = "Warlog reiniciado por " + this.byIdent.name + ".";
+        this.send('/modnote ' + display, this.room);
+    },
+
     setwarresults: 'setwarresult',
     setwarresult: function (App) {
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');

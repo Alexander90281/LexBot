@@ -185,7 +185,7 @@ exports.setup = function (App) {
             leaders: {},
             oficials: {},
             invitations: {},
-            logo: "",
+            logo: "https://i.imgur.com/ZsjLCHu.png",
             lema: "Lema no establecido",
             medals: {},
             searchingWar: null,
