@@ -1,0 +1,13 @@
+{
+  "id": "league",
+  "name": "League System",
+  "main": "main.js",
+  "commands": [
+    "liga/commands.js"
+  ],
+  "permissions": {
+	"league": {"group": "mod"},
+	"show": {"group": "voice"}
+  },
+  "description": "League System for Pokemon Showdown"
+}

@@ -1,0 +1,346 @@
+/**
+ * Commands File: League System
+ * Made by: AlfaStorm
+ * Original for server: Ecuacion
+ */
+
+'use strict';
+
+const Text = Tools('text');
+
+const league = require('./league.js');
+const botname = 'phbot';
+
+let openGym = Object.create(null);
+
+module.exports = {
+    medallist: function (App) {
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null) {
+            let leagueid = league.findLeagueFromOwner(this.byIdent.name);
+            if (this.byIdent.id !== Text.toId(league.league[leagueid].owner)) return null;
+            let disp = "Medallas (ID): " + league.getAllMedals();
+            this.send("/pminfobox " + this.byIdent.name + "," + disp, this.room);
+        } else {
+            return this.errorReply("No tienes acceso a este comando.");
+        }
+    },
+
+    medaldata: function (App) {
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null) {
+            let leagueid = league.findLeagueFromOwner(this.byIdent.name);
+            if (this.byIdent.id !== Text.toId(league.league[leagueid].owner)) return null;
+            let target = this.arg.toLowerCase().trim();
+            if (!target) return this.reply("No has especificado ninguna medalla.");
+            target = target.trim();
+            let medalData = league.getMedalData(target);
+            if (!medalData) return this.reply("La medalla especificada no existe.");
+            let disp = '<b>' + Text.escapeHTML(medalData.name) + ':</b><br /><img src="' + encodeURI(medalData.image) + '" title="' + Text.escapeHTML(medalData.name) + '" width="' + Text.escapeHTML(medalData.width) + '" height="' + Text.escapeHTML(medalData.height) + '" />&nbsp;';
+            this.send("/pminfobox " + this.byIdent.name + "," + disp, this.room);
+        } else {
+            return this.errorReply("No tienes acceso a este comando.");
+        }
+    },
+
+    newmedal: 'addmedal',
+    addmedal: function (App) {
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null) {
+            let leagueid = league.findLeagueFromOwner(this.byIdent.name);
+            if (this.byIdent.id !== Text.toId(league.league[leagueid].owner)) return null;
+            let target = this.arg.trim();
+            if (!target) return this.reply("No has especificado ninguna medalla.");
+            let params = target.split(',');
+            for (let u = 0; u < params.length; u++) params[u] = params[u].trim();
+            if (!params || params.length < 5) return this.reply("Usage: " + this.token + "addmedal [id], [name], [width], [height], [image]");
+            console.log(params);
+            if (league.newMedal(params[0], params[1], params[4], params[2], params[3])) return this.reply("Medalla: " + Text.toId(params[0]) + " creada con exito.");
+            this.reply("La medalla especificada ya existía.");
+        } else {
+            return this.errorReply("No tienes acceso a este comando.");
+        }
+    },
+
+    deletemedal: function (App) {
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null) {
+            let leagueid = league.findLeagueFromOwner(this.byIdent.name);
+            if (this.byIdent.id !== Text.toId(league.league[leagueid].owner)) return null;
+            let target = this.arg.toLowerCase().trim();
+            if (!target) return this.reply("No has especificado ninguna medalla.");
+            target = target.trim();
+            if (league.deleteMedal(target)) return this.reply("Medalla: " + Text.toId(target) + " eliminada con exito.");
+            this.reply("La medalla especificada no existe.");
+        } else {
+            return this.errorReply("No tienes acceso a este comando.");
+        }
+    },
+
+    medaledit: 'editmedal',
+    editmedal: function (App) {
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null) {
+            let leagueid = league.findLeagueFromOwner(this.byIdent.name);
+            if (this.byIdent.id !== Text.toId(league.league[leagueid].owner)) return null;
+            let target = this.arg.trim();
+            if (!target) return this.reply("No has especificado ninguna medalla.");
+            let params = target.split(',');
+            for (let u = 0; u < params.length; u++) params[u] = params[u].trim();
+            if (!params || params.length < 3) return this.reply("Usage: " + this.token + "editmedal [id], [name/image/width/height], [data]");
+            let opc = Text.toId(params[1]).substr(0, 1);
+            if (league.editMedal(params[0], opc, params[2])) return this.pmReply("Usa " + this.token + "medaldata " + params[0] + " para ver los cambios.");
+            this.reply("Alguno de los datos no es correcto.");
+        } else {
+            return this.errorReply("No tienes acceso a este comando.");
+        }
+    },
+
+    medals: 'medallas',
+    vermedallas: 'medallas',
+    medallas: function (App) {
+        if (!this.can('show', this.room)) return this.replyAccessDenied('show');
+        let autoData = null;
+        let targetUser = Text.toId(this.byIdent.name);
+        let target = this.arg.toLowerCase().trim();
+        if (target) targetUser = Text.toId(target);
+        let userT = App.userdata.getLastSeen(targetUser);
+        if (userT) {
+            userT = userT.name;
+        } else {
+            userT = targetUser;
+        }
+        let html = '<center><h2>Medallas de ' + userT + '</h2></center>';
+        html += league.getMedalRaw(userT);
+        this.send("/addhtmlbox " + html, this.room);
+    },
+
+    leaguemedal: 'medallaliga',
+    medallaliga: function (App) {
+        if (!this.can('show', this.room)) return this.replyAccessDenied('show');
+        let autoData = null;
+        let targetUser = Text.toId(this.byIdent.name);
+        let target = this.arg.toLowerCase().trim();
+        if (target) targetUser = Text.toId(target);
+        let userT = App.userdata.getLastSeen(targetUser);
+        if (userT) {
+            userT = userT.name;
+        } else {
+            userT = targetUser;
+        }
+        let medalId = league.findMedal(userT);
+        if (!medalId) return this.reply(userT + " no es miembro de ninguna liga del servidor.");
+        let medalData = league.getMedalData(medalId);
+        if (!medalData) return this.reply("La medalla especificada no existe.");
+        let disp = userT + ' puede hacer entrega de <b>' + Text.escapeHTML(medalData.name) + ':</b><br /><br /><img src="' + encodeURI(medalData.image) + '" title="' + Text.escapeHTML(medalData.name) + '" width="' + Text.escapeHTML(medalData.width) + '" height="' + Text.escapeHTML(medalData.height) + '" />&nbsp;';
+        this.send("/addhtmlbox " + disp, this.room);
+    },
+
+    qmedals: function (App) {
+        //low level commmand
+        if (!this.isExcepted()) return;
+        this.send('/pmuhtml ' + this.byIdent.name + ', phbot, ' + JSON.stringify({
+            medals: league.getMedalQuery(this.byIdent.name),
+        }));
+        return null;
+    },
+
+    league: 'liga',
+    lideres: 'liga',
+    liga: function (App) {
+        if (!this.can('show', this.room)) return this.replyAccessDenied('show');
+        let target = this.arg.toLowerCase().trim();
+        let leagueId = league.findLeague(target, this.room);
+        if (!leagueId) return this.reply("La liga especificada no está registrada en el servidor.");
+        let disp = league.getLeagueTable(leagueId);
+        this.send("/addhtmlbox " + disp, this.room);
+    },
+
+    leaguelist: function (App) {
+        if (!this.can('league', this.room)) return this.replyAccessDenied('league');
+        let disp = "Ligas (ID): " + league.getAllLeagues();
+        this.send("/pminfobox " + this.byIdent.name + "," + disp, this.room);
+    },
+
+    newleague: 'addleague',
+    addleague: function (App) {
+        if (!this.can('league', this.room)) return this.replyAccessDenied('league');
+        let target = this.arg.trim();
+        if (!target) return this.reply("No has especificado ninguna liga.");
+        let params = target.split(',');
+        for (let u = 0; u < params.length; u++) params[u] = params[u].trim();
+        if (!params || params.length < 3) return this.reply("Usage: " + this.token + "addleague [id], [name], [owner]");
+        if (league.newLeague(params[0], params[1], params[2], params[3])) return this.reply("Liga: " + Text.toId(params[0]) + " creada con exito.");
+        this.reply("La liga especificada ya existía.");
+    },
+
+    deleteleague: function (App) {
+        if (!this.can('league', this.room)) return this.replyAccessDenied('league');
+        let target = this.arg.toLowerCase().trim();
+        if (!target) return this.reply("No has especificado ninguna liga.");
+        target = target.trim();
+        if (league.deleteLeague(target)) return this.reply("Liga: " + Text.toId(target) + " eliminada con exito.");
+        this.reply("La liga especificada no existe.");
+    },
+
+    eleague: 'editleague',
+    editleague: function (App) {
+        if (!this.can('league', this.room)) return this.replyAccessDenied('league');
+        let target = this.arg.trim();
+        if (!target) return this.reply("No has especificado ninguna liga.");
+        let params = target.split(',');
+        for (let u = 0; u < params.length; u++) params[u] = params[u].trim();
+        if (!params || params.length < 3) return this.reply("Usage: " + this.token + "editleague [id], [name], [data]");
+        let opc = Text.toId(params[1]).substr(0, 1);
+        if (league.editLeague(params[0], opc, params[2])) return this.send(this.token + "liga " + params[0], this.room);
+        this.reply("Alguno de los datos no es correcto.");
+    },
+
+    setgymleader: function (App) {
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null) {
+            let leagueid = league.findLeagueFromOwner(this.byIdent.name);
+            if (this.byIdent.id !== Text.toId(league.league[leagueid].owner)) return null;
+            let target = this.arg.trim();
+            if (!target) return this.reply('Usage: ' + this.token + 'setgymleader [id-league], [user], [id-medal]');
+            let params = target.split(',');
+            for (let u = 0; u < params.length; u++) params[u] = params[u].trim();
+            if (!params || params.length < 3) return this.reply("Usage: " + this.token + "setgymleader [id-league], [user], [id-medal]");
+            let userstat = App.userdata.getLastSeen(params[1]);
+            if (!userstat || userstat === null) this.reply('Warning: ' + Text.toId(params[1]) + ' is offline.');
+            if (league.addLeader(params[0], params[1], 'g', params[2])) return this.reply('Usuario ' + Text.toId(params[1]) + ' asignado en el puesto correspondiente.');
+            this.reply("Alguno de los datos no es correcto.");
+        } else {
+            return this.errorReply("No tienes acceso a este comando.");
+        }
+    },
+
+    setelite: function (App) {
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null) {
+            let leagueid = league.findLeagueFromOwner(this.byIdent.name);
+            if (this.byIdent.id !== Text.toId(league.league[leagueid].owner)) return null;
+            let target = this.arg.trim();
+            if (!target) return this.reply('Usage: ' + this.token + 'setelite [id-league], [user], [id-medal]');
+            let params = target.split(',');
+            for (let u = 0; u < params.length; u++) params[u] = params[u].trim();
+            if (!params || params.length < 3) return this.reply("Usage: " + this.token + "setelite [id-league], [user], [id-medal]");
+            let userstat = App.userdata.getLastSeen(params[1]);
+            if (!userstat || userstat === null) this.reply('Warning: ' + Text.toId(params[1]) + ' is offline.');
+            if (league.addLeader(params[0], params[1], 'e', params[2])) return this.reply('Usuario ' + Text.toId(params[1]) + ' asignado en el puesto correspondiente.');
+            this.reply("Alguno de los datos no es correcto.");
+        } else {
+            return this.errorReply("No tienes acceso a este comando.");
+        }
+    },
+
+    removegymleader: function (App) {
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null) {
+            let leagueid = league.findLeagueFromOwner(this.byIdent.name);
+            if (this.byIdent.id !== Text.toId(league.league[leagueid].owner)) return null;
+            let target = this.arg.trim();
+            if (!target) return this.reply('Usage: ' + this.token + 'removegymleader [id-league], [id-medal]');
+            let params = target.split(',');
+            for (let u = 0; u < params.length; u++) params[u] = params[u].trim();
+            if (!params || params.length < 2) return this.reply("Usage: " + this.token + "removegymleader [id-league], [id-medal]");
+            if (league.removeLeader(params[0], params[1])) return this.reply('Puesto de la liga especificada borrado con exito.');
+            this.reply("Alguno de los datos no es correcto.");
+        } else {
+            return this.errorReply("No tienes acceso a este comando.");
+        }
+    },
+
+    givemedal: 'darmedalla',
+    concedemedal: 'darmedalla',
+    darmedalla: function (App) {
+        let target = this.arg.trim();
+        if (!target) return this.reply('Usage: ' + this.token + 'darmedalla [user], (id)');
+        let params = target.split(',');
+        if (params.length === 1) {
+            let userT = App.userdata.getLastSeen(params[0]);
+            if (!userT || userT === null) return this.reply('El usuario ' + Text.toId(target) + ' no existe o no está disponible.');
+            let leagueid = league.findLeagueFromLeader(this.byIdent.name);
+            let medalId = league.findMedal(this.byIdent.name, leagueid);
+            if (!medalId) return this.reply('No estas registrado como miembro de la liga ' + leagueid);
+            let medalData = league.getMedalData(medalId);
+            if (!league.giveMedal(medalId, params[0])) return this.reply('El usuario ya poseía la medalla que intentas entregar.');
+            this.sendPM(params[0], this.byIdent.name + " te ha entregado la siguiente medalla: " + medalData.name + ". Recuerda que puedes ver tus medallas con el comando " + this.token + "medallas");
+            let disp = this.byIdent.name + " ha entregado su medalla (" + medalData.name + ") a " + Text.toId(target) + '.';
+            this.send("/modnote " + disp, this.room);
+            return;
+        } else if (params.length > 1) {
+            if (!this.can('league', this.room)) return this.replyAccessDenied('league');
+            let userT = App.userdata.getLastSeen(params[0]);
+            if (!userT || userT === null) return this.reply('El usuario ' + Text.toId(params[0]) + ' no existe o no está disponible.');
+            if (!league.giveMedal(params[1], params[0])) return this.reply('El usuario ya poseía dicha medalla o el Id es incorrecto.');
+            return this.reply('Medalla (' + league.getMedalData(params[1]).name + ') entregada a ' + Text.toId(params[0]) + '.');
+        }
+        return this.reply('Usage: ' + this.token + 'darmedalla [user], (id)');
+    },
+
+    removemedal: 'quitarmedalla',
+    quitarmedalla: function (App) {
+        let target = this.arg.trim();
+        if (!target) return this.reply('Usage: ' + this.token + 'quitarmedalla [user], (id)');
+        let params = target.split(',');
+        if (params.length === 1) {
+            let leagueid = league.findLeagueFromLeader(this.byIdent.name);
+            let medalId = league.findMedal(this.byIdent.name, leagueid);
+            if (!medalId) return this.reply('No estas registrado como miembro de la liga ' + leagueid);
+            if (!league.removeMedal(medalId, params[0])) return this.reply('El usuario ya poseía la medalla que intentas entregar.');
+            let disp = this.byIdent.name + " ha retirado su medalla a " + Text.toId(target) + '.';
+            this.send("/modnote " + disp, this.room);
+            return;
+        } else if (params.length > 1) {
+            if (!this.can('league', this.room)) return this.replyAccessDenied('league');
+            if (!league.removeMedal(params[1], params[0])) return this.reply('El usuario no poseía dicha medalla o el Id es incorrecto.');
+            return this.reply('Medalla (' + league.getMedalData(params[1]).name + ') retirada a ' + Text.toId(params[0]) + '.');
+        }
+        return this.reply('Usage: ' + this.token + 'quitarmedalla [user], (id)');
+    },
+
+    opengym: function (App) {
+        let target = this.arg.trim();
+        target = Text.toId(target);
+        const userid = this.byIdent.id;
+        const curLeague = league.league[target];
+
+        if (target === '') return this.reply('Usage: ' + this.token + 'opengym [league]');
+        if (curLeague === undefined) return this.errorReply('La liga especificada no existe.');
+
+        let leaders = [];
+        for (let i in curLeague.leaders) {
+            leaders.push(Text.toId(curLeague.leaders[i].user));
+        }
+
+        if (!leaders.includes(this.byIdent.id)) return this.errorReply('No tienes la autoridad para usar este comando.');
+        if (openGym !== undefined && openGym[userid]) return this.errorReply('Ya anunciaste que tu gimnasio está buscando retadores.');
+
+        const medal = league.findMedal(userid, target);
+        const medalData = league.getMedalData(medal);
+
+        let html = '<div class="broadcast-green"><center>';
+        html += '<p style="font-size: 11pt;">¡El líder de gimnasio <span class="username">' + league.nameColor(this.byIdent.name, true) + '</span> de la liga <b>' + curLeague.name + '</b> está aceptando retos de entrenadores!</p>';
+        html += '<button style="border:none; background: transparent;" name="send" value=",league ' + curLeague.name + '"><img src="' + medalData.image + '" style="border: 1px solid #888; padding: 5px; border-radius: 5px;" height="' + medalData.height + '" width="' + medalData.width + '" /></button><br>';
+        html += '</center></div>';
+        this.send('/addhtmlbox ' + html, this.room);
+        openGym[userid] = true;
+    },
+
+    closegym: function (App) {
+        let target = this.arg.trim();
+        target = Text.toId(target);
+        const userid = this.byIdent.id;
+        const curLeague = league.league[target];
+
+        if (target === '') return this.reply('Usage: ' + this.token + 'closegym [league]');
+        if (curLeague === undefined) return this.errorReply('La liga especificada no existe.');
+
+        let leaders = [];
+        for (let i in curLeague.leaders) {
+            leaders.push(Text.toId(curLeague.leaders[i].user));
+        }
+
+        if (!leaders.includes(userid)) return this.errorReply('No tienes la autoridad para usar este comando.');
+        if (openGym === undefined || openGym[userid] === undefined) return this.errorReply('No tienes tu gimnasio abierto ahora mismo.');
+
+        let html = '<div class="broadcast-red"><center>';
+        html += '<p style="font-size: 11pt;">El líder de gimnasio <span class="username">' + league.nameColor(this.byIdent.name, true) + '</span> de la liga <b>' + curLeague.name + '</b> ya no está aceptando desafios.</p>';
+        html += '</center></div>';
+        this.send('/addhtmlbox ' + html, this.room);
+        delete openGym[userid];
+    },
+};
