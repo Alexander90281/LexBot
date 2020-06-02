@@ -12,6 +12,7 @@ const color = Tools('util');
 const randomize = Tools('randomize');
 
 const clans = require('../clan/clan.js');
+const botname = 'phbot';
 
 const warDataFile = 'config/wars.json';
 if (!FileSystem.existsSync(warDataFile))
@@ -123,6 +124,77 @@ exports.setup = function (App) {
     function getAvailableMembers(avaliableMembers) {
         if (!avaliableMembers) return null;
         return Object.keys(avaliableMembers);
+    };
+
+    exports.inviteMembers = function (teamA, teamB, GroupChat, room) {
+        let roomId = Text.toId(room);
+        teamA = Text.toId(teamA);
+        teamB = Text.toId(teamB);
+        let clanMembersA = clans.getMembers(teamA);
+        let clanMembersB = clans.getMembers(teamB);
+        let targetUser;
+        for (let i = 0; i < clanMembersA.length; ++i) {
+            targetUser = App.userdata.getLastSeen(clanMembersA[i]);
+            if (targetUser !== null) {
+                let ident = Text.toId(targetUser.name);
+                App.bot.sendTo(GroupChat, '/invite ' + ident);
+            }
+        }
+        for (let i = 0; i < clanMembersB.length; ++i) {
+            targetUser = App.userdata.getLastSeen(clanMembersB[i]);
+            if (targetUser !== null) {
+                let ident = Text.toId(targetUser.name);
+                App.bot.sendTo(GroupChat, '/invite ' + ident);
+            }
+        }
+        let users = App.bot.rooms[roomId].users;
+        for (let id in users) {
+            let group = users[id];
+            let ident = group + id;
+            let user = Text.parseUserIdent(ident);
+            if (user.group === '+' || user.group === '%' || user.group === '@' || user.group === '#') {
+                App.bot.sendTo(GroupChat, '/invite ' + user.id);
+            }
+        }
+        return true;
+    };
+
+    exports.warPerms = function (user, room) {
+        let userid = Text.toId(user);
+        let roomid = Text.toId(room);
+        let users = App.bot.rooms[roomid].users;
+        for (let id in users) {
+            let group = users[id];
+            let ident = group + id;
+            let user = Text.parseUserIdent(ident);
+            if (user.group === '%' || user.group === '@' || user.group === '#') {
+                return true;
+            }
+        }
+        return null;
+    };
+
+    exports.watchWar = function (room) {
+        let roomid = 'groupchat-alphamonbot-' + room;
+        let roomId = Text.toId('groupchatalphamonbot' + room);
+        if (!wars[roomId]) {
+            return 0;
+        }
+        let sala = Object.keys(wars);
+        for (let id in sala) {
+            let warroom = Text.toId(roomid);
+            if (warroom.includes(sala[id])) {
+                return roomid;
+            } else {
+                return null;
+            }
+        }
+    };
+
+    exports.resetWars = function () {
+        wars = {};
+        wars = wars;
+        exports.writeWarData();
     };
 
     exports.newTeamTour = function (room, type, format, size, teamA, teamB, authA, authB) {
@@ -317,7 +389,7 @@ exports.setup = function (App) {
         wars[roomId].byes = byes;
         ++wars[roomId].tourRound;
         let disp = exports.viewTourStatus(roomId);
-        App.bot.sendTo(roomId, '/adduhtml phbot,' + disp);
+        App.bot.sendTo(roomId, '/adduhtml ' + botname + ',' + disp);
     };
 
     exports.autoEnd = function (room) {
@@ -370,7 +442,7 @@ exports.setup = function (App) {
             wars[roomId].teamBMembers[Text.toId(wars[roomId].authB)] = 1;
             ++wars[roomId].tourRound;
             let disp = exports.viewTourStatus(roomId);
-            App.bot.sendTo(roomId, '/adduhtml phbot,' + disp);
+            App.bot.sendTo(roomId, '/adduhtml ' + botname + ',' + disp);
             return;
         }
         //raw of end
@@ -385,7 +457,7 @@ exports.setup = function (App) {
             htmlEndTour = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><br><hr><center><b><big><font color=red>¡La Guerra ' + wars[roomId].format + ' entre  ' + wars[roomId].teamA + ' y ' + wars[roomId].teamB + ' ha terminado en empate!</font></big></b></center><hr><br></div>';
         }
         let disp = exports.viewTourStatus(roomId) + '<br>' + htmlEndTour;
-        App.bot.sendTo(roomId, '/adduhtml phbot,' + disp);
+        App.bot.sendTo(roomId, '/adduhtml ' + botname + ',' + disp);
         clans.logWarData(wars[roomId].teamA, wars[roomId].teamB, scoreA, scoreB, wars[roomId].type, wars[roomId].format, addpoints['A'], wars[roomId].tourRound);
         clans.logWarData(wars[roomId].teamB, wars[roomId].teamA, scoreB, scoreA, wars[roomId].type, wars[roomId].format, addpoints['B'], wars[roomId].tourRound);
         exports.endTeamTour(roomId);

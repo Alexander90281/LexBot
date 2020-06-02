@@ -789,6 +789,14 @@ module.exports = {
         }.bind(this));
     },
 
+    resetwarlog: function (App) {
+        if (!this.isExcepted()) return;
+        clanes.resetWarLog();
+        this.restrictReply(this.byIdent.name + " ha reiniciado el Warlog.");
+        let display = "Warlog reiniciado por " + this.byIdent.name + ".";
+        this.send('/modnote ' + display, this.room);
+    },
+
     setwarresults: 'setwarresult',
     setwarresult: function (App) {
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
