@@ -171,11 +171,11 @@ exports.setup = function (App) {
                 }
             }
             if (aux !== '' && aux2 === '') {
-                leagueMedals += "<h3>" + Text.escapeHTML(league[i].name) + "</h3>" + aux + "<br />";
+                leagueMedals += "<h3><font color='black'>" + Text.escapeHTML(league[i].name) + "</font></h3>" + aux + "<br />";
             } else if (aux === '' && aux2 !== '') {
-                leagueMedals += "<h3>" + Text.escapeHTML(league[i].name) + "</h3>" + aux2 + "<br />";
+                leagueMedals += "<h3><font color='black'>" + Text.escapeHTML(league[i].name) + "</font></h3>" + aux2 + "<br />";
             } else if (aux !== '' && aux2 !== '') {
-                leagueMedals += "<h3>" + Text.escapeHTML(league[i].name) + "</h3>" + aux2 + "<br /><br />" + aux + "<br />";
+                leagueMedals += "<h3><font color='black'>" + Text.escapeHTML(league[i].name) + "</font></h3>" + aux2 + "<br /><br />" + aux + "<br />";
             }
         }
         for (let j in medal.users[userId]) {
@@ -344,11 +344,11 @@ exports.setup = function (App) {
         if (!league[leagueId]) return 'La liga especificada no está registrada en el servidor';
         let html = '', medalHTML = '';
         let e = null, g = null;
-        html += '<center><h2>' + league[leagueId].name + '</h2></center>';
+        html += '<div style="background:url(https://encrypted-tbn0.gstatic.com/images?q=tbn%3AANd9GcTwN35FuoR6bKIiunNaLbSF85PXpTAWaTmpwSay_nS6wCgywepc&usqp=CAU); background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><center><font size="4" color="black"><b>' + league[leagueId].name + '</b></font></center>';
         let owner = App.userdata.getLastSeen(league[leagueId].owner);
         if (!owner || owner === null) { owner = league[leagueId].owner; } else { owner = owner.name; }
-        html += '<b>Dueño:</b> ' + exports.nameColor(owner, true) + '<br />';
-        html += '<b>Elite:</b> ';
+        html += '<font color="black"><b>Dueño:</b></font> ' + exports.nameColor(owner, true) + '<br />';
+        html += '<font color="black"><b>Elite:</b></font> ';
         for (let i in league[leagueId].leaders) {
             if (league[leagueId].leaders[i].rank === "e") {
                 e = true;
@@ -358,8 +358,8 @@ exports.setup = function (App) {
                 if (medal.data[i]) medalHTML += '<img src="' + encodeURI(medal.data[i].image) + '" title="' + Text.escapeHTML(medal.data[i].name) + '" width="' + Text.escapeHTML(medal.data[i].width) + '" height="' + Text.escapeHTML(medal.data[i].height) + '" />&nbsp;';
             }
         }
-        if (!e) html += '<i>(vacio)</i>';
-        html += '<br /><b>Lideres:</b> ';
+        if (!e) html += '<font color="black"><i>(vacio)</i></font>';
+        html += '<br /><font color="black"><b>Lideres:</b></font> ';
         for (let i in league[leagueId].leaders) {
             if (league[leagueId].leaders[i].rank === "g") {
                 g = true;
@@ -369,8 +369,8 @@ exports.setup = function (App) {
                 if (medal.data[i]) medalHTML += '<img src="' + encodeURI(medal.data[i].image) + '" title="' + Text.escapeHTML(medal.data[i].name) + '" width="' + Text.escapeHTML(medal.data[i].width) + '" height="' + Text.escapeHTML(medal.data[i].height) + '" />&nbsp;';
             }
         }
-        if (!g) html += '<i>(vacio)</i>';
-        html += '<br /><hr />' + medalHTML + '<br />';
+        if (!g) html += '<font color="black"><i>(vacio)</i></font>';
+        html += '<br /><hr />' + medalHTML + '<br /></div>';
         return html;
     };
 };

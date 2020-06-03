@@ -105,9 +105,10 @@ module.exports = {
         } else {
             userT = targetUser;
         }
-        let html = '<center><h2>Medallas de ' + userT + '</h2></center>';
+        let html = '<div style="background:url(https://encrypted-tbn0.gstatic.com/images?q=tbn%3AANd9GcTwN35FuoR6bKIiunNaLbSF85PXpTAWaTmpwSay_nS6wCgywepc&usqp=CAU); background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><center><font size="4" color="black"><b>Medallas de ' + userT + '</b></font></center>';
         html += league.getMedalRaw(userT);
-        this.send("/addhtmlbox " + html, this.room);
+        html += '</div>'
+        this.send("/adduhtml " + botname + "," + html, this.room);
     },
 
     leaguemedal: 'medallaliga',
@@ -148,7 +149,7 @@ module.exports = {
         let leagueId = league.findLeague(target, this.room);
         if (!leagueId) return this.reply("La liga especificada no está registrada en el servidor.");
         let disp = league.getLeagueTable(leagueId);
-        this.send("/addhtmlbox " + disp, this.room);
+        this.send("/adduhtml " + botname + "," + disp, this.room);
     },
 
     leaguelist: function (App) {
@@ -316,7 +317,7 @@ module.exports = {
         html += '<p style="font-size: 11pt;">¡El líder de gimnasio <span class="username">' + league.nameColor(this.byIdent.name, true) + '</span> de la liga <b>' + curLeague.name + '</b> está aceptando retos de entrenadores!</p>';
         html += '<button style="border:none; background: transparent;" name="send" value=",league ' + curLeague.name + '"><img src="' + medalData.image + '" style="border: 1px solid #888; padding: 5px; border-radius: 5px;" height="' + medalData.height + '" width="' + medalData.width + '" /></button><br>';
         html += '</center></div>';
-        this.send('/addhtmlbox ' + html, this.room);
+        this.send('/adduhtml ' + botname + ',' + html, this.room);
         openGym[userid] = true;
     },
 
@@ -340,7 +341,7 @@ module.exports = {
         let html = '<div class="broadcast-red"><center>';
         html += '<p style="font-size: 11pt;">El líder de gimnasio <span class="username">' + league.nameColor(this.byIdent.name, true) + '</span> de la liga <b>' + curLeague.name + '</b> ya no está aceptando desafios.</p>';
         html += '</center></div>';
-        this.send('/addhtmlbox ' + html, this.room);
+        this.send('/adduhtml ' + botname + ',' + html, this.room);
         delete openGym[userid];
     },
 };
