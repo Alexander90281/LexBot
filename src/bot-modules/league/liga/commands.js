@@ -15,9 +15,7 @@ let openGym = Object.create(null);
 
 module.exports = {
     medallist: function (App) {
-        if (league.findLeagueFromOwner(this.byIdent.name) !== null) {
-            let leagueid = league.findLeagueFromOwner(this.byIdent.name);
-            if (this.byIdent.id !== Text.toId(league.league[leagueid].owner)) return null;
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
             let disp = "Medallas (ID): " + league.getAllMedals();
             this.send("/pminfobox " + this.byIdent.name + "," + disp, this.room);
         } else {
@@ -26,9 +24,7 @@ module.exports = {
     },
 
     medaldata: function (App) {
-        if (league.findLeagueFromOwner(this.byIdent.name) !== null) {
-            let leagueid = league.findLeagueFromOwner(this.byIdent.name);
-            if (this.byIdent.id !== Text.toId(league.league[leagueid].owner)) return null;
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
             let target = this.arg.toLowerCase().trim();
             if (!target) return this.reply("No has especificado ninguna medalla.");
             target = target.trim();
@@ -43,9 +39,7 @@ module.exports = {
 
     newmedal: 'addmedal',
     addmedal: function (App) {
-        if (league.findLeagueFromOwner(this.byIdent.name) !== null) {
-            let leagueid = league.findLeagueFromOwner(this.byIdent.name);
-            if (this.byIdent.id !== Text.toId(league.league[leagueid].owner)) return null;
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
             let target = this.arg.trim();
             if (!target) return this.reply("No has especificado ninguna medalla.");
             let params = target.split(',');
@@ -60,9 +54,7 @@ module.exports = {
     },
 
     deletemedal: function (App) {
-        if (league.findLeagueFromOwner(this.byIdent.name) !== null) {
-            let leagueid = league.findLeagueFromOwner(this.byIdent.name);
-            if (this.byIdent.id !== Text.toId(league.league[leagueid].owner)) return null;
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
             let target = this.arg.toLowerCase().trim();
             if (!target) return this.reply("No has especificado ninguna medalla.");
             target = target.trim();
@@ -75,9 +67,7 @@ module.exports = {
 
     medaledit: 'editmedal',
     editmedal: function (App) {
-        if (league.findLeagueFromOwner(this.byIdent.name) !== null) {
-            let leagueid = league.findLeagueFromOwner(this.byIdent.name);
-            if (this.byIdent.id !== Text.toId(league.league[leagueid].owner)) return null;
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
             let target = this.arg.trim();
             if (!target) return this.reply("No has especificado ninguna medalla.");
             let params = target.split(',');
@@ -193,9 +183,7 @@ module.exports = {
     },
 
     setgymleader: function (App) {
-        if (league.findLeagueFromOwner(this.byIdent.name) !== null) {
-            let leagueid = league.findLeagueFromOwner(this.byIdent.name);
-            if (this.byIdent.id !== Text.toId(league.league[leagueid].owner)) return null;
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
             let target = this.arg.trim();
             if (!target) return this.reply('Usage: ' + this.token + 'setgymleader [id-league], [user], [id-medal]');
             let params = target.split(',');
@@ -211,9 +199,7 @@ module.exports = {
     },
 
     setelite: function (App) {
-        if (league.findLeagueFromOwner(this.byIdent.name) !== null) {
-            let leagueid = league.findLeagueFromOwner(this.byIdent.name);
-            if (this.byIdent.id !== Text.toId(league.league[leagueid].owner)) return null;
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
             let target = this.arg.trim();
             if (!target) return this.reply('Usage: ' + this.token + 'setelite [id-league], [user], [id-medal]');
             let params = target.split(',');
@@ -229,9 +215,7 @@ module.exports = {
     },
 
     removegymleader: function (App) {
-        if (league.findLeagueFromOwner(this.byIdent.name) !== null) {
-            let leagueid = league.findLeagueFromOwner(this.byIdent.name);
-            if (this.byIdent.id !== Text.toId(league.league[leagueid].owner)) return null;
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
             let target = this.arg.trim();
             if (!target) return this.reply('Usage: ' + this.token + 'removegymleader [id-league], [id-medal]');
             let params = target.split(',');
@@ -315,9 +299,9 @@ module.exports = {
 
         let html = '<div class="broadcast-green"><center>';
         html += '<p style="font-size: 11pt;">¡El líder de gimnasio <span class="username">' + league.nameColor(this.byIdent.name, true) + '</span> de la liga <b>' + curLeague.name + '</b> está aceptando retos de entrenadores!</p>';
-        html += '<button style="border:none; background: transparent;" name="send" value=",league ' + curLeague.name + '"><img src="' + medalData.image + '" style="border: 1px solid #888; padding: 5px; border-radius: 5px;" height="' + medalData.height + '" width="' + medalData.width + '" /></button><br>';
-        html += '</center></div>';
-        this.send('/adduhtml ' + botname + ',' + html, this.room);
+        html += '<img src="' + medalData.image + '" style="border: 1px solid #888; padding: 5px; border-radius: 5px;" height="' + medalData.height + '" width="' + medalData.width + '" /><br>';
+        html += '<font size="2">' + medalData.name + '</font></center></div>';
+        this.send('/addhtmlbox ' + html, this.room);
         openGym[userid] = true;
     },
 
@@ -341,7 +325,36 @@ module.exports = {
         let html = '<div class="broadcast-red"><center>';
         html += '<p style="font-size: 11pt;">El líder de gimnasio <span class="username">' + league.nameColor(this.byIdent.name, true) + '</span> de la liga <b>' + curLeague.name + '</b> ya no está aceptando desafios.</p>';
         html += '</center></div>';
-        this.send('/adduhtml ' + botname + ',' + html, this.room);
+        this.send('/addhtmlbox ' + html, this.room);
         delete openGym[userid];
+    },
+
+    ayudaliga: 'leaguehelp',
+    leaguehelp: function (App) {
+        if (!this.can('show', this.room)) return this.replyAccessDenied('show');
+        let display = "<br><center><b>Comandos para las Ligas</b></center>";
+        display += "<details><p><summary><b><font color=green>Generales</font></b><br>Comandos básicos e informativos.</summary><br>";
+        display += "<li><b>" + this.token + "medallas</b> <font color=green>usuario</font> - muestra las medallas con las que cuenta un usuario.</li>";
+        display += "<li><b>" + this.token + "liga</b> <font color=green>nombre</font> - comando para mostrar la informacion más general de una liga.</li>";
+        display += "<li><b>" + this.token + "opengym</b> <font color=green>liga</font> - anuncia en la sala que tu gym está aceptando desafios.</li>";
+        display += "<li><b>" + this.token + "closegym</b> <font color=green>liga</font> - anuncia en la sala que tu gym ya no está aceptando desafios.</li>";
+        display += "<li><b>" + this.token + "darmedalla</b> <font color=green>usuario</font> - entrega una medalla como miembro de una liga.</li>";
+        display += "<li><b>" + this.token + "quitarmedalla</b> <font color=green>usuario</font> - retira una medalla como miembro de una liga.</li><br></details><br>";
+        display += "<details><p><summary><b><font color=green>Administración</font></b><br>Comandos para el staff de la sala y los dueños de las ligas.</summary><br>";
+        display += "<li><b>" + this.token + "addleague</b> <font color=green>id-liga, nombre, dueño</font> - comando para registrar una liga. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
+        display += "<li><b>" + this.token + "deleteleague</b> <font color=green>id-liga</font> - comando para eliminar una liga. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
+        display += "<li><b>" + this.token + "editleague</b> <font color=green>id-liga, name, data</font> - edita la informacion de la liga. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
+        display += "<li><b>" + this.token + "leaguelist</b> - muestra la lista de Ids de la base de datos de ligas. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
+        display += "<li><b>" + this.token + "darmedalla</b> <font color=green>usuario, id-medalla</font> - entrega una medalla. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
+        display += "<li><b>" + this.token + "quitarmedalla</b> <font color=green>usuario, id-medalla</font> - retira una medalla. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
+        display += "<li><b>" + this.token + "medallist</b> - muestra la lista de Ids de la base de datos de medallas. (<b>#</b>, <b>@</b>, <b>%</b>, <b>Dueño</b>)</li>";
+        display += "<li><b>" + this.token + "medaldata</b> <font color=green>id-medalla</font> - muestra una de las medallas por su ID. (<b>#</b>, <b>@</b>, <b>%</b>, <b>Dueño</b>)</li>";
+        display += "<li><b>" + this.token + "addmedal</b> <font color=green>id-medalla, nombre, width, height, imagen</font> - agrega una medalla al bot. (<b>#</b>, <b>@</b>, <b>%</b>, <b>Dueño</b>)</li>";
+        display += "<li><b>" + this.token + "deletemedal</b> <font color=green>id-medalla</font> - elimina una medalla. (<b>#</b>, <b>@</b>, <b>%</b>, <b>Dueño</b>)</li>";
+        display += "<li><b>" + this.token + "editmedal</b> <font color=green>id-medalla, name/image/width/height, data</font> - modifica las propiedades de una medalla. (<b>#</b>, <b>@</b>, <b>%</b>, <b>Dueño</b>)</li>";
+        display += "<li><b>" + this.token + "setgymleader</b> <font color=green>id-liga, usuario, id-medalla</font> - establece un usuario como miembro de la liga. (<b>#</b>, <b>@</b>, <b>%</b>, <b>Dueño</b>)</li>";
+        display += "<li><b>" + this.token + "setelite</b> <font color=green>id-liga, usuario, id-medalla</font> - establece un usuario como elite de la liga. (<b>#</b>, <b>@</b>, <b>%</b>, <b>Dueño</b>)</li>";
+        display += "<li><b>" + this.token + "removegymleader</b> <font color=green>id-liga, id-medalla</font> - elimina un puesto de una liga. (<b>#</b>, <b>@</b>, <b>%</b>, <b>Dueño</b>)</li><br></details><br>";
+        this.send('/addhtmlbox ' + display, this.room);
     },
 };

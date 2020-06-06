@@ -344,7 +344,7 @@ exports.setup = function (App) {
         if (!league[leagueId]) return 'La liga especificada no está registrada en el servidor';
         let html = '', medalHTML = '';
         let e = null, g = null;
-        html += '<div style="background:url(https://encrypted-tbn0.gstatic.com/images?q=tbn%3AANd9GcTwN35FuoR6bKIiunNaLbSF85PXpTAWaTmpwSay_nS6wCgywepc&usqp=CAU); background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><center><font size="4" color="black"><b>' + league[leagueId].name + '</b></font></center>';
+        html += '<div style="background:url(https://encrypted-tbn0.gstatic.com/images?q=tbn%3AANd9GcTwN35FuoR6bKIiunNaLbSF85PXpTAWaTmpwSay_nS6wCgywepc&usqp=CAU); background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><center><font size="4" color="black"><b>' + league[leagueId].name + '</b></font></center><br />';
         let owner = App.userdata.getLastSeen(league[leagueId].owner);
         if (!owner || owner === null) { owner = league[leagueId].owner; } else { owner = owner.name; }
         html += '<font color="black"><b>Dueño:</b></font> ' + exports.nameColor(owner, true) + '<br />';
