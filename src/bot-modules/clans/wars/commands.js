@@ -12,7 +12,7 @@ const Text = Tools('text');
 const wars = require('./war.js');
 const clan = require('../clan/clan.js');
 const botname = 'phbot';
-const mainroom = 'lobby';
+const mainroom = 'hispano';
 
 module.exports = {
     guerra: 'war',
@@ -59,7 +59,7 @@ module.exports = {
                     case 'standard':
                         let gcname = params[4] + 'vs' + params[5];
                         this.send("/makegroupchat " + gcname, this.room);
-                        let roomName = 'groupchat-alphamonbot-' + Text.toId(gcname);
+                        let roomName = 'groupchat-' + botname + '-' + Text.toId(gcname);
                         wars.newTeamTour(roomName, 'standard', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]));
                         wars.writeWarData();
                         App.logCommandAction(this);
@@ -70,12 +70,14 @@ module.exports = {
                         this.send("/adduhtml " + botname + "," + display2, roomName);
                         let announ1 = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><font size="4" color="green"><b> ¡Ha iniciado una Guerra entre ' + Text.escapeHTML(params[4]) + ' y ' + Text.escapeHTML(params[5]) + '!</b></font><br><br><b>Si deseas ver esta guerra o unirte a la sala de la guerra usa el comando:</b> <code>,war room, ' + Text.escapeHTML(params[4]) + 'vs' + Text.escapeHTML(params[5]) + '</code><br><b><font color="blueviolet">Jugadores por clan:</font></b> ' + size + '<br><font color="blue"><b>FORMATO:</b></font> ' + format + '<hr></div>';
                         this.send("/addhtmlbox " + announ1, this.room);
-                        wars.inviteMembers(params[4], params[5], roomName, this.room);
+                        wars.inviteMembersA(params[4], roomName, this.room);
+                        wars.inviteMembersB(params[5], roomName, this.room);
+                        wars.inviteStaff(roomName, this.room);
                         break;
                     case 'total':
                         let gcname1 = params[4] + 'vs' + params[5];
                         this.send("/makegroupchat " + gcname1, this.room);
-                        let roomName1 = 'groupchat-alphamonbot-' + Text.toId(gcname1);
+                        let roomName1 = 'groupchat-' + botname + '-' + Text.toId(gcname1);
                         wars.newTeamTour(roomName1, 'total', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]));
                         wars.writeWarData();
                         App.logCommandAction(this);
@@ -86,13 +88,15 @@ module.exports = {
                         this.send("/adduhtml " + botname + "," + display4, roomName1);
                         let announ2 = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><font size="4" color="green"><b> ¡Ha iniciado una Guerra entre ' + Text.escapeHTML(params[4]) + ' y ' + Text.escapeHTML(params[5]) + '!</b></font><br><br><b>Si deseas ver esta guerra o unirte a la sala de la guerra usa el comando:</b> <code>,war room, ' + Text.escapeHTML(params[4]) + 'vs' + Text.escapeHTML(params[5]) + '</code><br><b><font color="blueviolet">Jugadores por clan:</font></b> ' + size + '<br><font color="blue"><b>FORMATO:</b></font> ' + format + '<hr></div>';
                         this.send("/addhtmlbox " + announ2, this.room);
-                        wars.inviteMembers(params[4], params[5], roomName1, this.room);
+                        wars.inviteMembersA(params[4], roomName1, this.room);
+                        wars.inviteMembersB(params[5], roomName1, this.room);
+                        wars.inviteStaff(roomName1, this.room);
                         break;
                     case 'lineups':
                         if (params.length < 8) return this.reply("Usage: " + this.token + "war new, lineups, multitier, [tamano], [clanA], [clanB], [capitanA], [capitanB]");
                         let gcname2 = params[4] + 'vs' + params[5];
                         this.send("/makegroupchat " + gcname2, this.room);
-                        let roomName2 = 'groupchat-alphamonbot-' + Text.toId(gcname2);
+                        let roomName2 = 'groupchat-' + botname + '-' + Text.toId(gcname2);
                         let targetClan;
                         let userCapA = App.userdata.getLastSeen(params[6]);
                         if (!userCapA || userCapA === null) return this.reply("El usuario " + Text.escapeHTML(params[6]) + " no está disponible.");
@@ -112,7 +116,9 @@ module.exports = {
                         this.send("/adduhtml " + botname + "," + display6, roomName2);
                         let announ3 = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><font size="4" color="green"><b> ¡Ha iniciado una Guerra entre ' + Text.escapeHTML(params[4]) + ' y ' + Text.escapeHTML(params[5]) + '!</b></font><br><br><b>Si deseas ver esta guerra o unirte a la sala de la guerra usa el comando:</b> <code>,war room, ' + Text.escapeHTML(params[4]) + 'vs' + Text.escapeHTML(params[5]) + '</code><br><b><font color="blueviolet">Jugadores por clan:</font></b> ' + size + '<br><font color="blue"><b>FORMATO:</b></font> ' + format + '<hr></div>';
                         this.send("/addhtmlbox " + announ3, this.room);
-                        wars.inviteMembers(params[4], params[5], roomName2, this.room);
+                        wars.inviteMembersA(params[4], roomName2, this.room);
+                        wars.inviteMembersB(params[5], roomName2, this.room);
+                        wars.inviteStaff(roomName2, this.room);
                         break;
                     default:
                         return this.reply("El modo de guerra ha de ser uno de estos: [standard/total/lineups]");

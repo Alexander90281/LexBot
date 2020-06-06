@@ -126,12 +126,10 @@ exports.setup = function (App) {
         return Object.keys(avaliableMembers);
     };
 
-    exports.inviteMembers = function (teamA, teamB, GroupChat, room) {
+    exports.inviteMembersA = function (teamA, GroupChat, room) {
         let roomId = Text.toId(room);
         teamA = Text.toId(teamA);
-        teamB = Text.toId(teamB);
         let clanMembersA = clans.getMembers(teamA);
-        let clanMembersB = clans.getMembers(teamB);
         let targetUser;
         for (let i = 0; i < clanMembersA.length; ++i) {
             targetUser = App.userdata.getLastSeen(clanMembersA[i]);
@@ -140,6 +138,13 @@ exports.setup = function (App) {
                 App.bot.sendTo(GroupChat, '/invite ' + ident);
             }
         }
+    };
+
+    exports.inviteMembersB = function (teamB, GroupChat, room) {
+        let roomId = Text.toId(room);
+        teamB = Text.toId(teamB);
+        let clanMembersB = clans.getMembers(teamB);
+        let targetUser;
         for (let i = 0; i < clanMembersB.length; ++i) {
             targetUser = App.userdata.getLastSeen(clanMembersB[i]);
             if (targetUser !== null) {
@@ -147,6 +152,10 @@ exports.setup = function (App) {
                 App.bot.sendTo(GroupChat, '/invite ' + ident);
             }
         }
+    };
+
+    exports.inviteStaff = function (GroupChat, room) {
+        let roomId = Text.toId(room);
         let users = App.bot.rooms[roomId].users;
         for (let id in users) {
             let group = users[id];
@@ -156,7 +165,6 @@ exports.setup = function (App) {
                 App.bot.sendTo(GroupChat, '/invite ' + user.id);
             }
         }
-        return true;
     };
 
     exports.warPerms = function (user, room) {
@@ -175,8 +183,8 @@ exports.setup = function (App) {
     };
 
     exports.watchWar = function (room) {
-        let roomid = 'groupchat-alphamonbot-' + room;
-        let roomId = Text.toId('groupchatalphamonbot' + room);
+        let roomid = 'groupchat-' + botname + '-' + room;
+        let roomId = Text.toId('groupchat' + botname + room);
         if (!wars[roomId]) {
             return 0;
         }
@@ -310,7 +318,7 @@ exports.setup = function (App) {
         if (wars[roomId].tourRound !== 0) {
             if (!exports.dqTeamTour(room, user, 'cmd')) return 'Ya habías sido descalificado o pasado a la siguiente ronda';
             let disp = '<b>' + user + '</b> se ha autodescalificado de la guerra.';
-            App.bot.sendTo(roomId, '/addhtmlbox ' + disp);
+            App.bot.sendTo(room, '/addhtmlbox ' + disp);
             if (exports.isRoundEnded(roomId)) {
                 exports.autoEnd(roomId);
             }
@@ -389,7 +397,7 @@ exports.setup = function (App) {
         wars[roomId].byes = byes;
         ++wars[roomId].tourRound;
         let disp = exports.viewTourStatus(roomId);
-        App.bot.sendTo(roomId, '/adduhtml ' + botname + ',' + disp);
+        App.bot.sendTo(room, '/adduhtml ' + botname + ',' + disp);
     };
 
     exports.autoEnd = function (room) {
@@ -442,7 +450,7 @@ exports.setup = function (App) {
             wars[roomId].teamBMembers[Text.toId(wars[roomId].authB)] = 1;
             ++wars[roomId].tourRound;
             let disp = exports.viewTourStatus(roomId);
-            App.bot.sendTo(roomId, '/adduhtml ' + botname + ',' + disp);
+            App.bot.sendTo(room, '/adduhtml ' + botname + ',' + disp);
             return;
         }
         //raw of end
@@ -457,7 +465,7 @@ exports.setup = function (App) {
             htmlEndTour = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><br><hr><center><b><big><font color=red>¡La Guerra ' + wars[roomId].format + ' entre  ' + wars[roomId].teamA + ' y ' + wars[roomId].teamB + ' ha terminado en empate!</font></big></b></center><hr><br></div>';
         }
         let disp = exports.viewTourStatus(roomId) + '<br>' + htmlEndTour;
-        App.bot.sendTo(roomId, '/adduhtml ' + botname + ',' + disp);
+        App.bot.sendTo(room, '/adduhtml ' + botname + ',' + disp);
         clans.logWarData(wars[roomId].teamA, wars[roomId].teamB, scoreA, scoreB, wars[roomId].type, wars[roomId].format, addpoints['A'], wars[roomId].tourRound);
         clans.logWarData(wars[roomId].teamB, wars[roomId].teamA, scoreB, scoreA, wars[roomId].type, wars[roomId].format, addpoints['B'], wars[roomId].tourRound);
         exports.endTeamTour(roomId);
