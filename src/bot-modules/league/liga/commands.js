@@ -45,7 +45,6 @@ module.exports = {
             let params = target.split(',');
             for (let u = 0; u < params.length; u++) params[u] = params[u].trim();
             if (!params || params.length < 5) return this.reply("Usage: " + this.token + "addmedal [id], [name], [width], [height], [image]");
-            console.log(params);
             if (league.newMedal(params[0], params[1], params[4], params[2], params[3])) return this.reply("Medalla: " + Text.toId(params[0]) + " creada con exito.");
             this.reply("La medalla especificada ya existía.");
         } else {
@@ -99,6 +98,24 @@ module.exports = {
         html += league.getMedalRaw(userT);
         html += '</div>'
         this.send("/adduhtml " + botname + "," + html, this.room);
+    },
+
+    medallaspm: 'medallasmp',
+    medallasmp: function (App) {
+        let autoData = null;
+        let targetUser = Text.toId(this.byIdent.name);
+        let target = this.arg.toLowerCase().trim();
+        if (target) targetUser = Text.toId(target);
+        let userT = App.userdata.getLastSeen(targetUser);
+        if (userT) {
+            userT = userT.name;
+        } else {
+            userT = targetUser;
+        }
+        let html = '<div style="background:url(https://encrypted-tbn0.gstatic.com/images?q=tbn%3AANd9GcTwN35FuoR6bKIiunNaLbSF85PXpTAWaTmpwSay_nS6wCgywepc&usqp=CAU); background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><center><font size="3" color="black"><b>Medallas de ' + userT + '</b></font></center><br>';
+        html += league.getMedalRawPM(userT);
+        html += '</div>'
+        this.send("/pminfobox " + this.byIdent.name + "," + html, this.room);
     },
 
     leaguemedal: 'medallaliga',
@@ -239,10 +256,10 @@ module.exports = {
             if (!userT || userT === null) return this.reply('El usuario ' + Text.toId(target) + ' no existe o no está disponible.');
             let leagueid = league.findLeagueFromLeader(this.byIdent.name);
             let medalId = league.findMedal(this.byIdent.name, leagueid);
-            if (!medalId) return this.reply('No estas registrado como miembro de la liga ' + leagueid);
+            if (!medalId) return this.reply('No estas registrado como miembro de la liga.');
             let medalData = league.getMedalData(medalId);
             if (!league.giveMedal(medalId, params[0])) return this.reply('El usuario ya poseía la medalla que intentas entregar.');
-            this.sendPM(params[0], this.byIdent.name + " te ha entregado la siguiente medalla: " + medalData.name + ". Recuerda que puedes ver tus medallas con el comando " + this.token + "medallas");
+            this.sendPM(params[0], this.byIdent.name + " te ha entregado la siguiente medalla: " + medalData.name + ". Recuerda que puedes ver tus medallas con el comando " + this.token + "medallaspm");
             let disp = this.byIdent.name + " ha entregado su medalla (" + medalData.name + ") a " + Text.toId(target) + '.';
             this.send("/modnote " + disp, this.room);
             return;
@@ -264,7 +281,7 @@ module.exports = {
         if (params.length === 1) {
             let leagueid = league.findLeagueFromLeader(this.byIdent.name);
             let medalId = league.findMedal(this.byIdent.name, leagueid);
-            if (!medalId) return this.reply('No estas registrado como miembro de la liga ' + leagueid);
+            if (!medalId) return this.reply('No estas registrado como miembro de la liga.');
             if (!league.removeMedal(medalId, params[0])) return this.reply('El usuario ya poseía la medalla que intentas entregar.');
             let disp = this.byIdent.name + " ha retirado su medalla a " + Text.toId(target) + '.';
             this.send("/modnote " + disp, this.room);
@@ -329,15 +346,33 @@ module.exports = {
         delete openGym[userid];
     },
 
+    opengymlist: function (App) {
+        if (!this.can('show', this.room)) return this.replyAccessDenied('show');
+        let leaders = [];
+        for (let i in openGym) {
+            let member = App.userdata.getLastSeen(i);
+            leaders.push(league.nameColor(member.name));
+        }
+
+        if (leaders.length === 0) return this.errorReply('No hay gimnasio abierto ahora mismo.');
+
+        let html = '<div class="broadcast-blue"><center>';
+        html += '<p style="font-size: 11pt;">Los líderes de gimnasio: ' + leaders.sort().join(", ") + ' estan aceptando desafios.</p>';
+        html += '</center></div>';
+        this.send('/addhtmlbox ' + html, this.room);
+    },
+
     ayudaliga: 'leaguehelp',
     leaguehelp: function (App) {
         if (!this.can('show', this.room)) return this.replyAccessDenied('show');
         let display = "<br><center><b>Comandos para las Ligas</b></center>";
         display += "<details><p><summary><b><font color=green>Generales</font></b><br>Comandos básicos e informativos.</summary><br>";
         display += "<li><b>" + this.token + "medallas</b> <font color=green>usuario</font> - muestra las medallas con las que cuenta un usuario.</li>";
+        display += "<li><b>" + this.token + "medallasmp</b> <font color=green>usuario</font> - muestra las medallas con las que cuenta un usuario por mensaje privado.</li>";
         display += "<li><b>" + this.token + "liga</b> <font color=green>nombre</font> - comando para mostrar la informacion más general de una liga.</li>";
         display += "<li><b>" + this.token + "opengym</b> <font color=green>liga</font> - anuncia en la sala que tu gym está aceptando desafios.</li>";
         display += "<li><b>" + this.token + "closegym</b> <font color=green>liga</font> - anuncia en la sala que tu gym ya no está aceptando desafios.</li>";
+        display += "<li><b>" + this.token + "opengymlist</b> - anuncia en la sala los lideres que estan aceptando desafios.</li>";
         display += "<li><b>" + this.token + "darmedalla</b> <font color=green>usuario</font> - entrega una medalla como miembro de una liga.</li>";
         display += "<li><b>" + this.token + "quitarmedalla</b> <font color=green>usuario</font> - retira una medalla como miembro de una liga.</li><br></details><br>";
         display += "<details><p><summary><b><font color=green>Administración</font></b><br>Comandos para el staff de la sala y los dueños de las ligas.</summary><br>";
