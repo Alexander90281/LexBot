@@ -34,9 +34,9 @@ exports.setup = function (App) {
         let tourList = '';
         for (let w in wars) {
             if (wars[w].tourRound === 0) {
-                tourList += '<a class="ilink" href="/' + w + '"> Guerra ' + wars[w].format + ' entre  ' + wars[w].teamA + ' y ' + wars[w].teamB + ' en ' + w + '.</a> <br />';
+                tourList += 'Guerra ' + wars[w].format + ' entre  ' + wars[w].teamA + ' y ' + wars[w].teamB + ' en ' + w + '.<br />';
             } else {
-                tourList += '<a class="ilink" href="/' + w + '"> Guerra ' + wars[w].format + ' entre  ' + wars[w].teamA + ' y ' + wars[w].teamB + ' en ' + w + '. (En curso)</a> <br />';
+                tourList += 'Guerra ' + wars[w].format + ' entre  ' + wars[w].teamA + ' y ' + wars[w].teamB + ' en ' + w + '. (En curso)<br />';
             }
         }
         if (!tourList || tourList === '') {
