@@ -6,7 +6,7 @@
     "liga/commands.js"
   ],
   "permissions": {
-	"league": {"group": "mod"},
+	"league": {"group": "driver"},
 	"show": {"group": "voice"}
   },
   "description": "League System for Pokemon Showdown"
