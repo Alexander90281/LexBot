@@ -51,7 +51,7 @@ module.exports = {
 				}
 				App.modules.joinphrases.system.db.write();
 				App.logCommandAction(this);
-				this.reply(this.mlt(2) + '' + Chat.italics(user) + ' ' + this.mlt(1) +
+				this.reply(this.mlt(2) + ' ' + Chat.italics(user) + ' ' + this.mlt(1) +
 					' ' + Chat.italics(this.parser.getRoomTitle(room)));
 			} else {
 				this.errorReply(this.mlt(3) + ' ' + Chat.italics(user) + ' ' +
