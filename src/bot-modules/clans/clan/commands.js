@@ -96,7 +96,7 @@ module.exports = {
             }
         }
         let numMembers = Object.keys(clanes.getMembers(target)).length;
-        let display = '<details><summary><b>Ficha de ' + Text.escapeHTML(clanTitle) + '</b> <small>(Click para ver ficha)</small><br><br></summary><div class="fichaclan"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #68a ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(102 , 136 , 170 , 0.45)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 14px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; background-color: #D82D2D ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Logo</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 14px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; background-color: #D82D2D ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">' + Text.escapeHTML(clanTitle) + '</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 14px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; background-color: #D82D2D; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Información</th></tr><tr style="border: 1px solid #aaa ; text-align: center ; padding: 4px"><td style="border: 1px solid #aaa ; text-align: center ; padding: 0px ; width: 100px ; background: #ffffff"><br><img src="' + encodeURI(clan.logo) + '" width="80" height="80" style="border-radius: 80px"><br><br></td><td style="border: 1px solid #aaa ; text-align: left ; padding: 7px 8px 8px 6px ; color: black ; background: #ffffff"><b>Record</b><ul><li>Prestigio:<b><font color=green> ' + clan.rating + '</font></b></li><li>Guerras:<b> ' + (clan.wins + clan.losses + clan.draws) + '</b></li><li>Victorias:<b><font color=green> ' + clan.wins + '</font></b></li><li>Empates:<b> ' + clan.draws + '</b></li><li>Derrotas:<font color=red><b> ' + clan.losses + '</b></font></li></ul></td><td style="border: 1px solid #68a ; text-align: center ; padding: 4px ; width: 100px ; background: #ffffff"><br><font color=black><i class="fa fa-users fa-lg" title="Autoridades y Miembros" color=" black"></i><br><br><b>' + numMembers + '</b> Miembros<br><br><hr><br><i class="fa fa-trophy fa-lg" title="Medallas y Trofeos" color=" black"></i><br><br><b>' + Text.escapeHTML(clanes.getMedalNumber(target)) + '</b> Trofeos</font></td></tr><td style="font-family: &quot;arial&quot; , sans-serif ; font-size: 14px ; font-weight: normal ; border: 1px solid #68a ; text-align: center ; padding: 4px ; text-align: left ; background-color: #D82D2D; color: #fff" colspan="3"><center><i><b>"' + Text.escapeHTML(clan.lema) + '"</b></i></center></td></tbody></table><br></div></details>';
+        let display = '<details><summary><b>Ficha de ' + Text.escapeHTML(clanTitle) + '</b> <small>(Click para ver ficha)</small></summary><div class="fichaclan"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #68a ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(102 , 136 , 170 , 0.45)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 14px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; background-color: #D82D2D ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Logo</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 14px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; background-color: #D82D2D ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">' + Text.escapeHTML(clanTitle) + '</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 14px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; background-color: #D82D2D; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Información</th></tr><tr style="border: 1px solid #aaa ; text-align: center ; padding: 4px"><td style="border: 1px solid #aaa ; text-align: center ; padding: 0px ; width: 100px ; background: #ffffff"><br><img src="' + encodeURI(clan.logo) + '" width="80" height="80" style="border-radius: 80px"><br><br></td><td style="border: 1px solid #aaa ; text-align: left ; padding: 7px 8px 8px 6px ; color: black ; background: #ffffff"><b>Record</b><ul><li>Prestigio:<b><font color=green> ' + clan.rating + '</font></b></li><li>Guerras:<b> ' + (clan.wins + clan.losses + clan.draws) + '</b></li><li>Victorias:<b><font color=green> ' + clan.wins + '</font></b></li><li>Empates:<b> ' + clan.draws + '</b></li><li>Derrotas:<font color=red><b> ' + clan.losses + '</b></font></li></ul></td><td style="border: 1px solid #68a ; text-align: center ; padding: 4px ; width: 100px ; background: #ffffff"><br><font color=black><i class="fa fa-users fa-lg" title="Autoridades y Miembros" color=" black"></i><br><br><b>' + numMembers + '</b> Miembros<br><br><hr><br><i class="fa fa-trophy fa-lg" title="Medallas y Trofeos" color=" black"></i><br><br><b>' + Text.escapeHTML(clanes.getMedalNumber(target)) + '</b> Trofeos</font></td></tr><td style="font-family: &quot;arial&quot; , sans-serif ; font-size: 14px ; font-weight: normal ; border: 1px solid #68a ; text-align: center ; padding: 4px ; text-align: left ; background-color: #D82D2D; color: #fff" colspan="3"><center><i><b>"' + Text.escapeHTML(clan.lema) + '"</b></i></center></td></tbody></table><br></div></details>';
         this.send('/addhtmlbox ' + display, this.room);
     },
 
@@ -746,7 +746,7 @@ module.exports = {
         }
         let f = new Date();
         let dateWar = f.getDate() + '/' + (f.getMonth() + 1) + '/' + f.getFullYear();
-        let display = "<br /><center><b><big>Historial de Guerras de " + Text.escapeHTML(clanes.getClanName(target)) + "</big></b><br><br>" + clanes.getWarLogTable(target) + '<br> Fecha del servidor: ' + dateWar + '</center><br />';
+        let display = "<details><summary><b>Historial de " + Text.escapeHTML(clanes.getClanName(target)) + "</b> <small>(Click para ver historial)</small><br></summary><center><b><big>Historial de Guerras de " + Text.escapeHTML(clanes.getClanName(target)) + "</big></b><br><br>" + clanes.getWarLogTable(target) + '<br> Fecha del servidor: ' + dateWar + '</center></details>';
         this.send("/addhtmlbox " + display, this.room);
     },
 
@@ -822,49 +822,52 @@ module.exports = {
 
     clanshelp: function (App) {
         if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
-        let display = "<br><center><b>Comandos del Sistema de Clanes</b></center>";
-        display += "<details><p><summary><b><font color=green>Generales</font></b><br>Comandos básicos e informativos.</summary><br>";
-        display += "<li><b>" + this.token + "clans</b> - muestra el ranking de clanes.<br>";
-        display += "<li><b>" + this.token + "clan</b> <font color=green>usuario / clan</font> - muestra información de un clan o usuario especifico.</li>";
-        display += "<li><b>" + this.token + "claninvite</b> <font color=green>usuario</font> - invita a un usuario a unirse al clan. (<b>Líder</b>, <b>Sub-Líder</b>, <b>Oficial</b>)</li>";
-        display += "<li><b>" + this.token + "claninvites</b> <font color=green>clan</font> - muestra la lista de invitaciones pendientes de un clan.</li>";
-        display += "<li><b>" + this.token + "clanclearinvites</b> - borra la lista de invitaciones del clan. (<b>Líder</b>)</li>";
-        display += "<li><b>" + this.token + "clanaccept</b> <font color=green>clan</font> - acepta la invitación de un clan.</li>";
-        display += "<li><b>" + this.token + "clanleave</b> - abandona el clan actual.</li>";
-        display += "<li><b>" + this.token + "clanmembers</b> <font color=green>clan</font> - muestra la lista de miembros de un clan.</li>";
-        display += "<li><b>" + this.token + "clanmedals</b> <font color=green>clan</font> - muestra la lista de medallas y trofeos de un clan.</li>";
-        display += "<li><b>" + this.token + "clankick</b> <font color=green>usuario</font> - expulsa a un usuario del clan. (<b>Líder</b>, <b>Sub-Líder</b>)</li><br></details><br>";
-        display += "<details><p><summary><b><font color=green>Administración</font></b><br>Comandos asignados al Staff de Clanes para su administración.</summary><br>";
-        display += "<li><b>" + this.token + "createclan</b> <font color=green>tag</font> - crea un clan. (<b>#</b>, <b>@</b>)</li>";
-        display += "<li><b>" + this.token + "clandelete</b> <font color=green>tag</font> - borra un clan. (<b>#</b>)</li>";
-        display += "<li><b>" + this.token + "addmember</b> <font color=green>clan, usuario</font> - añade un usuario al clan. (<b>#</b>, <b>@</b>)</li>";
-        display += "<li><b>" + this.token + "removemember</b> <font color=green>clan, usuario</font> - remueve un usuario del clan. (<b>#</b>, <b>@</b>)</li><br></details><br>";
-        display += "<details><p><summary><b><font color=green>Personalización</font></b><br>Comandos para la personalizacón de la ficha de clan.</summary><br>";
-        display += "<li><b>" + this.token + "setlogo</b> <font color=green>clan, imagen</font> - añade un logo al clan. (<b>#</b>)</li>";
-        display += "<li><b>" + this.token + "setname</b> <font color=green>clan, nombre completo</font> - añade el nombre completo al clan. (<b>#</b>, <b>@</b>)<br>";
-        display += "<li><b>" + this.token + "setlema</b> <font color=green>clan, lema</font> - añade un lema al clan. (<b>#</b>)</li>";
-        display += "<li><b>" + this.token + "setmedal</b> <font color=green>clan, id, imagen, descripción</font> - añade una medalla al clan. (<b>#</b>, <b>@</b>)</li>";
-        display += "<li><b>" + this.token + "removemedal</b> <font color=green>clan, id</font> - remueve una medalla del clan. (<b>#</b>, <b>@</b>)</li><br></details><br>";
-        display += "<details><p><summary><b><font color=green>Rangos</font></b><br>Comandos para administrar rangos de clanes.</summary><br><br>";
-        display += "<li><b>" + this.token + "leader</b> <font color=green>miembro</font> - asciende a un miembro de clan a líder. (<b>#</b>)</li>";
-        display += "<li><b>" + this.token + "subleader</b> <font color=green>miembro</font> - asciende a un miembro de clan a sub-líder. (<b>#</b>, <b>@</b>, <b>Líder</b>)</li>";
-        display += "<li><b>" + this.token + "officer</b> <font color=green>miembro</font> - asciende a un miembro de clan a oficial. (<b>#</b>, <b>@</b>, <b>Líder</b>)</li>";
-        display += "<li><b>" + this.token + "deauth</b> <font color=green>miembro</font> - degrada a un miembro de clan de su autoridad. (<b>#</b>, <b>@</b>, <b>Líder</b>)</li><br></details><br>";
-        display += "<details><p><summary><b><font color=green>Otros</font></b><br>Otros comandos administrativos.</summary><br>";
-        display += "<li><b>" + this.token + "call</b> <font color=green>clan</font> - anuncia un mensaje importante a un clan en especifico. (<b>#</b>)</li>";
-        display += "<li><b>" + this.token + "setgxe</b> <font color=green>clan, wins, losses, ties</font> - establece el gxe de un clan. (<b>#</b>, <b>@</b>)</li>";
-        display += "<li><b>" + this.token + "setpoints</b> <font color=green>clan, puntos</font> - establece la puntuación de un clan. (<b>#</b>, <b>@</b>)</li>";
-        display += "<li><b>" + this.token + "resetclanranking</b> - restablece el ranking de clanes. (<b>#</b>)</li>";
-        display += "<li><b>" + this.token + "clansdatahastebin</b> - obtiene los datos del registro de clanes. (<b>#</b>)</li><br></details>";
+        let display = "<br><hr><center><b>Sistema de Clanes</b></center><hr>";
+        display += "<br><details><p><summary><b>Comandos Generales</b><br>Básicos e informativos.</summary>";
+        display += "<ul><li>" + this.token + "clans - muestra el ranking de clanes.<br>";
+        display += "<li>" + this.token + "clan <font color=green>usuario</font> / <font color=green>clan</font> - muestra información de un clan o usuario especifico.</li>";
+        display += "<li>" + this.token + "claninvites <font color=green>clan</font> - muestra la lista de invitaciones pendientes de un clan.</li>";
+        display += "<li>" + this.token + "clanaccept <font color=green>clan</font> - acepta la invitación de un clan.</li>";
+        display += "<li>" + this.token + "clanleave <b>-</b> abandona el clan actual.</li>";
+        display += "<li>" + this.token + "clanmembers <font color=green>clan</font> - muestra la lista de miembros de un clan.</li>";
+        display += "<li>" + this.token + "clanwarlog <font color=green>clan</font> - muestra el historial de guerras de un clan.</li>";
+        display += "<li>" + this.token + "clanmedals <font color=green>clan</font> - muestra la lista de medallas y trofeos de un clan.</li></ul></details>";
+        display += "<br><details><p><summary><b>Comandos de Administración</b><br>Asignados al Staff de Clanes.</summary>";
+        display += "<ul><li>" + this.token + "createclan <font color=green>abreviatura</font> - crea un clan. (<b>#</b>, <b>@</b>)</li>";
+        display += "<li>" + this.token + "clandelete <font color=green>clan</font> - borra un clan. (<b>#</b>)</li>";
+        display += "<li>" + this.token + "addmember <font color=green>clan, usuario</font> - añade un usuario al clan. (<b>#</b>, <b>@</b>)</li>";
+        display += "<li>" + this.token + "removemember <font color=green>clan, usuario</font> - remueve un usuario del clan. (<b>#</b>, <b>@</b>)</li>";
+        display += "<li>" + this.token + "claninvite <font color=green>usuario</font> - invita un usuario al clan. (<b>Líder</b>, <b>Sub-Líder</b>, <b>Oficial</b>)</li>";
+        display += "<li>" + this.token + "clanclearinvites - borra la lista de invitaciones del clan. (<b>Líder</b>)</li>";
+        display += "<li>" + this.token + "clankick <font color=green>usuario</font> - expulsa a un usuario del clan. (<b>Líder</b>, <b>Sub-Líder</b>)</li></ul></details>";
+        display += "<br><details><p><summary><b>Comandos de Personalización</b><br>Personalizacón de ficha de clan.</summary>";
+        display += "<ul><li>" + this.token + "setlogo <font color=green>clan, imagen</font> - añade un logo al clan. (<b>#</b>)</li>";
+        display += "<li>" + this.token + "setname <font color=green>clan, nombre completo</font> - añade el nombre completo al clan. (<b>#</b>, <b>@</b>)</li>";
+        display += "<li>" + this.token + "setlema <font color=green>clan, lema</font> - añade un lema al clan. (<b>#</b>)</li>";
+        display += "<li>" + this.token + "setmedal <font color=green>clan, id, imagen, descripción</font> - añade una medalla al clan. (<b>#</b>, <b>@</b>)</li>";
+        display += "<li>" + this.token + "removemedal <font color=green>clan, id</font> - remueve una medalla del clan. (<b>#</b>, <b>@</b>)</li></ul></details>";
+        display += "<br><details><p><summary><b>Comandos de Rangos</b><br>Administración de rangos de clan.</summary>";
+        display += "<ul><li>" + this.token + "leader <font color=green>miembro</font> - asciende a un miembro de clan a líder. (<b>#</b>)</li>";
+        display += "<li>" + this.token + "subleader <font color=green>miembro</font> - asciende a un miembro de clan a sub-líder. (<b>#</b>, <b>@</b>, <b>Líder</b>)</li>";
+        display += "<li>" + this.token + "officer <font color=green>miembro</font> - asciende a un miembro de clan a oficial. (<b>#</b>, <b>@</b>, <b>Líder</b>)</li>";
+        display += "<li>" + this.token + "deauth <font color=green>miembro</font> - degrada a un miembro de clan de su autoridad. (<b>#</b>, <b>@</b>, <b>Líder</b>)</li></ul></details>";
+        display += "<br><details><p><summary><b>Otros Comandos</b><br>Administrativos secundarios.</summary>";
+        display += "<ul><li>" + this.token + "call <font color=green>clan</font> - anuncia un mensaje importante a un clan en especifico. (<b>#</b>)</li>";
+        display += "<li>" + this.token + "setgxe <font color=green>clan, wins, losses, ties</font> - establece el gxe de un clan. (<b>#</b>, <b>@</b>)</li>";
+        display += "<li>" + this.token + "setpoints <font color=green>clan, puntos</font> - establece la puntuación de un clan. (<b>#</b>, <b>@</b>)</li>";
+        display += "<li>" + this.token + "resetclanranking - restablece el ranking de clanes. (<b>#</b>)</li>";
+        display += "<li>" + this.token + "resetwarlog - restablece el historial de guerras. (<b>#</b>)</li>";
+        display += "<li>" + this.token + "warlogdata - obtiene los datos del registro de guerras. (<b>#</b>)</li>";
+        display += "<li>" + this.token + "clansdatahastebin - obtiene los datos del registro de clanes. (<b>#</b>)</li>";
+        display += "<li>" + this.token + "setwarresults <font color=green>clan A, clan B, score A, score B, total/lineups, format/multitier, players, rounds</font> - registra la puntuación de una guerra de clanes. (<b>#</b>, <b>@</b>)</li></ul></details>";
         this.send('/addhtmlbox ' + display, this.room);
-
     },
 
     warrules: function (App) {
         if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
-        let display = "<br><center><b>Normativa General para Guerras de Clanes</b></center>";
-        display += "<center><font color=red><b>Actualizadas el 12/02/20</b></font></center>";
-        display += "<details><p><summary><b><font color=green>Reglamento</font></b><br>Es importante destacar que así como las reglas expuestas en este apartado son de estricto y debido cumplimiento, todo usuario habrá de seguir y respetar a su vez las <b>Reglas Generales de Pokémon Showdown</b> con el fin de lograr una mejor convivencia.</summary><br>";
+        let display = "<br><hr><center><b>Normativa General de Guerras de Clanes</b></center><hr>";
+        display += "<center><font color=red>Reglamento actualizado el 12/02/20</font></center>";
+        display += "<br><details><p><summary><b>Reglamento</b><br>Es importante destacar que así como las reglas expuestas en este apartado son de estricto y debido cumplimiento, todo usuario habrá de seguir y respetar a su vez las Reglas Generales de Pokémon Showdown para una buena convivencia.</summary>";
         display += "<ol><li><b><u>Las Guerras</u></b> pueden jugarse Clásica o Total entre dos clanes que habrán de presentar una alineación con al menos 3 y 4 jugadores respectivamente.</li>";
         display += "<li><b><u>Formatos como</u></b> Random Battle, Metronome, 1v1, 2v2, Other Metagames y similar, se encuentran prohibidos de guerras oficiales.</li>";
         display += "<li><b><u>Los Clanes</u></b> tienen permitido realizar 2 modificaciones a su alineación por guerra.</li>";
@@ -873,29 +876,29 @@ module.exports = {
         display += "<li><b><u>Los jugadores</u></b> que ya perdieron en una Guerra en curso no pueden entrar como reemplazo en esta misma.</li>";
         display += "<li><b><u>Las Guerras</u></b> serán supervisadas por miembros del Staff de Clanes: <b>A</b>, <b>B</b>, <b>C</b> y <b>D</b>. De no estar ninguno de los miembros de Staff anteriormente nombrados, la guerra pasará a dirección de un Room Owner (#), Room Mod (@) o Room Driver (#).</li>";
         display += "<li><b><u>El Staff de clanes</u></b> entiende que el Ghost no es totalmente controlable a dia de hoy, pero no es posible naturalizar a sencillas tal conducta antideportiva, por ende, queda completamente prohibido el Ghost en Guerras de Clanes, quien sea que participe de esto, recibirá sanción, pudiendo llegar a un Room Ban dependiendo de su implicación. Esta regla aplica tanto como para la persona que ghostea, como el que es ghosteado.</li>";
-        display += "<li><b><u>Clanes</u></b> que no demuestren actividad alguna en Guerras durante un periodo no máximo de 4 días, se le aplicará una baja porcentual de su prestigio, pudiendo a su vez correr el riesgo de ser eliminado del Registro de Clanes.</li></ol><br></details>";
+        display += "<li><b><u>Clanes</u></b> que no demuestren actividad alguna en Guerras durante un periodo no máximo de 4 días, se le aplicará una baja porcentual de su prestigio, pudiendo a su vez correr el riesgo de ser eliminado del Registro de Clanes.</li></ol></details>";
         this.send('/addhtmlbox ' + display, this.room);
 
     },
 
     warhelp: function (App) {
         if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
-        let display = "<br><center><b>Comandos de Guerra de Clanes</b></center>";
-        display += "<details><p><summary><b><font color=green>Generales</font></b><br>Comandos básicos e informativos.</summary><br>";
-        display += "<li><b>" + this.token + "war</b> - muestra el estado de la guerra en curso.</li>";
-        display += "<li><b>" + this.token + "war join</b> - permite unirse a una guerra sin alineaciones fijas.</li>";
-        display += "<li><b>" + this.token + "war leave</b> - permite abandonar la guerra en curso.</li>";
-        display += "<li><b>" + this.token + "war search</b> - muestra las guerras en curso de otras salas.</li>";
-        display += "<li><b>" + this.token + "war rules</b> - muestra el reglamento general para guerras de clanes.</li><br></details><br>";
-        display += "<details><p><summary><b><font color=green>Administración</font></b><br>Comandos asignados al Staff de Clanes para la creación de guerras.</summary><br>";
-        display += "<li><b>" + this.token + "war new</b>, <font color=green>lineups, multitier, jugadores, clan 1, clan 2, capitán 1, capitán 2</font> - crea una guerra clásica. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
-        display += "<li><b>" + this.token + "war new</b>, <font color=green>total, tier, jugadores, clan 1, clan 2</font> - crea una guerra total. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
-        display += "<li><b>" + this.token + "war dq</b>, <font color=green>jugador</font> - descalifica a un usuario de la guerra. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
-        display += "<li><b>" + this.token + "war replace</b>, <font color=green>jugador 1, jugador 2</font> - reemplaza a un usuario de la guerra. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
-        display += "<li><b>" + this.token + "war invalidate</b>,<font color=green>jugador</font> - invalida una batalla o un resultado de la guerra. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
-        display += "<li><b>" + this.token + "war size</b>, <font color=green>jugadores</font> - establece la cantidad de jugadores de la guerra. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
-        display += "<li><b>" + this.token + "war auth</b>, <font color=green>capitán 1, capitán 2</font> - establece capitanes de una guerra clásica. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
-        display += "<li><b>" + this.token + "war reg</b>, <font color=green>miembro 1, miembro 2, miembro3, miembro4, ...</font> - registra alineaciones para una guerra clásica. (<b>Líder</b>)</li><br></details><br>";
+        let display = "<br><hr><center><b>Guerras de Clanes</b></center><hr>";
+        display += "<br><details><p><summary><b>Generales</b><br>Básicos e informativos.</summary>";
+        display += "<ul><li>" + this.token + "war - muestra el estado de la guerra en curso.</li>";
+        display += "<li>" + this.token + "war join - permite unirse a una guerra sin alineaciones fijas.</li>";
+        display += "<li>" + this.token + "war leave - permite abandonar la guerra en curso.</li>";
+        display += "<li>" + this.token + "war search - muestra las guerras en curso de otras salas.</li>";
+        display += "<li>" + this.token + "war rules - muestra el reglamento general para guerras de clanes.</li></ul></details>";
+        display += "<br><details><p><summary><b>Administración</b><br>Asignados al Staff de Clanes para la creación de Guerras.</summary>";
+        display += "<ul><li>" + this.token + "war new, <font color=green>lineups, multitier, jugadores, clan 1, clan 2, capitán 1, capitán 2</font> - crea una guerra clásica. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
+        display += "<li>" + this.token + "war new, <font color=green>total, tier, jugadores, clan 1, clan 2</font> - crea una guerra total. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
+        display += "<li>" + this.token + "war dq, <font color=green>jugador</font> - descalifica a un usuario de la guerra. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
+        display += "<li>" + this.token + "war replace, <font color=green>jugador 1, jugador 2</font> - reemplaza un usuario de la guerra. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
+        display += "<li>" + this.token + "war invalidate,<font color=green>jugador</font> - invalida una batalla o resultado de la guerra. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
+        display += "<li>" + this.token + "war size, <font color=green>jugadores</font> - establece la cantidad de jugadores de la guerra. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
+        display += "<li>" + this.token + "war auth, <font color=green>capitán 1, capitán 2</font> - establece capitanes de guerra clásica. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
+        display += "<li>" + this.token + "war reg, <font color=green>miembro 1, miembro 2, miembro3, miembro4, ...</font> - registra alineaciones para una guerra clásica. (<b>Líder</b>)</li></ul></details>";
         this.send('/addhtmlbox ' + display, this.room);
     },
 };
