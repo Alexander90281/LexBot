@@ -261,6 +261,13 @@ exports.setup = function (App) {
         return "<center>" + generic + leagueMedals + "</center>";
     };
 
+    exports.resetMedals = function (user) {
+        let userid = Text.toId(user);
+        medal.users[userid] = {};
+        medal.users[userid] = medal.users[userid];
+        exports.writeMedalData();
+    };
+
     exports.getAllLeagues = function () {
         let list = '';
         for (let i in league) {

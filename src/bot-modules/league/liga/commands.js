@@ -294,6 +294,17 @@ module.exports = {
         return this.reply('Usage: ' + this.token + 'quitarmedalla [user], (id)');
     },
 
+    removeallmedals: 'quitarmedallaall',
+    quitarmedallaall: function (App) {
+        if (league.findLeagueFromOwner(this.byIdent.name) === null) return;
+        let target = this.arg.trim();
+        if (!target) return this.reply('Usage: ' + this.token + 'quitarmedallaall [user]');
+        league.resetMedals(target);
+        this.restrictReply(this.byIdent.name + " ha quitado todas las medallas de " + target + ".");
+        let display = "Medallas de " + target + " removidas por " + this.byIdent.name + ".";
+        this.send('/modnote ' + display, this.room);
+    },
+
     opengym: function (App) {
         let target = this.arg.trim();
         target = Text.toId(target);
