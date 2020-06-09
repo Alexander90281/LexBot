@@ -886,7 +886,8 @@ module.exports = {
         display += "<li>" + this.token + "war join - permite unirse a una guerra sin alineaciones fijas.</li>";
         display += "<li>" + this.token + "war leave - permite abandonar la guerra en curso.</li>";
         display += "<li>" + this.token + "war search - muestra las guerras en curso de otras salas.</li>";
-        display += "<li>" + this.token + "war rules - muestra el reglamento general para guerras de clanes.</li></ul></details>";
+        display += "<li>" + this.token + "war rules - muestra el reglamento general para guerras de clanes.</li>";
+        display += "<li>" + this.token + "war room, <font color=green>ClanAvsClanB</font> - permite acceder a una guerra entre dos clanes como espectador.</li></ul></details>";
         display += "<br><details><p><summary><b>Administración</b><br>Asignados al Staff de Clanes para la creación de Guerras.</summary>";
         display += "<ul><li>" + this.token + "war new, <font color=green>lineups, multitier, jugadores, clan 1, clan 2, capitán 1, capitán 2</font> - crea una guerra clásica. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
         display += "<li>" + this.token + "war new, <font color=green>total, tier, jugadores, clan 1, clan 2</font> - crea una guerra total. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
