@@ -572,7 +572,7 @@ exports.setup = function (App) {
                 if (!userFreeBye) { userFreeBye = t; } else { userFreeBye = userFreeBye.name; }
                 htmlSource += '<center><font color=green><b>' + userFreeBye + '</b></font> ha pasado a la siguiente ronda</center>';
             }
-            let matchupsTable = '<br /><table  align="center" border="0" cellpadding="0" cellspacing="0"><tr><td align="right"><img width="100" height="100" src="' + encodeURI(clans.getProfile(wars[roomId].teamA).logo) + '" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td><td align="center"><table  align="center" border="0" cellpadding="0" cellspacing="0">';
+            let matchupsTable = '<br /><table  align="center" border="0" cellpadding="0" cellspacing="0"><tr><td align="right">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td><td align="center"><table  align="center" border="0" cellpadding="0" cellspacing="0">';
             for (let i in wars[roomId].matchups) {
                 let userk = App.userdata.getLastSeen(wars[roomId].matchups[i].from);
                 if (!userk) { userk = wars[roomId].matchups[i].from; } else { userk = userk.name; }
@@ -593,7 +593,7 @@ exports.setup = function (App) {
                         break;
                 }
             }
-            matchupsTable += '</table></td><td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img width="100" height="100" src="' + encodeURI(clans.getProfile(wars[roomId].teamB).logo) + '" /></td></tr></table><hr /><br></div>';
+            matchupsTable += '</table></td><td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td></tr></table><hr /><br></div>';
             htmlSource += matchupsTable;
             return htmlSource;
         }
