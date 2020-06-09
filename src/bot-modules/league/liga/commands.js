@@ -370,7 +370,7 @@ module.exports = {
         let display = "<br><center><b>Comandos para las Ligas</b></center>";
         display += "<details><p><summary><b><font color=green>Generales</font></b><br>Comandos básicos e informativos.</summary><br>";
         display += "<li><b>" + this.token + "medallas</b> <font color=green>usuario</font> - muestra las medallas con las que cuenta un usuario.</li>";
-        display += "<li><b>" + this.token + "medallasmp</b> <font color=green>usuario</font> - muestra las medallas con las que cuenta un usuario por mensaje privado.</li>";
+        display += "<li><b>" + this.token + "medallaspm</b> <font color=green>usuario</font> - muestra las medallas con las que cuenta un usuario por mensaje privado.</li>";
         display += "<li><b>" + this.token + "liga</b> <font color=green>nombre</font> - comando para mostrar la informacion más general de una liga.</li>";
         display += "<li><b>" + this.token + "opengym</b> <font color=green>liga</font> - anuncia en la sala que tu gym está aceptando desafios.</li>";
         display += "<li><b>" + this.token + "closegym</b> <font color=green>liga</font> - anuncia en la sala que tu gym ya no está aceptando desafios.</li>";
