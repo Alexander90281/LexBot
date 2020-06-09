@@ -348,7 +348,6 @@ module.exports = {
 
     sublider: 'subleader',
     subleader: function (App) {
-        if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let permisionClan = null;
         let params = this.arg.split(',');
         if (!params) {
@@ -390,7 +389,6 @@ module.exports = {
 
     oficial: 'officer',
     officer: function (App) {
-        if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let permisionClan = null;
         let params = this.arg.split(',');
         if (!params) {
@@ -429,7 +427,6 @@ module.exports = {
     },
 
     deauth: function (App) {
-        if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let permisionClan = null;
         let params = this.arg.split(',');
         if (!params) {
