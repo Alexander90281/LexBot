@@ -296,7 +296,7 @@ module.exports = {
 
     removeallmedals: 'quitarmedallaall',
     quitarmedallaall: function (App) {
-        if (league.findLeagueFromOwner(this.byIdent.name) === null) return;
+        if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.isExcepted()) return;
         let target = this.arg.trim();
         if (!target) return this.reply('Usage: ' + this.token + 'quitarmedallaall [user]');
         league.resetMedals(target);
