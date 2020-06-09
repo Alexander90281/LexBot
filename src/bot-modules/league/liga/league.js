@@ -147,7 +147,7 @@ exports.setup = function (App) {
         return true;
     };
 
-    exports.getMedalRaw = function (userId) {
+     exports.getMedalRaw = function (userId) {
         userId = Text.toId(userId);
         if (medal.users[userId] === undefined || !medal.users[userId]) return '<center><b>Sin medallas por el momento.</b></center>';
         let generic = '', leagueMedals = '';
@@ -186,8 +186,8 @@ exports.setup = function (App) {
         if (generic !== '') generic += "<br />";
         return "<center>" + generic + leagueMedals + "</center>";
     };
-
-    exports.getMedalRawPM = function (userId) {
+  
+   exports.getMedalRawPM = function (userId) {
         userId = Text.toId(userId);
         if (medal.users[userId] === undefined || !medal.users[userId]) return '<center><b>Sin medallas por el momento.</b></center>';
         let generic = '', leagueMedals = '';
