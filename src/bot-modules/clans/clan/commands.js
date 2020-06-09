@@ -829,7 +829,7 @@ module.exports = {
         display += "<li>" + this.token + "clanmembers <font color=green>clan</font> - muestra la lista de miembros de un clan.</li>";
         display += "<li>" + this.token + "clanwarlog <font color=green>clan</font> - muestra el historial de guerras de un clan.</li>";
         display += "<li>" + this.token + "clanmedals <font color=green>clan</font> - muestra la lista de medallas y trofeos de un clan.</li>";
-        display += "<li>" + this.token + "warlogdata <font color=green>clan</font> - obtiene los datos del registro de guerras. (<b>#</b>)</li></ul></details>";
+        display += "<li>" + this.token + "warlogdata <font color=green>clan</font> - obtiene los datos del registro de guerras.</li></ul></details>";
         display += "<br><details><p><summary><b>Comandos de Administración</b><br>Asignados al Staff de Clanes.</summary>";
         display += "<ul><li>" + this.token + "createclan <font color=green>abreviatura</font> - crea un clan. (<b>#</b>, <b>@</b>)</li>";
         display += "<li>" + this.token + "clandelete <font color=green>clan</font> - borra un clan. (<b>#</b>)</li>";
