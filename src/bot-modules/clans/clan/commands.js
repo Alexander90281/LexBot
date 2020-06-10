@@ -52,7 +52,7 @@ module.exports = {
         let clanMember = "";
         let target = this.arg.toLowerCase().trim();
         if (!target) autoClan = true;
-        if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
+        //if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
         let clan = clanes.getProfile(target);
         if (!clan || clan === null) {
             clanMember = target;
@@ -723,7 +723,7 @@ module.exports = {
         let autoclan = null;
         let target = this.arg.toLowerCase().trim();
         if (!target) autoclan = true;
-        if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
+        //if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
         let clan = clanes.getRating(target);
         if (!clan) {
             target = clanes.findClanFromMember(target);
