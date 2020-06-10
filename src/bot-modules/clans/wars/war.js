@@ -133,7 +133,12 @@ exports.setup = function (App) {
         let targetUser;
         for (let i = 0; i < clanMembersA.length; ++i) {
             targetUser = App.userdata.getLastSeen(clanMembersA[i]);
-            if (targetUser !== null) {
+            let seen = targetUser.lastSeen;
+            let time = Math.round((Date.now() - seen.time) / 1000);
+            let aux = time % 60;
+            time = Math.floor(time / 60);
+            aux = time % 60;
+            if (targetUser !== null && aux < 3) {
                 let ident = Text.toId(targetUser.name);
                 App.bot.sendTo(GroupChat, '/invite ' + ident);
             }
@@ -147,7 +152,12 @@ exports.setup = function (App) {
         let targetUser;
         for (let i = 0; i < clanMembersB.length; ++i) {
             targetUser = App.userdata.getLastSeen(clanMembersB[i]);
-            if (targetUser !== null) {
+            let seen = targetUser.lastSeen;
+            let time = Math.round((Date.now() - seen.time) / 1000);
+            let aux = time % 60;
+            time = Math.floor(time / 60);
+            aux = time % 60;
+            if (targetUser !== null && aux < 3) {
                 let ident = Text.toId(targetUser.name);
                 App.bot.sendTo(GroupChat, '/invite ' + ident);
             }
