@@ -231,6 +231,22 @@ module.exports = {
         }
     },
 
+    setcampeon: function (App) {
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
+            let target = this.arg.trim();
+            if (!target) return this.reply('Usage: ' + this.token + 'setcampeon [id-league], [user], [id-medal]');
+            let params = target.split(',');
+            for (let u = 0; u < params.length; u++) params[u] = params[u].trim();
+            if (!params || params.length < 3) return this.reply("Usage: " + this.token + "setcampeon [id-league], [user], [id-medal]");
+            let userstat = App.userdata.getLastSeen(params[1]);
+            if (!userstat || userstat === null) this.reply('Warning: ' + Text.toId(params[1]) + ' is offline.');
+            if (league.addLeader(params[0], params[1], 'c', params[2])) return this.reply('Usuario ' + Text.toId(params[1]) + ' asignado en el puesto correspondiente.');
+            this.reply("Alguno de los datos no es correcto.");
+        } else {
+            return this.errorReply("No tienes acceso a este comando.");
+        }
+    },
+
     removegymleader: function (App) {
         if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
             let target = this.arg.trim();
@@ -395,6 +411,7 @@ module.exports = {
         display += "<li><b>" + this.token + "leaguelist</b> - muestra la lista de Ids de la base de datos de ligas. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
         display += "<li><b>" + this.token + "darmedalla</b> <font color=green>usuario, id-medalla</font> - entrega una medalla. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
         display += "<li><b>" + this.token + "quitarmedalla</b> <font color=green>usuario, id-medalla</font> - retira una medalla. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
+        display += "<li><b>" + this.token + "quitarmedallaall</b> <font color=green>usuario</font> - retira todas las medallas de un usuario. (<b>Expected</b>, <b>Dueño</b>)</li>";
         display += "<li><b>" + this.token + "medallist</b> - muestra la lista de Ids de la base de datos de medallas. (<b>#</b>, <b>@</b>, <b>%</b>, <b>Dueño</b>)</li>";
         display += "<li><b>" + this.token + "medaldata</b> <font color=green>id-medalla</font> - muestra una de las medallas por su ID. (<b>#</b>, <b>@</b>, <b>%</b>, <b>Dueño</b>)</li>";
         display += "<li><b>" + this.token + "addmedal</b> <font color=green>id-medalla, nombre, width, height, imagen</font> - agrega una medalla al bot. (<b>#</b>, <b>@</b>, <b>%</b>, <b>Dueño</b>)</li>";
@@ -402,6 +419,7 @@ module.exports = {
         display += "<li><b>" + this.token + "editmedal</b> <font color=green>id-medalla, name/image/width/height, data</font> - modifica las propiedades de una medalla. (<b>#</b>, <b>@</b>, <b>%</b>, <b>Dueño</b>)</li>";
         display += "<li><b>" + this.token + "setgymleader</b> <font color=green>id-liga, usuario, id-medalla</font> - establece un usuario como miembro de la liga. (<b>#</b>, <b>@</b>, <b>%</b>, <b>Dueño</b>)</li>";
         display += "<li><b>" + this.token + "setelite</b> <font color=green>id-liga, usuario, id-medalla</font> - establece un usuario como elite de la liga. (<b>#</b>, <b>@</b>, <b>%</b>, <b>Dueño</b>)</li>";
+        display += "<li><b>" + this.token + "setcampeon</b> <font color=green>id-liga, usuario, id-medalla</font> - establece un usuario como campeon de la liga. (<b>#</b>, <b>@</b>, <b>%</b>, <b>Dueño</b>)</li>";
         display += "<li><b>" + this.token + "removegymleader</b> <font color=green>id-liga, id-medalla</font> - elimina un puesto de una liga. (<b>#</b>, <b>@</b>, <b>%</b>, <b>Dueño</b>)</li><br></details><br>";
         this.send('/addhtmlbox ' + display, this.room);
     },
