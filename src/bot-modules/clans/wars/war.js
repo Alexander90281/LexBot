@@ -590,16 +590,16 @@ exports.setup = function (App) {
                 if (!userf) { userf = wars[roomId].matchups[i].to; } else { userf = userf.name; }
                 switch (wars[roomId].matchups[i].result) {
                     case 0:
-                        matchupsTable += '<tr><td  align="right"><b>' + userk + '</b></td><td>&nbsp; vs &nbsp;</td><td><b>' + userf + "</b></td></tr>";
+                        matchupsTable += '<tr><td  align="right"><b><span class="username">' + userk + '</span></b></td><td>&nbsp; vs &nbsp;</td><td><b><span class="username">' + userf + "</span></b></td></tr>";
                         break;
                     case 1:
                         matchupsTable += '<tr><td  align="right"><a href="/' + wars[roomId].matchups[i].battleLink + '" room ="' + wars[roomId].matchups[i].battleLink + '" class="ilink"><b>' + userk + '</b></a></td><td>&nbsp;<a href="/' + wars[roomId].matchups[i].battleLink + '" room ="' + wars[roomId].matchups[i].battleLink + '" class="ilink"> vs </a>&nbsp;</td><td><a href="/' + wars[roomId].matchups[i].battleLink + '" room ="' + wars[roomId].matchups[i].battleLink + '" class="ilink"><b>' + userf + "</b></a></td></tr>";
                         break;
                     case 2:
-                        matchupsTable += '<tr><td  align="right"><font color="green"><b>' + userk + '</b></font></td><td>&nbsp; vs &nbsp;</td><td><font color="red"><b>' + userf + "</b></font></td></tr>";
+                        matchupsTable += '<tr><td  align="right"><font color="green"><b><span class="username">' + userk + '</span></b></font></td><td>&nbsp; vs &nbsp;</td><td><font color="red"><b><span class="username">' + userf + "</span></b></font></td></tr>";
                         break;
                     case 3:
-                        matchupsTable += '<tr><td  align="right"><font color="red"><b>' + userk + '</b></font></td><td>&nbsp; vs &nbsp;</td><td><font color="green"><b>' + userf + "</b></font></td></tr>";
+                        matchupsTable += '<tr><td  align="right"><font color="red"><b><span class="username">' + userk + '</span></b></font></td><td>&nbsp; vs &nbsp;</td><td><font color="green"><b><span class="username">' + userf + "</span></b></font></td></tr>";
                         break;
                 }
             }
