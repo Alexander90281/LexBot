@@ -575,14 +575,14 @@ exports.setup = function (App) {
             return rawStatus;
         } else {
             //round
-            let htmlSource = '<br><div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr /><center><font color=green size="3"><b>' + wars[roomId].teamA + '</b></font><b><font size="3">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vs&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font></b><font color=green size="3"><b>' + wars[roomId].teamB + '</b></font></center><br><center><b>Formato</b>: ' + wars[roomId].format + '</center><hr /><center><small><font color=red><b>Red</b></font> = Lost | <font color=green><b>Green</b></font> = Won</small></center><br />';
-            if (wars[roomId].type === 'total') htmlSource = '<br><div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr /><center><font color=green size="3"><b>' + wars[roomId].teamA + '</b></font><b><font size="3">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vs&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font></b><font color=green size="3"><b>' + wars[roomId].teamB + '</b></font></center><br><center><b>Formato:</b> ' + wars[roomId].format + '</center><hr /><center><small><font color=red><b>Red</b></font> = Lost | <font color=green><b>Green</b></font> = Won</small></center><br />';
+            let htmlSource = '<br><div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr /><center><font color=green size="3"><b>' + wars[roomId].teamA + '</b></font><b><font size="3">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vs&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font></b><font color=green size="3"><b>' + wars[roomId].teamB + '</b></font></center><br><center><b>Formato</b>: ' + wars[roomId].format + '</center><hr /><center><small><font color=red><b>Red</b></font> = Lost | <font color=green><b>Green</b></font> = Won</small></center><center><small><b>(Haz click en el nombre del rival para retarlo directamente)</b></small></center><br />';
+            if (wars[roomId].type === 'total') htmlSource = '<br><div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr /><center><font color=green size="3"><b>' + wars[roomId].teamA + '</b></font><b><font size="3">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vs&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font></b><font color=green size="3"><b>' + wars[roomId].teamB + '</b></font></center><br><center><b>Formato:</b> ' + wars[roomId].format + '</center><hr /><center><small><font color=red><b>Red</b></font> = Lost | <font color=green><b>Green</b></font> = Won</small></center><center><small><b>(Haz click en el nombre del rival para retarlo directamente)</b></small></center><br />';
             for (let t in wars[roomId].byes) {
                 let userFreeBye = App.userdata.getLastSeen(t);
                 if (!userFreeBye) { userFreeBye = t; } else { userFreeBye = userFreeBye.name; }
                 htmlSource += '<center><font color=green><b>' + userFreeBye + '</b></font> ha pasado a la siguiente ronda</center>';
             }
-            let matchupsTable = '<br /><table  align="center" border="0" cellpadding="0" cellspacing="0"><tr><td align="right">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td><td align="center"><table  align="center" border="0" cellpadding="0" cellspacing="0">';
+            let matchupsTable = '<table  align="center" border="0" cellpadding="0" cellspacing="0"><tr><td align="right">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td><td align="center"><table  align="center" border="0" cellpadding="0" cellspacing="0">';
             for (let i in wars[roomId].matchups) {
                 let userk = App.userdata.getLastSeen(wars[roomId].matchups[i].from);
                 if (!userk) { userk = wars[roomId].matchups[i].from; } else { userk = userk.name; }
@@ -590,16 +590,16 @@ exports.setup = function (App) {
                 if (!userf) { userf = wars[roomId].matchups[i].to; } else { userf = userf.name; }
                 switch (wars[roomId].matchups[i].result) {
                     case 0:
-                        matchupsTable += '<tr><td  align="right"><b><span class="username">' + userk + '</span></b></td><td>&nbsp; vs &nbsp;</td><td><b><span class="username">' + userf + "</span></b></td></tr>";
+                        matchupsTable += '<tr><td  align="right"><b>' + userk + '</b></td><td>&nbsp; vs &nbsp;</td><td><b>' + userf + "</b></td></tr>";
                         break;
                     case 1:
                         matchupsTable += '<tr><td  align="right"><a href="/' + wars[roomId].matchups[i].battleLink + '" room ="' + wars[roomId].matchups[i].battleLink + '" class="ilink"><b>' + userk + '</b></a></td><td>&nbsp;<a href="/' + wars[roomId].matchups[i].battleLink + '" room ="' + wars[roomId].matchups[i].battleLink + '" class="ilink"> vs </a>&nbsp;</td><td><a href="/' + wars[roomId].matchups[i].battleLink + '" room ="' + wars[roomId].matchups[i].battleLink + '" class="ilink"><b>' + userf + "</b></a></td></tr>";
                         break;
                     case 2:
-                        matchupsTable += '<tr><td  align="right"><font color="green"><b><span class="username">' + userk + '</span></b></font></td><td>&nbsp; vs &nbsp;</td><td><font color="red"><b><span class="username">' + userf + "</span></b></font></td></tr>";
+                        matchupsTable += '<tr><td  align="right"><font color="green"><b>' + userk + '</b></font></td><td>&nbsp; vs &nbsp;</td><td><font color="red"><b>' + userf + "</b></font></td></tr>";
                         break;
                     case 3:
-                        matchupsTable += '<tr><td  align="right"><font color="red"><b><span class="username">' + userk + '</span></b></font></td><td>&nbsp; vs &nbsp;</td><td><font color="green"><b><span class="username">' + userf + "</span></b></font></td></tr>";
+                        matchupsTable += '<tr><td  align="right"><font color="red"><b>' + userk + '</b></font></td><td>&nbsp; vs &nbsp;</td><td><font color="green"><b>' + userf + "</b></font></td></tr>";
                         break;
                 }
             }
