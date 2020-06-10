@@ -820,7 +820,7 @@ module.exports = {
     clanshelp: function (App) {
         if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
         let display = "<hr><center><b>Sistema de Clanes & Guerras de Pokémon Hispano</b></center><hr>";
-        display += "<br>El Sistema de Clanes & Guerras de Pokémon Hispano tiene como objetivo fomentar el juego competitivo y al mismo tiempo promover el juego en equipo entre los usuarios de la comunidad. El sistema se encuentra en desarrollo y por tanto es posible que existan bugs. Se recomienda contactar al Staff de Sala para cualquier duda, sugerencia o reporte.";
+        display += "<br>El Sistema de Clanes y Guerras de Pokémon Hispano tiene como objetivo fomentar el juego competitivo y al mismo tiempo promover el juego en equipo entre los usuarios de la comunidad. El sistema se encuentra en desarrollo y por tanto es posible que existan bugs. Se recomienda contactar al Staff de Sala para cualquier duda, sugerencia o reporte.";
         display += "<ul><li><details><p><summary><b>Clanes</b><br>Comandos para la creación y administración de clanes.</summary>";
         display += "<details><p><summary><b><font color=green>Comandos Generales</font></b><br>Básicos e informativos.</summary>";
         display += "<ul><li>" + this.token + "clans - muestra el ranking de clanes. <small>(<b>Solo para Staff</b>)</small></li>";
@@ -888,7 +888,7 @@ module.exports = {
         display += "<br><ul><li><b><font color=#c63c63>Ecuacion</font></b> - Desarollo (Código original para Servidor).</li>";
         display += "<li><b><font color=#a631ba>AlfaStorm</font></b> - Desarrollo (Código original para Bot).</li>";
         display +="<li><b><font color=#168be3>n128</font></b> - Contribuidor.</li>";
-        display +="<li><b><font color=#b24a58>Neon</font></b> - Contribuidor.</li></ul></details></li></ul><hr><br>";
+        display +="<li><b><font color=#b24a58>Neon</font></b> - Contribuidor.</li></ul></details></li></ul><hr>";
         this.send('/addhtmlbox ' + display, this.room);
     },
 };
