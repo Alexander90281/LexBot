@@ -882,7 +882,7 @@ module.exports = {
         display += "<b>6</b>. Los jugadores que ya perdieron en una Guerra en curso no pueden entrar como reemplazo en esta misma.<br>";
         display += "<b>7</b>. Las Guerras serán supervisadas por miembros del Staff de Clanes. De no haber miembros de Staff conectados, la guerra pasará a dirección de un <b>Owner (#)</b>, <b>Mod (@)</b> o <b>Driver (#)</b>.<br>";
         display += "<b>8</b>. El Staff de clanes entiende que el Ghost no es totalmente controlable a dia de hoy, pero no es posible naturalizar a sencillas tal conducta antideportiva, por ende, queda completamente prohibido el Ghost en Guerras de Clanes, quien sea que participe de esto, recibirá sanción, pudiendo llegar a un Room Ban dependiendo de su implicación. Esta regla aplica tanto como para la persona que ghostea, como el que es ghosteado.<br>";
-        display += "<b>9</b>. Clanes que no demuestren actividad alguna en Guerras durante un periodo no máximo de 4 días, se le aplicará una baja porcentual de su prestigio, pudiendo a su vez correr el riesgo de ser eliminado del Registro de Clanes.</li></ul>";
+        display += "<b>9</b>. Clanes que no demuestren actividad alguna en Guerras durante un periodo no máximo de 4 días, se le aplicará una baja porcentual de su prestigio, pudiendo a su vez correr el riesgo de ser eliminado del Registro de Clanes.</li></details></ul>";
         display += "<ul><li><details><p><summary><b>Créditos</b><br>Usuarios que han contribuido al código.</summary>";
         display += "Estos usuarios han contribuido de alguna u otra forma al desarrollo del código.<br>";
         display += "<br><ul><li><b><font color=#c63c63>Ecuacion</font></b> - Desarollo (Código original para Servidor).</li>";
