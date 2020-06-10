@@ -11,8 +11,8 @@ const Text = Tools('text');
 
 const wars = require('./war.js');
 const clan = require('../clan/clan.js');
-const botname = 'phbot';
-const mainroom = 'hispano';
+const botname = 'alphamonbot';
+const mainroom = 'lobby';
 
 module.exports = {
     guerra: 'war',

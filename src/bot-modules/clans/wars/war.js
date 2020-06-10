@@ -12,7 +12,7 @@ const color = Tools('util');
 const randomize = Tools('randomize');
 
 const clans = require('../clan/clan.js');
-const botname = 'phbot';
+const botname = 'alphamonbot';
 
 const warDataFile = 'config/wars.json';
 if (!FileSystem.existsSync(warDataFile))
@@ -565,8 +565,8 @@ exports.setup = function (App) {
             return rawStatus;
         } else {
             //round
-            let htmlSource = '<br><div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr /><center><font color=green size="3"><b>' + wars[roomId].teamA + "</b></font><b><font size=3>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vs&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font></b><font color=green size="3"><b>" + wars[roomId].teamB + '</b></font></center><br><center><b>Formato</b>: ' + wars[roomId].format + "</center><hr /><center><small><font color=red><b>Red</b></font> = Lost | <font color=green><b>Green</b></font> = Won</small></center><br />";
-            if (wars[roomId].type === 'total') htmlSource = '<br><div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr /><center><font color=green size="3"><b>' + wars[roomId].teamA + "</b></font><b><font size=3>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vs&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font></b><font color=green size="3"><b>" + wars[roomId].teamB + '</b></font></center><br><center><b>Formato:</b> ' + wars[roomId].format + "</center><hr /><center><small><font color=red><b>Red</b></font> = Lost | <font color=green><b>Green</b></font> = Won</small></center><br />";            
+            let htmlSource = '<br><div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr /><center><font color=green size="3"><b>' + wars[roomId].teamA + '</b></font><b><font size="3">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vs&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font></b><font color=green size="3"><b>' + wars[roomId].teamB + '</b></font></center><br><center><b>Formato</b>: ' + wars[roomId].format + '</center><hr /><center><small><font color=red><b>Red</b></font> = Lost | <font color=green><b>Green</b></font> = Won</small></center><br />';
+            if (wars[roomId].type === 'total') htmlSource = '<br><div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr /><center><font color=green size="3"><b>' + wars[roomId].teamA + '</b></font><b><font size="3">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vs&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</font></b><font color=green size="3"><b>' + wars[roomId].teamB + '</b></font></center><br><center><b>Formato:</b> ' + wars[roomId].format + '</center><hr /><center><small><font color=red><b>Red</b></font> = Lost | <font color=green><b>Green</b></font> = Won</small></center><br />';
             for (let t in wars[roomId].byes) {
                 let userFreeBye = App.userdata.getLastSeen(t);
                 if (!userFreeBye) { userFreeBye = t; } else { userFreeBye = userFreeBye.name; }
