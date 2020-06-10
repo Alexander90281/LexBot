@@ -12,7 +12,7 @@ const color = Tools('util');
 const randomize = Tools('randomize');
 
 const clans = require('../clan/clan.js');
-const botname = 'alphamonbot';
+const botname = 'phbot';
 
 const warDataFile = 'config/wars.json';
 if (!FileSystem.existsSync(warDataFile))
