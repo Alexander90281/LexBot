@@ -32,11 +32,14 @@ exports.setup = function (App) {
             return 'No hay ninguna guerra en curso.';
         }
         let tourList = '';
+        let name;
+        let len = 9 + botname.length;
         for (let w in wars) {
+            if (w.substr(0, 9) === 'groupchat') { name = 'groupchat-' + botname + '-' + w.substr(len); } else { name = w; }
             if (wars[w].tourRound === 0) {
-                tourList += '<b>-</b> Guerra <b>' + wars[w].format + '</b> entre  <b>' + wars[w].teamA + '</b> y <b>' + wars[w].teamB + '</b> en ' + w + '. (<font color=red><b>En espera</b></font>)<br>';
+                tourList += '<b>-</b> Guerra <b>' + wars[w].format + '</b> entre  <b>' + wars[w].teamA + '</b> y <b>' + wars[w].teamB + '</b> en <button name="send" value="/msg ' + botname + ', ,war room, ' + w.substr(len) + '"><b>' + name + '</b></button>. (<font color=red><b>En espera</b></font>)<br>';
             } else {
-                tourList += '<b>-</b> Guerra <b>' + wars[w].format + '</b> entre  <b>' + wars[w].teamA + '</b> y <b>' + wars[w].teamB + '</b> en ' + w + '. (<font color=green><b>Iniciada</b></font>)<br>';
+                tourList += '<b>-</b> Guerra <b>' + wars[w].format + '</b> entre  <b>' + wars[w].teamA + '</b> y <b>' + wars[w].teamB + '</b> en <button name="send" value="/msg ' + botname + ', ,war room, ' + w.substr(len) + '"><b>' + name + '</b></button>. (<font color=green><b>Iniciada</b></font>)<br>';
             }
         }
         if (!tourList || tourList === '') {
