@@ -258,8 +258,10 @@ module.exports = {
                 } else {
                     return this.reply("El usuario por el que reemplazas debe estar conectado.");
                 }
-                for (let b in wars.wars[roomId].byes) {
-                    if (Text.toId(userb) === b) return this.errorReply("No puedes reemplazar por un usuario que pasó de ronda.");
+                if (wars.wars[roomId] !== undefined) {
+                    for (let b in wars.wars[roomId].byes) {
+                        if (Text.toId(userb) === b) return this.errorReply("No puedes reemplazar por un usuario que pasó de ronda.");
+                    }
                 }
                 let err5 = wars.replaceParticipant(roomId, params[1], params[2]);
                 wars.writeWarData();
