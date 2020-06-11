@@ -131,6 +131,8 @@ exports.setup = function (App) {
 
     exports.inviteMembers = function (team, room) {
         let roomId = Text.toId(room);
+        let len = 9 + botname.length;
+        let Groupchat = 'groupchat-' + botname + '-' + roomId.substr(len);
         team = Text.toId(team);
         let clanMembers = clans.getMembers(team);
         let targetUser;
@@ -143,7 +145,7 @@ exports.setup = function (App) {
             aux = time % 60;
             if (targetUser !== null && aux < 3) {
                 let ident = Text.toId(targetUser.name);
-                App.bot.sendTo(roomId, '/invite ' + ident);
+                App.bot.sendTo(Groupchat, '/invite ' + ident);
             }
         }
     };
