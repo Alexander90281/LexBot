@@ -13,6 +13,7 @@ const randomize = Tools('randomize');
 
 const clans = require('../clan/clan.js');
 const botname = 'phbot';
+const mainroom = 'hispano';
 
 const warDataFile = 'config/wars.json';
 if (!FileSystem.existsSync(warDataFile))
@@ -33,13 +34,13 @@ exports.setup = function (App) {
         }
         let tourList = '';
         let name;
-        let len = 9 + botname.length;
+        let len = 9 + mainroom.length;
         for (let w in wars) {
-            if (w.substr(0, 9) === 'groupchat') { name = 'groupchat-' + botname + '-' + w.substr(len); } else { name = w; }
+            if (w.substr(0, 9) === 'groupchat') { name = 'groupchat-' + mainroom + '-' + w.substr(len); } else { name = w; }
             if (wars[w].tourRound === 0) {
-                tourList += '<b>-</b> Guerra <b>' + wars[w].format + '</b> entre  <b>' + wars[w].teamA + '</b> y <b>' + wars[w].teamB + '</b> en <button name="send" value="/msg ' + botname + ', ,war room, ' + w.substr(len) + '"><b>' + name + '</b></button>. (<font color=red><b>En espera</b></font>)<br>';
+                tourList += '<b>-</b> Guerra <b>' + wars[w].format + '</b> entre  <b>' + wars[w].teamA + '</b> y <b>' + wars[w].teamB + '</b> en <a href="/' + name + '"><button>' + name + '</button></a>. (<font color=red><b>En espera</b></font>)<br>';
             } else {
-                tourList += '<b>-</b> Guerra <b>' + wars[w].format + '</b> entre  <b>' + wars[w].teamA + '</b> y <b>' + wars[w].teamB + '</b> en <button name="send" value="/msg ' + botname + ', ,war room, ' + w.substr(len) + '"><b>' + name + '</b></button>. (<font color=green><b>Iniciada</b></font>)<br>';
+                tourList += '<b>-</b> Guerra <b>' + wars[w].format + '</b> entre  <b>' + wars[w].teamA + '</b> y <b>' + wars[w].teamB + '</b> en <a href="/' + name + '"><button>' + name + '</button></a>. (<font color=green><b>Iniciada</b></font>)<br>';
             }
         }
         if (!tourList || tourList === '') {
@@ -124,15 +125,15 @@ exports.setup = function (App) {
         return membersA + membersB;
     }
 
-    function getAvailableMembers(avaliableMembers) {
+    exports.getAvailableMembers = function (avaliableMembers) {
         if (!avaliableMembers) return null;
         return Object.keys(avaliableMembers);
     };
 
     exports.inviteMembers = function (team, room) {
         let roomId = Text.toId(room);
-        let len = 9 + botname.length;
-        let Groupchat = 'groupchat-' + botname + '-' + roomId.substr(len);
+        let len = 9 + mainroom.length;
+        let Groupchat = 'groupchat-' + mainroom + '-' + roomId.substr(len);
         team = Text.toId(team);
         let clanMembers = clans.getMembers(team);
         let targetUser;
@@ -179,8 +180,8 @@ exports.setup = function (App) {
     };
 
     exports.watchWar = function (room) {
-        let roomid = 'groupchat-' + botname + '-' + room;
-        let roomId = Text.toId('groupchat' + botname + room);
+        let roomid = 'groupchat-' + mainroom + '-' + room;
+        let roomId = Text.toId('groupchat' + mainroom + room);
         if (!wars[roomId]) {
             return 0;
         }
@@ -331,11 +332,11 @@ exports.setup = function (App) {
         let teamBMembers;
         if (!wars[roomId]) return null;
         if (wars[roomId].type === 'lineups') {
-            teamAMembers = getAvailableMembers(wars[roomId].teamAMembers);
-            teamBMembers = getAvailableMembers(wars[roomId].teamBMembers);
+            teamAMembers = exports.getAvailableMembers(wars[roomId].teamAMembers);
+            teamBMembers = exports.getAvailableMembers(wars[roomId].teamBMembers);
         } else {
-            teamAMembers = randomize(getAvailableMembers(wars[roomId].teamAMembers));
-            teamBMembers = randomize(getAvailableMembers(wars[roomId].teamBMembers));
+            teamAMembers = randomize(exports.getAvailableMembers(wars[roomId].teamAMembers));
+            teamBMembers = randomize(exports.getAvailableMembers(wars[roomId].teamBMembers));
         }
         let memberCount = Math.min(teamAMembers.length, teamBMembers.length);
         let matchups = {};
