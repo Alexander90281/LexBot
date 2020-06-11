@@ -199,13 +199,11 @@ exports.setup = function (App) {
             return 0;
         }
         let sala = Object.keys(wars);
-        for (let id in sala) {
-            let warroom = Text.toId(roomid);
-            if (warroom.includes(sala[id])) {
-                return roomid;
-            } else {
-                return null;
-            }
+        let warroom = Text.toId(roomid);
+        if (sala.includes(warroom)) {
+            return roomid;
+        } else {
+            return null;
         }
     };
 
