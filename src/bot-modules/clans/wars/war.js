@@ -129,13 +129,13 @@ exports.setup = function (App) {
         return Object.keys(avaliableMembers);
     };
 
-    exports.inviteMembersA = function (teamA, GroupChat, room) {
+    exports.inviteMembers = function (team, room) {
         let roomId = Text.toId(room);
-        teamA = Text.toId(teamA);
-        let clanMembersA = clans.getMembers(teamA);
+        team = Text.toId(team);
+        let clanMembers = clans.getMembers(team);
         let targetUser;
-        for (let i = 0; i < clanMembersA.length; ++i) {
-            targetUser = App.userdata.getLastSeen(clanMembersA[i]);
+        for (let i = 0; i < clanMembers.length; ++i) {
+            targetUser = App.userdata.getLastSeen(clanMembers[i]);
             let seen = targetUser.lastSeen;
             let time = Math.round((Date.now() - seen.time) / 1000);
             let aux = time % 60;
@@ -143,26 +143,7 @@ exports.setup = function (App) {
             aux = time % 60;
             if (targetUser !== null && aux < 3) {
                 let ident = Text.toId(targetUser.name);
-                App.bot.sendTo(GroupChat, '/invite ' + ident);
-            }
-        }
-    };
-
-    exports.inviteMembersB = function (teamB, GroupChat, room) {
-        let roomId = Text.toId(room);
-        teamB = Text.toId(teamB);
-        let clanMembersB = clans.getMembers(teamB);
-        let targetUser;
-        for (let i = 0; i < clanMembersB.length; ++i) {
-            targetUser = App.userdata.getLastSeen(clanMembersB[i]);
-            let seen = targetUser.lastSeen;
-            let time = Math.round((Date.now() - seen.time) / 1000);
-            let aux = time % 60;
-            time = Math.floor(time / 60);
-            aux = time % 60;
-            if (targetUser !== null && aux < 3) {
-                let ident = Text.toId(targetUser.name);
-                App.bot.sendTo(GroupChat, '/invite ' + ident);
+                App.bot.sendTo(roomId, '/invite ' + ident);
             }
         }
     };

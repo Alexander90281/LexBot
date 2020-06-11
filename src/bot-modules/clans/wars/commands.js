@@ -70,8 +70,6 @@ module.exports = {
                         this.send("/adduhtml " + botname + "," + display2, roomName);
                         let announ1 = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><font size="4" color="green"><b> ¡Ha iniciado una Guerra entre ' + Text.escapeHTML(params[4]) + ' y ' + Text.escapeHTML(params[5]) + '!</b></font><br><br><b>Si deseas ver esta guerra o unirte a la sala de la guerra usa el comando:</b> <code>,war room, ' + Text.escapeHTML(params[4]) + 'vs' + Text.escapeHTML(params[5]) + '</code><br><b><font color="blueviolet">Jugadores por clan:</font></b> ' + size + '<br><font color="blue"><b>FORMATO:</b></font> ' + format + '<hr></div>';
                         this.send("/adduhtml " + botname + "," + announ1, this.room);
-                        wars.inviteMembersA(params[4], roomName, this.room);
-                        wars.inviteMembersB(params[5], roomName, this.room);
                         wars.inviteStaff(roomName, this.room);
                         break;
                     case 'total':
@@ -87,8 +85,6 @@ module.exports = {
                         this.send("/adduhtml " + botname + "," + display4, roomName1);
                         let announ2 = '<br><div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><h3>¡Ha iniciado una Guerra!<br><img width="80" height="80" src="' + encodeURI(dataClanA.logo) + '">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green size="3">' + Text.escapeHTML(params[4]) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font size=3>vs</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green size="3">' + Text.escapeHTML(params[5]) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img width="80" height="80" src="' + encodeURI(dataClanB.logo) + '"></h3></center><hr><ul><li><b>Host</b>: ' + this.byIdent.name + '<br><li><b>Formato</b>: ' + format + '<br><li><b>Modo</b>: Total<br><b><li>Jugadores</b>: ' + size + ' vs ' + size + '</li></ul>Para participar o entrar como espectador, haz click en el siguiente botón: <button name="send" value="/msg ' + botname + ', ' + this.token + 'war room, ' + Text.escapeHTML(params[4]) + 'vs' + Text.escapeHTML(params[5]) + '"><b>Join</b></button><br>Recibirás un mensaje de <b><font color=#776ce1>PHBot</font></b> con otro botón al cual habrás de acceder para unirte.<br><br></div><br>';
                         this.send("/adduhtml " + botname + "," + announ2, this.room);
-                        wars.inviteMembersA(params[4], roomName1, this.room);
-                        wars.inviteMembersB(params[5], roomName1, this.room);
                         wars.inviteStaff(roomName1, this.room);
                         break;
                     case 'lineups':
@@ -114,8 +110,6 @@ module.exports = {
                         this.send("/adduhtml " + botname + "," + display6, roomName2);
                         let announ3 = '<br><div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><h3>¡Ha iniciado una Guerra!<br><img width="80" height="80" src="' + encodeURI(dataClanA.logo) + '">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green size="3">' + Text.escapeHTML(params[4]) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font size=3>vs</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green size="3">' + Text.escapeHTML(params[5]) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img width="80" height="80" src="' + encodeURI(dataClanB.logo) + '"></h3></center><hr><ul><li><b>Host</b>: ' + this.byIdent.name + '<br><li><b>Formato</b>: MultiTier<br><li><b>Modo</b>: Clásica<br><b><li>Jugadores</b>: ' + size + ' vs ' + size + '</ul></li>Para participar o entrar como espectador, haz click en el siguiente botón: <button name="send" value="/msg ' + botname + ', ' + this.token + 'war room, ' + Text.escapeHTML(params[4]) + 'vs' + Text.escapeHTML(params[5]) + '"><b>Join</b></button><br>Recibirás un mensaje de <b><font color=#776ce1>PHBot</font></b> con otro botón al cual habrás de acceder para unirte.<br><br></div><br>';
                         this.send("/adduhtml " + botname + "," + announ3, this.room);
-                        wars.inviteMembersA(params[4], roomName2, this.room);
-                        wars.inviteMembersB(params[5], roomName2, this.room);
                         wars.inviteStaff(roomName2, this.room);
                         break;
                     default:
@@ -301,6 +295,15 @@ module.exports = {
                 let watch = wars.watchWar(params[1]);
                 if (!watch) return this.pmReply("La guerra no existe o la escribiste mal.");
                 this.send("/invite " + this.byIdent.id, watch);
+                break;
+            case 'members':
+            case 'invitemembers':
+                if (!this.can('war', this.room) && !wars.warPerms(this.byIdent.name, mainroom)) return this.replyAccessDenied('war');
+                if (params.length < 2) return this.reply("Usage: " + this.token + "war members, [Clan]");
+                params[1] = params[1].trim();
+                let group = Text.toId(params[1]);
+                wars.inviteMembers(group, this.room);
+                this.reply("Los miembros de " + params[1] + " han sido invitados a la sala por " + this.byIdent.name + ".");
                 break;
             case 'clear':
             case 'reset':
