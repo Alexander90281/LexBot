@@ -241,6 +241,8 @@ module.exports = {
                 if (userk) userk = userk.name; else userk = Text.toId(params[1]);
                 let display5 = '<b>' + userk + '</b> fue descalificado por <b>' + clan.nameColor(this.byIdent.name) + '</b>.';
                 this.send("/addhtmlbox " + display5, this.room);
+                let view3 = wars.viewTourStatus(roomId);
+                this.send('/adduhtml ' + botname + ',' + view3, this.room);
                 if (wars.isRoundEnded(roomId)) {
                     wars.autoEnd(roomId);
                     wars.writeWarData();
@@ -270,6 +272,8 @@ module.exports = {
                 if (err5) return this.reply(err5);
                 let display6 = '<b>' + usera + '</b> ha sido reemplazado por <b>' + userb + '</b>.';
                 this.send("/addhtmlbox " + display6, this.room);
+                let view4 = wars.viewTourStatus(roomId);
+                this.send('/adduhtml ' + botname + ',' + view4, this.room);
                 break;
             case 'invalidate':
                 if (!this.can('war', this.room) && !wars.warPerms(this.byIdent.name, mainroom)) return this.replyAccessDenied('war');
@@ -281,8 +285,10 @@ module.exports = {
                 wars.invalidate(roomId, matchupId);
                 wars.writeWarData();
                 App.logCommandAction(this);
-                let display7 = this.byIdent.name + ' ha invalidado la batalla entre ' + tourData5.matchups[matchupId].from + ' y ' + tourData5.matchups[matchupId].to + '.';
-                this.send("/modnote " + display7, this.room);
+                let display7 = clan.nameColor(this.byIdent.name, true) + ' ha invalidado la batalla entre ' + tourData5.matchups[matchupId].from + ' y ' + tourData5.matchups[matchupId].to + '.';
+                this.send("/addhtmlbox " + display7, this.room);
+                let view5 = wars.viewTourStatus(roomId);
+                this.send('/adduhtml ' + botname + ',' + view5, this.room);
                 break;
             case 'ronda':
             case 'round':
