@@ -236,12 +236,11 @@ module.exports = {
                 if (!wars.dqTeamTour(roomId, params[1], 'cmd')) return this.reply("No se pudo descalificar al usuario.");
                 let userk = App.userdata.getLastSeen(params[1]);
                 if (userk) userk = userk.name; else userk = Text.toId(params[1]);
-                let display5 = userk + ' fue descalificado por ' + this.byIdent.name + '.';
-                this.send("/modnote " + display5, this.room);
+                let display5 = '<b>' + userk + '</b> fue descalificado por <b>' + clan.nameColor(this.byIdent.name) + '</b>.';
+                this.send("/addhtmlbox " + display5, this.room);
                 if (wars.isRoundEnded(roomId)) {
                     wars.autoEnd(roomId);
                     wars.writeWarData();
-                    App.logCommandAction(this);
                 }
                 break;
             case 'replace':
@@ -265,10 +264,9 @@ module.exports = {
                 }
                 let err5 = wars.replaceParticipant(roomId, params[1], params[2]);
                 wars.writeWarData();
-                App.logCommandAction(this);
                 if (err5) return this.reply(err5);
-                let display6 = usera + ' ha sido reemplazado por ' + userb + '.';
-                this.send("/modnote " + display6, this.room);
+                let display6 = '<b>' + usera + '</b> ha sido reemplazado por <b>' + userb + '</b>.';
+                this.send("/addhtmlbox " + display6, this.room);
                 break;
             case 'invalidate':
                 if (!this.can('war', this.room) && !wars.warPerms(this.byIdent.name, mainroom)) return this.replyAccessDenied('war');
