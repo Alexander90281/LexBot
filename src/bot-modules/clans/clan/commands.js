@@ -823,7 +823,7 @@ module.exports = {
         display += "<br>El Sistema de Clanes y Guerras de Pokémon Hispano tiene como objetivo fomentar el juego competitivo y al mismo tiempo promover el juego en equipo entre los usuarios de la comunidad. El sistema se encuentra en desarrollo y por tanto es posible que existan bugs. Se recomienda contactar al Staff de Sala para cualquier duda, sugerencia o reporte.";
         display += "<ul><li><details><p><summary><b>Clanes</b><br>Comandos para la creación y administración de clanes.</summary>";
         display += "<details><p><summary><b><font color=green>Comandos Generales</font></b><br>Básicos e informativos.</summary>";
-        display += "<ul><li>" + this.token + "clans - muestra el ranking de clanes. <small>(<b>Solo para Staff</b>)</small></li>";
+        display += "<ul><li>" + this.token + "clans <font color=green>rank</font> - muestra el ranking de clanes. <small>(<b>Solo para Staff</b>)</small></li>";
         display += "<li>" + this.token + "clan <font color=green>usuario</font> / <font color=green>clan</font> - muestra información de un clan o usuario especifico.</li>";
         display += "<li>" + this.token + "claninvites <font color=green>clan</font> - muestra la lista de invitaciones pendientes de un clan.</li>";
         display += "<li>" + this.token + "clanaccept <font color=green>clan</font> - acepta la invitación de un clan.</li>";
@@ -866,6 +866,7 @@ module.exports = {
         display += "<details><p><summary><b><font color=green>Comandos Administrativos</font></b><br>Asignados a Staff y Autoridades de Clanes.<br>(<b>~</b>) Requieren permisos de <b>Owner</b> (<b>#</b>), <b>Mod</b> (<b>@</b>) o <b>Driver</b> (<b>%</b>) de Sala<br>(<b>&</b>) Requieren permisos de <b>Líder</b> o <b>Sub-Líder</b> de Clan.<br>(<b>*</b>) Requieren permisos de <b>Oficial</b> de Clan.</summary>";
         display += "<ul><li>" + this.token + "war new, <font color=green>lineups, multitier, jugadores, clan 1, clan 2, capitán 1, capitán 2</font> - crea una guerra clásica. (<b>~</b>)</li>";
         display += "<li>" + this.token + "war new, <font color=green>total, tier, jugadores, clan 1, clan 2</font> - crea una guerra total. (<b>~</b>)</li>";
+        display += "<li>" + this.token + "war members, <font color=green>clan</font> - invita miembros del clan a la sala de guerra. (<b>~</b>)</li>";
         display += "<li>" + this.token + "war dq, <font color=green>jugador</font> - descalifica a un usuario de la guerra. (<b>~</b>)</li>";
         display += "<li>" + this.token + "war replace, <font color=green>jugador 1, jugador 2</font> - reemplaza un usuario de la guerra. (<b>~</b>)</li>";
         display += "<li>" + this.token + "war invalidate, <font color=green>jugador</font> - invalida una batalla o resultado de la guerra. (<b>~</b>)</li>";
