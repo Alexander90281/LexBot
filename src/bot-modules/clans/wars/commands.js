@@ -36,7 +36,7 @@ module.exports = {
             case 'create':
                 let format;
                 if (params.length < 6) return this.errorReply("Usage: " + this.token + "war new, [total/lineups], [tier/multitier], [players], [clanA], [clanB]");
-                if (!this.can('war', this.room) && !wars.warPerms(this.byIdent.name, mainroom)) return this.replyAccessDenied('war');
+                if (!this.can('war', this.room)) return this.replyAccessDenied('war');
                 if (wars.getTourData(roomId)) return this.reply("Ya había una guerra en esta sala.");
                 let size = parseInt(params[3]);
                 if (size < 1) return this.errorReply("Mínimo deben ser 1 jugadores por clan.");
@@ -122,7 +122,7 @@ module.exports = {
             case 'end':
             case 'fin':
             case 'delete':
-                if (!this.can('war', this.room) && !wars.warPerms(this.byIdent.name, mainroom)) return this.replyAccessDenied('war');
+                if (!this.can('war', this.room)) return this.replyAccessDenied('war');
                 let tourData = wars.getTourData(roomId);
                 if (!tourData) return this.reply("No había ninguna guerra en esta sala.");
                 let display1 = this.byIdent.name + " ha cancelado la guerra entre " + Text.toId(tourData.teamA) + " y " + Text.toId(tourData.teamB) + ".";
@@ -165,7 +165,7 @@ module.exports = {
                 this.send("/addhtmlbox " + display3, this.room);
                 break;
             case 'auth':
-                if (!this.can('war', this.room) && !wars.warPerms(this.byIdent.name, mainroom)) return this.replyAccessDenied('war');
+                if (!this.can('war', this.room)) return this.replyAccessDenied('war');
                 if (params.length < 3) return this.reply("Usage: " + this.token + "war auth, [Capitan1], [Capitan2]");
                 let targetClan;
                 let tourData1 = wars.getTourData(roomId);
@@ -203,7 +203,7 @@ module.exports = {
             case 'empezar':
             case 'begin':
             case 'start':
-                if (!this.can('war', this.room) && !wars.warPerms(this.byIdent.name, mainroom)) return this.replyAccessDenied('war');
+                if (!this.can('war', this.room)) return this.replyAccessDenied('war');
                 let tourData3 = wars.getTourData(roomId);
                 if (!tourData3) return this.reply("No hay una guerra en curso en esta sala.");
                 if (tourData3.tourRound !== 0) return this.reply("La guerra ya había empezado.");
@@ -215,7 +215,7 @@ module.exports = {
                 break;
             case 'size':
                 let disp1;
-                if (!this.can('war', this.room) && !wars.warPerms(this.byIdent.name, mainroom)) return this.replyAccessDenied('war');
+                if (!this.can('war', this.room)) return this.replyAccessDenied('war');
                 if (params.length < 2) return this.reply("Usage: " + this.token + "war size, [size]");
                 let err4 = wars.sizeTeamTour(roomId, params[1]);
                 if (err4) return this.reply(err4);
@@ -234,7 +234,7 @@ module.exports = {
             case 'disqualify':
             case 'dq':
                 if (params.length < 2) return this.reply("Usage: " + this.token + "war dq, [user]");
-                if (!this.can('war', this.room) && !wars.warPerms(this.byIdent.name, mainroom)) return null;
+                if (!this.can('war', this.room)) return null;
                 let tourData4 = wars.getTourData(roomId);
                 if (!tourData4) return this.reply("No hay una guerra en curso en esta sala.");
                 if (!wars.dqTeamTour(roomId, params[1], 'cmd')) return this.reply("No se pudo descalificar al usuario.");
@@ -252,7 +252,7 @@ module.exports = {
             case 'replace':
                 if (params.length < 3) return this.reply("Usage: " + this.token + "war replace, [userA], [userB]");
                 let clanUser1 = clan.findClanFromMember(params[1]);
-                if (!this.can('war', this.room) && !wars.warPerms(this.byIdent.name, mainroom)) return null;
+                if (!this.can('war', this.room)) return null;
                 let clanReplace = clan.findClanFromMember(params[2]);
                 if (Text.toId(clanUser1) !== Text.toId(clanReplace)) return this.reply("Al reemplazar en una guerra, ambos usuarios deben pertenecer al mismo clan");
                 let usera = App.userdata.getLastSeen(params[1]);
@@ -277,7 +277,7 @@ module.exports = {
                 this.send('/adduhtml ' + botname + ',' + view4, this.room);
                 break;
             case 'invalidate':
-                if (!this.can('war', this.room) && !wars.warPerms(this.byIdent.name, mainroom)) return this.replyAccessDenied('war');
+                if (!this.can('war', this.room)) return this.replyAccessDenied('war');
                 if (params.length < 2) return this.reply("Usage: " + this.token + "war invalidate, [user1]");
                 let tourData5 = wars.getTourData(roomId);
                 if (!tourData5) return this.reply("No hay una guerra en curso en esta sala.");
@@ -308,7 +308,7 @@ module.exports = {
                 break;
             case 'members':
             case 'invitemembers':
-                if (!this.can('war', this.room) && !wars.warPerms(this.byIdent.name, mainroom)) return this.replyAccessDenied('war');
+                if (!this.can('war', this.room)) return this.replyAccessDenied('war');
                 if (params.length < 2) return this.reply("Usage: " + this.token + "war members, [Clan]");
                 params[1] = params[1].trim();
                 let group = Text.toId(params[1]);
