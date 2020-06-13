@@ -127,8 +127,9 @@ module.exports = {
                 if (!tourData) return this.reply("No había ninguna guerra en esta sala.");
                 let display1 = this.byIdent.name + " ha cancelado la guerra entre " + Text.toId(tourData.teamA) + " y " + Text.toId(tourData.teamB) + ".";
                 this.send("/modnote " + display1, this.room);
-                let display2 = '<b>' + this.byIdent.name + '</b> ha cancelado la Guerra entre <b>' + tourData.teamA + "</b> y <b>" + tourData.teamB + '</b>.';
-                this.send("/addhtmlbox " + display2, this.room);
+                let display2 = '<div class="broadcast-red"><strong>' + this.byIdent.name + ' ha cancelado la Guerra entre ' + tourData.teamA + ' y ' + tourData.teamB + '!</strong><br>Contacta a un miembro del Staff para volver a pedir otra Guerra.</div><br>';
+                this.send('/adduhtml ' + botname + ',' + display2, this.room);
+                this.send('/modchat #', this.room);
                 wars.endTeamTour(roomId);
                 wars.writeWarData();
                 App.logCommandAction(this);
