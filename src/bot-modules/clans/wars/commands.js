@@ -315,6 +315,47 @@ module.exports = {
                 wars.inviteMembers(group, this.room);
                 this.reply("Los miembros de " + params[1] + " han sido invitados a la sala por " + this.byIdent.name + ".");
                 break;
+            case 'request':
+                if (params.length > 6 && params.length < 8) return this.restrictReply("Usage: " + this.token + "war request, [Total/Lineups], [Tier], [Players], [Clan 1], [Clan 2], [Capitan 1], [Capitan 2]. Capitanes solo para lineups.");
+                params[1] = params[1].trim();
+                if (params[1] !== 'total' && params[1] !== 'lineups') return this.pmReply("El modo de la guerra debe ser Total o Lineups.");
+                let format1;
+                let size1 = parseInt(params[3]);
+                if (App.bot.formats[Text.toId(params[2])] === undefined && Text.toId(params[2]) !== 'multitier') {
+                    return this.errorReply("Formato no válido.");
+                } else {
+                    if (Text.toId(params[2]) === 'multitier') {
+                        format1 = 'Multi-Tier';
+                    } else {
+                        format1 = App.bot.formats[Text.toId(params[2])].name;
+                    }
+                }
+                if (isNaN(size1) || size1 < 3) return this.pmReply("La cantidad de jugadores debe ser un number mas de 3.");
+                if (!clan.getProfile(params[4]) || !clan.getProfile(params[5])) return this.pmReply("Alguno de los clanes no existía.");
+                params[4] = clan.getClanName(params[4]);
+                params[5] = clan.getClanName(params[5]);
+                let nameA, nameB;
+                if (params[1] === 'lineups') {
+                    let userCapA = App.userdata.getLastSeen(params[6]);
+                    if (!userCapA || userCapA === null) return this.pmReply("El usuario " + Text.escapeHTML(params[6]) + " no está disponible.");
+                    nameA = userCapA.name;
+                    let targetClanA = clan.findClanFromMember(params[6]);
+                    if (Text.toId(targetClanA) !== Text.toId(params[4])) return this.pmReply("El usuario " + Text.escapeHTML(params[6]) + " no pertenece al clan del que se le asigna capitan.");
+                    let userCapB = App.userdata.getLastSeen(params[7]);
+                    if (!userCapB || userCapB === null) return this.pmReply("El usuario " + Text.escapeHTML(params[7]) + " no está disponible.");
+                    nameB = userCapB.name;
+                    let targetClanB = clan.findClanFromMember(params[7]);
+                    if (Text.toId(targetClanB) !== Text.toId(params[5])) return this.pmReply("El usuario " + Text.escapeHTML(params[7]) + " no pertenece al clan del que se le asigna capitan.");
+                }
+                let req = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden">Solicitud para creación de Guerra enviada por: ' + clan.nameColor(this.byIdent.name, true) + '<br /><br />';
+                if (params[1] === 'total') req += '<b>Modo:</b> Total<br />';
+                if (params[1] === 'lineups') req += '<b>Modo:</b> Lineups<br />';
+                req += '<b>Formato:</b> ' + format1 + '<br /><b>Jugadores:</b> ' + size1 + '<br /><b>Clanes:</b> ' + params[4] + ' y ' + params[5];
+                if (params[1] === 'lineups') req += '<br /><b>Capitanes:</b> ' + clan.nameColor(nameA, true) + ' y ' + clan.nameColor(nameB, true);
+                req += '</div>';
+                this.send("/addrankhtmlbox %," + req, mainroom);
+                this.pmReply("Tu solicitud fue enviada.");
+                break;
             case 'clear':
             case 'reset':
                 if (!this.isExcepted()) return;
