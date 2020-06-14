@@ -862,7 +862,8 @@ module.exports = {
         display += "<li>" + this.token + "war join - permite unirse a una guerra sin alineaciones fijas.</li>";
         display += "<li>" + this.token + "war leave - permite abandonar la guerra en curso.</li>";
         display += "<li>" + this.token + "war search - muestra las guerras en curso de otras salas.</li>";
-        display += "<li>" + this.token + "war room, <font color=green>ClanAvsClanB</font> - permite acceder a una guerra entre dos clanes como espectador.</li></ul></details><br>";
+        display += "<li>" + this.token + "war room, <font color=green>ClanAvsClanB</font> - permite acceder a una guerra entre dos clanes como espectador.</li>";
+        display += "<li>" + this.token + "war request, <font color=green>total/lineups, tier, jugadores, clan 1, clan 2, capitan 1, capitan 2</font> - solicita una guerra.</li></ul></details><br>";
         display += "<details><p><summary><b><font color=green>Comandos Administrativos</font></b><br>Asignados a Staff y Autoridades de Clanes.<br>(<b>~</b>) Requieren permisos de <b>Owner</b> (<b>#</b>), <b>Mod</b> (<b>@</b>) o <b>Driver</b> (<b>%</b>) de Sala<br>(<b>&</b>) Requieren permisos de <b>Líder</b> o <b>Sub-Líder</b> de Clan.<br>(<b>*</b>) Requieren permisos de <b>Oficial</b> de Clan.</summary>";
         display += "<ul><li>" + this.token + "war new, <font color=green>lineups, multitier, jugadores, clan 1, clan 2, capitán 1, capitán 2</font> - crea una guerra clásica. (<b>~</b>)</li>";
         display += "<li>" + this.token + "war new, <font color=green>total, tier, jugadores, clan 1, clan 2</font> - crea una guerra total. (<b>~</b>)</li>";
