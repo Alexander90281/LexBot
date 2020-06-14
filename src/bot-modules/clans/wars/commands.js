@@ -363,6 +363,7 @@ module.exports = {
                 this.restrictReply(this.byIdent.name + " ha borrado todas la guerras del bot.");
                 let display9 = "Datos de guerras reinicido por " + this.byIdent.name + ".";
                 return this.send('/modnote ' + display9, this.room);
+                break;
             default:
                 this.reply("No se reconoce el comando. Quizás te pueda ayudar " + this.token + "warhelp.");
         }
