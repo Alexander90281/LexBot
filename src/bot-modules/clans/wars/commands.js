@@ -316,8 +316,8 @@ module.exports = {
                 this.reply("Los miembros de " + params[1] + " han sido invitados a la sala por " + this.byIdent.name + ".");
                 break;
             case 'request':
-                if (params.length > 6 && params.length < 8) return this.restrictReply("Usage: " + this.token + "war request, [Total/Lineups], [Tier], [Players], [Clan 1], [Clan 2], [Capitan 1], [Capitan 2]. Capitanes y Multitier solo aplica para lineups.");
-                params[1] = params[1].trim();
+                if (params.length < 6) return this.restrictReply("Usage: " + this.token + "war request, [Total/Lineups], [Tier], [Players], [Clan 1], [Clan 2], [Capitan 1], [Capitan 2]. Capitanes y Multitier solo aplica para lineups.");
+                if (params[1] !== undefined) params[1] = params[1].trim();
                 if (params[1] !== 'total' && params[1] !== 'lineups') return this.pmReply("El modo de la guerra debe ser Total o Lineups.");
                 let format1;
                 let size1 = parseInt(params[3]);
