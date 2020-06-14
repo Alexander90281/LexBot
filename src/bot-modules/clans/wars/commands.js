@@ -316,7 +316,7 @@ module.exports = {
                 this.reply("Los miembros de " + params[1] + " han sido invitados a la sala por " + this.byIdent.name + ".");
                 break;
             case 'request':
-                if (params.length > 6 && params.length < 8) return this.restrictReply("Usage: " + this.token + "war request, [Total/Lineups], [Tier], [Players], [Clan 1], [Clan 2], [Capitan 1], [Capitan 2]. Capitanes solo para lineups.");
+                if (params.length > 6 && params.length < 8) return this.restrictReply("Usage: " + this.token + "war request, [Total/Lineups], [Tier], [Players], [Clan 1], [Clan 2], [Capitan 1], [Capitan 2]. Capitanes y Multitier solo aplica para lineups.");
                 params[1] = params[1].trim();
                 if (params[1] !== 'total' && params[1] !== 'lineups') return this.pmReply("El modo de la guerra debe ser Total o Lineups.");
                 let format1;
@@ -347,13 +347,13 @@ module.exports = {
                     let targetClanB = clan.findClanFromMember(params[7]);
                     if (Text.toId(targetClanB) !== Text.toId(params[5])) return this.pmReply("El usuario " + Text.escapeHTML(params[7]) + " no pertenece al clan del que se le asigna capitan.");
                 }
-                let req = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden">Solicitud para creación de Guerra enviada por: ' + clan.nameColor(this.byIdent.name, true) + '<br /><br />';
-                if (params[1] === 'total') req += '<b>Modo:</b> Total<br />';
-                if (params[1] === 'lineups') req += '<b>Modo:</b> Lineups<br />';
-                req += '<b>Formato:</b> ' + format1 + '<br /><b>Jugadores:</b> ' + size1 + '<br /><b>Clanes:</b> ' + params[4] + ' y ' + params[5];
-                if (params[1] === 'lineups') req += '<br /><b>Capitanes:</b> ' + clan.nameColor(nameA, true) + ' y ' + clan.nameColor(nameB, true);
-                req += '</div>';
-                this.send("/addrankhtmlbox %," + req, mainroom);
+                let req = '<br><div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><h3>Solicitud para creación de Guerra enviada por ' + clan.nameColor(this.byIdent.name, true) + '</h3></center><hr>';                
+                if (params[1] === 'total') req += '<ul><li><b>Modo</b>: Total</li>';
+                if (params[1] === 'lineups') req += '<ul><li><b>Modo</b>: Clásica</li>';
+                req += '<li><b>Formato:</b> ' + format1 + '</li><li><b>Jugadores</b>: ' + size1 + '</li><li><b>Clanes:</b> ' + params[4] + ' y ' + params[5] + '</li>';
+                if (params[1] === 'lineups') req += '<li><b>Capitanes:</b> (<font color=green><b>' + params[4] + '</b></font>) ' + clan.nameColor(nameA, true) + ' y (<font color=green><b>' + params[5] + '</b></font>) ' + clan.nameColor(nameB, true) + '</li>';
+                req += '</ul><hr><div class="broadcast-red"><strong>Esta solicitud es solo visible para Driver (%) o superior!</strong><br>Los comandos para la creación de Guerras están disponibles en ,clanshelp.</div><hr></div><br>';
+                this.send("/addrankuhtml %," + botname + "," + req, mainroom);
                 this.pmReply("Tu solicitud fue enviada.");
                 break;
             case 'clear':
