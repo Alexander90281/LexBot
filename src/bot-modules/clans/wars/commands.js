@@ -281,7 +281,7 @@ module.exports = {
                 wars.invalidate(roomId, matchupId);
                 wars.writeWarData();
                 App.logCommandAction(this);
-                let display7 = clan.nameColor(this.byIdent.name, true) + ' ha invalidado la batalla entre <b>' + tourData5.matchups[matchupId].from + '</b> y <b>' + tourData5.matchups[matchupId].to + '</b>.';
+                let display7 = clan.nameColor(this.byIdent.name, true) + ' ha invalidado la batalla entre <b>' + clan.nameColor(tourData5.matchups[matchupId].from) + '</b> y <b>' + clan.nameColor(tourData5.matchups[matchupId].to) + '</b>.';                
                 this.send("/addhtmlbox " + display7, this.room);
                 let view5 = wars.viewTourStatus(roomId);
                 this.send('/adduhtml ' + botname + ',' + view5, this.room);
@@ -308,7 +308,8 @@ module.exports = {
                 params[1] = params[1].trim();
                 let group = Text.toId(params[1]);
                 wars.inviteMembers(group, this.room);
-                this.reply("Los miembros de <b>" + params[1] + "</b> han sido invitados a la sala por " + this.byIdent.name + ".");
+                let display = 'Los miembros de <b>' + params[1] + '</b> han sido invitados a la sala por <b>' + clan.nameColor(this.byIdent.name) + '</b>.';
+                this.send("/addhtmlbox " + display, this.room);                
                 break;
             case 'request':
                 if (params.length < 6) return this.restrictReply("Usage: " + this.token + "war request, Total/Lineups, Tier, Jugadores, Clan 1, Clan 2, Capitan 1, Capitan 2. Capitanes y Multitier solo aplica para lineups.");
