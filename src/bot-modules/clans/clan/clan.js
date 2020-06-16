@@ -189,9 +189,6 @@ exports.setup = function (App) {
             lema: "Lema no establecido",
             medals: {},
             searchingWar: null,
-            bank: 0,
-            shield: 0,
-            boost: [0, 0, 0],
         };
         return true;
     };
@@ -578,15 +575,15 @@ exports.setup = function (App) {
 
         if (scoreA > scoreB) {
             if (mayor[0] === 'A') {
-                addPoints['A'] = exports.checkBoost(clanAId, win1);
-                addPoints['B'] = exports.checkShield(clanBId, losse1);
+                addPoints['A'] = win1;
+                addPoints['B'] = losse1;
 
                 ++clans[clanAId].wins;
                 ++clans[clanBId].losses;
             } else {
                 // Gana el teamA pero tiene el menor prestigio
-                addPoints['B'] = exports.checkShield(clanBId, losse2);
-                addPoints['A'] = exports.checkBoost(clanAId, win2);
+                addPoints['B'] = losse2;
+                addPoints['A'] = win2;
 
                 ++clans[clanAId].wins;
                 ++clans[clanBId].losses;
@@ -594,15 +591,15 @@ exports.setup = function (App) {
         } else if (scoreA < scoreB) {
             // Gana el teamB y es el que tiene el mayor prestigio
             if (mayor[0] === 'B') {
-                addPoints['B'] = exports.checkBoost(clanBId, win1);
-                addPoints['A'] = exports.checkShield(clanAId, losse1);
+                addPoints['B'] = win1;
+                addPoints['A'] = losse1;
 
                 ++clans[clanAId].losses;
                 ++clans[clanBId].wins;
             } else {
                 // Gana el teamB pero tiene el menor prestigio
-                addPoints['A'] = exports.checkShield(clanAId, losse2);
-                addPoints['B'] = exports.checkBoost(clanBId, win2);
+                addPoints['A'] = losse2;
+                addPoints['B'] = win2;
 
                 ++clans[clanAId].losses;
                 ++clans[clanBId].wins;
@@ -664,70 +661,10 @@ exports.setup = function (App) {
         exports.writeWarLogData();
     };
 
-    exports.checkShield = function (clanId, points) {
-        let shield = clans[clanId].shield;
-
-        if (shield > 0) {
-            if (shield === 30) {
-                points = points * 0.7;
-            } else if (shield === 20) {
-                points = points * 0.8;
-            }
-        }
-
-        //OG.setShieldPoints(clanId, 0);
-        return parseInt(points);
-    };
-
-    exports.expirationBoost = function (clan) {
-        let boost = clans[clan].boost;
-        if (!clans[clan].boost || clans[clan].boost === undefined) {
-            clans[clan].boost = [0, 0, 0];
-            exports.writeClanData();
-            return null;
-        }
-        let date = boost[0];
-        let uses = boost[2];
-
-        if (Date.now() - date < (48 * 60 * 60 * 1000)) {
-            if (uses > 0) return null;
-            return null;
-        }
-        clans[clan].boost = [0, 0, 0];
-        exports.writeClanData();
-
-        return true;
-    };
-
     exports.resetWarLog = function () {
         warLog = {};
         warLog = warLog;
         exports.writeWarLogData();
-    };
-
-    exports.checkBoost = function (clanId, points) {
-        let boost = clans[clanId].boost;
-        if (exports.expirationBoost(clanId)) return points;
-
-        let bonus = boost[1];
-
-        if (bonus === 15) {
-            points = points * 1.15;
-        } else if (bonus === 20) {
-            points = points * 1.2;
-        } else if (bonus === 30) {
-            points = points * 1.3;
-        }
-
-        boost[2] -= 1;
-        if (boost[2] === 0) {
-            clans[clanId].boost = [0, 0, 0];
-            exports.writeClanData();
-            return parseInt(points);
-        }
-        exports.writeClanData();
-
-        return parseInt(points);
     };
 
     exports.getWarLogTable = function (clan) {
