@@ -312,7 +312,7 @@ module.exports = {
                 this.send("/addhtmlbox " + display, this.room);                
                 break;
             case 'request':
-                if (params.length < 6) return this.restrictReply("Usage: " + this.token + "war request, Total/Lineups, Tier, Jugadores, Clan 1, Clan 2, Capitan 1, Capitan 2. Capitanes y Multitier solo aplica para lineups.");
+                if (params.length < 6) return this.restrictReply("Uso: " + this.token + "war request, Total, Tier, Jugadores, Clan 1, Clan 2 (Debes enviar este comando por MP a PHBot para hacer efectiva la solicitud).");
                 if (params[1] !== undefined) params[1] = params[1].trim();
                 if (params[1] !== 'total' && params[1] !== 'lineups') return this.pmReply("El modo de la guerra debe ser Total o Lineups.");
                 let format1;
