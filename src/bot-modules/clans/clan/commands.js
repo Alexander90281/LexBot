@@ -140,7 +140,12 @@ module.exports = {
         }
 
         let display = "<small>~ <b>Autoridades y Miembros de " + Text.escapeHTML(clanes.getClanName(target)) + "</b></small><br><br>" + leaderClanSource + subLeaderClanSource + oficialClanSource + memberClanSource + '<br>';
-        this.send('/pmuhtml ' + this.byIdent.id + ',' + botname + ',' + display, this.room);
+
+        if (this.isPM) {
+          this.sendPM(this.byIdent.id, display)
+        } else {
+          this.send('/addhtmlbox ' + display, this.room);
+        }
     },
 
     clanmedals: function (App) {
