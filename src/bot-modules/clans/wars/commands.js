@@ -124,7 +124,7 @@ module.exports = {
                 this.send("/modnote " + display1, this.room);
                 let display2 = '<div class="broadcast-red"><strong>' + this.byIdent.name + ' ha cancelado la Guerra entre ' + tourData.teamA + ' y ' + tourData.teamB + '!</strong><br>Contacta a un miembro del Staff para volver a pedir otra Guerra.</div><br>';
                 this.send('/adduhtml ' + botname + ',' + display2, this.room);
-                this.send('/modchat #', this.room);
+                this.send('/deletegroupchat', this.room);
                 wars.endTeamTour(roomId);
                 wars.writeWarData();
                 App.logCommandAction(this);
@@ -235,7 +235,7 @@ module.exports = {
                 if (!wars.dqTeamTour(roomId, params[1], 'cmd')) return this.reply("No se pudo descalificar al usuario.");
                 let userk = App.userdata.getLastSeen(params[1]);
                 if (userk) userk = userk.name; else userk = Text.toId(params[1]);
-                let display5 = '<b>' + userk + '</b> fue descalificado por <b>' + clan.nameColor(this.byIdent.name) + '</b>.';
+                let display5 = '<b>' + clan.nameColor(userk) + '</b> fue descalificado por <b>' + clan.nameColor(this.byIdent.name) + '</b>.';
                 this.send("/addhtmlbox " + display5, this.room);
                 let view3 = wars.viewTourStatus(roomId);
                 this.send('/adduhtml ' + botname + ',' + view3, this.room);
@@ -266,7 +266,7 @@ module.exports = {
                 let err5 = wars.replaceParticipant(roomId, params[1], params[2]);
                 wars.writeWarData();
                 if (err5) return this.reply(err5);
-                let display6 = '<b>' + usera + '</b> ha sido reemplazado por <b>' + userb + '</b>.';
+                let display6 = '<b>' + clan.nameColor(usera) + '</b> ha sido reemplazado por <b>' + clan.nameColor(userb) + '</b>.';
                 this.send("/addhtmlbox " + display6, this.room);
                 let view4 = wars.viewTourStatus(roomId);
                 this.send('/adduhtml ' + botname + ',' + view4, this.room);
@@ -281,7 +281,7 @@ module.exports = {
                 wars.invalidate(roomId, matchupId);
                 wars.writeWarData();
                 App.logCommandAction(this);
-                let display7 = clan.nameColor(this.byIdent.name, true) + ' ha invalidado la batalla entre ' + tourData5.matchups[matchupId].from + ' y ' + tourData5.matchups[matchupId].to + '.';
+                let display7 = clan.nameColor(this.byIdent.name, true) + ' ha invalidado la batalla entre <b>' + tourData5.matchups[matchupId].from + '</b> y <b>' + tourData5.matchups[matchupId].to + '</b>.';
                 this.send("/addhtmlbox " + display7, this.room);
                 let view5 = wars.viewTourStatus(roomId);
                 this.send('/adduhtml ' + botname + ',' + view5, this.room);
@@ -308,7 +308,7 @@ module.exports = {
                 params[1] = params[1].trim();
                 let group = Text.toId(params[1]);
                 wars.inviteMembers(group, this.room);
-                this.reply("Los miembros de " + params[1] + " han sido invitados a la sala por " + this.byIdent.name + ".");
+                this.reply("Los miembros de <b>" + params[1] + "</b> han sido invitados a la sala por " + this.byIdent.name + ".");
                 break;
             case 'request':
                 if (params.length < 6) return this.restrictReply("Usage: " + this.token + "war request, Total/Lineups, Tier, Jugadores, Clan 1, Clan 2, Capitan 1, Capitan 2. Capitanes y Multitier solo aplica para lineups.");
