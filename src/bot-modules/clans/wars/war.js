@@ -463,7 +463,7 @@ exports.setup = function (App) {
         App.bot.sendTo(room, '/adduhtml ' + botname + ',' + disp);
         clans.logWarData(wars[roomId].teamA, wars[roomId].teamB, scoreA, scoreB, wars[roomId].type, wars[roomId].format, addpoints['A'], wars[roomId].tourRound);
         clans.logWarData(wars[roomId].teamB, wars[roomId].teamA, scoreB, scoreA, wars[roomId].type, wars[roomId].format, addpoints['B'], wars[roomId].tourRound);
-        App.bot.sendTo(room, '/modchat #');
+        App.bot.sendTo(room, '/deletegroupchat');
         exports.endTeamTour(roomId);
     };
 
