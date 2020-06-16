@@ -37,6 +37,7 @@ module.exports = {
                 let format;
                 if (params.length < 6) return this.errorReply("Usage: " + this.token + "war new, [total/lineups], [tier/multitier], [players], [clanA], [clanB]");
                 if (!this.can('war', this.room)) return this.replyAccessDenied('war');
+                if (Object.keys(wars.wars).length > 3) return this.errorReply("No se pueden crear mas de 4 guerras al mismo tiempo.");
                 if (wars.getTourData(roomId)) return this.reply("Ya había una guerra en esta sala.");
                 let size = parseInt(params[3]);
                 if (size < 1) return this.errorReply("Mínimo deben ser 1 jugadores por clan.");
