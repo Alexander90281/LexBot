@@ -71,7 +71,6 @@ module.exports = {
                         let announ1 = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><font size="4" color="green"><b> ¡Ha iniciado una Guerra entre ' + Text.escapeHTML(params[4]) + ' y ' + Text.escapeHTML(params[5]) + '!</b></font><br><br><b>Si deseas ver esta guerra o unirte a la sala de la guerra usa el comando:</b> <code>,war room, ' + Text.escapeHTML(params[4]) + 'vs' + Text.escapeHTML(params[5]) + '</code><br><b><font color="blueviolet">Jugadores por clan:</font></b> ' + size + '<br><font color="blue"><b>FORMATO:</b></font> ' + format + '<hr></div>';
                         this.send("/adduhtml " + botname + "," + announ1, this.room);
                         this.send("/modchat off", roomName);
-                        wars.inviteStaff(roomName, this.room);
                         break;
                     case 'total':
                         let gcname1 = params[4] + 'vs' + params[5];
@@ -87,7 +86,6 @@ module.exports = {
                         let announ2 = '<br><div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><h3>¡Ha iniciado una Guerra!<br><img width="80" height="80" src="' + encodeURI(dataClanA.logo) + '">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green size="3">' + Text.escapeHTML(params[4]) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font size=3>vs</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green size="3">' + Text.escapeHTML(params[5]) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img width="80" height="80" src="' + encodeURI(dataClanB.logo) + '"></h3></center><hr><ul><li><b>Host</b>: ' + this.byIdent.name + '<br><li><b>Formato</b>: ' + format + '<br><li><b>Modo</b>: Total<br><b><li>Jugadores</b>: ' + size + ' vs ' + size + '</li></ul>Para participar o entrar como espectador, haz click en el siguiente botón: <a href="/' + roomName1 + '"><button><b>Join</b></button></a><br><br></div><br>';
                         this.send("/adduhtml " + botname + "," + announ2, this.room);
                         this.send("/modchat off", roomName1);
-                        wars.inviteStaff(roomName1, this.room);
                         break;
                     case 'lineups':
                         if (params.length < 8) return this.reply("Usage: " + this.token + "war new, lineups, multitier, [tamano], [clanA], [clanB], [capitanA], [capitanB]");
@@ -113,7 +111,6 @@ module.exports = {
                         let announ3 = '<br><div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><h3>¡Ha iniciado una Guerra!<br><img width="80" height="80" src="' + encodeURI(dataClanA.logo) + '">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green size="3">' + Text.escapeHTML(params[4]) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font size=3>vs</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green size="3">' + Text.escapeHTML(params[5]) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img width="80" height="80" src="' + encodeURI(dataClanB.logo) + '"></h3></center><hr><ul><li><b>Host</b>: ' + this.byIdent.name + '<br><li><b>Formato</b>: MultiTier<br><li><b>Modo</b>: Clásica<br><b><li>Jugadores</b>: ' + size + ' vs ' + size + '</ul></li>Para participar o entrar como espectador, haz click en el siguiente botón: <a href="/' + roomName2 + '"><button><b>Join</b></button></a><br><br></div><br>';
                         this.send("/adduhtml " + botname + "," + announ3, this.room);
                         this.send("/modchat off", roomName2);
-                        wars.inviteStaff(roomName2, this.room);
                         break;
                     default:
                         return this.reply("El modo de guerra ha de ser uno de estos: [total/lineups]");
