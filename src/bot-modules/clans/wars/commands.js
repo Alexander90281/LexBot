@@ -281,7 +281,7 @@ module.exports = {
                 wars.invalidate(roomId, matchupId);
                 wars.writeWarData();
                 App.logCommandAction(this);
-                let display7 = clan.nameColor(this.byIdent.name, true) + ' ha invalidado la batalla entre <b>' + clan.nameColor(tourData5.matchups[matchupId].from) + '</b> y <b>' + clan.nameColor(tourData5.matchups[matchupId].to) + '</b>.';                
+                let display7 = clan.nameColor(this.byIdent.name, true) + ' ha invalidado la batalla entre <b>' + clan.nameColor(tourData5.matchups[matchupId].from) + '</b> y <b>' + clan.nameColor(tourData5.matchups[matchupId].to) + '</b>.';
                 this.send("/addhtmlbox " + display7, this.room);
                 let view5 = wars.viewTourStatus(roomId);
                 this.send('/adduhtml ' + botname + ',' + view5, this.room);
@@ -309,7 +309,7 @@ module.exports = {
                 let group = Text.toId(params[1]);
                 wars.inviteMembers(group, this.room);
                 let display = 'Los miembros de <b>' + params[1] + '</b> han sido invitados a la sala por <b>' + clan.nameColor(this.byIdent.name) + '</b>.';
-                this.send("/addhtmlbox " + display, this.room);                
+                this.send("/addhtmlbox " + display, this.room);
                 break;
             case 'request':
                 if (params.length < 6) return this.restrictReply("Uso: " + this.token + "war request, Total, Tier, Jugadores, Clan 1, Clan 2 (Debes enviar este comando por MP a PHBot para hacer efectiva la solicitud).");
@@ -343,7 +343,7 @@ module.exports = {
                     let targetClanB = clan.findClanFromMember(params[7]);
                     if (Text.toId(targetClanB) !== Text.toId(params[5])) return this.pmReply("El usuario " + Text.escapeHTML(params[7]) + " no pertenece al clan del que se le asigna capitan.");
                 }
-                let req = '<br><div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><h3>Solicitud para creación de Guerra enviada por ' + clan.nameColor(this.byIdent.name, true) + '</h3></center><hr>';                
+                let req = '<br><div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><h3>Solicitud para creación de Guerra enviada por ' + clan.nameColor(this.byIdent.name, true) + '</h3></center><hr>';
                 if (params[1] === 'total') req += '<ul><li><b>Modo</b>: Total</li>';
                 if (params[1] === 'lineups') req += '<ul><li><b>Modo</b>: Clásica</li>';
                 req += '<li><b>Formato:</b> ' + format1 + '</li><li><b>Jugadores</b>: ' + size1 + '</li><li><b>Clanes:</b> ' + params[4] + ' y ' + params[5] + '</li>';

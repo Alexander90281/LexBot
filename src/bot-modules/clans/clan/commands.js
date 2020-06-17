@@ -10,6 +10,7 @@ const Path = require('path');
 const Text = Tools('text');
 const Hastebin = Tools('hastebin');
 const botname = 'phbot';
+const mainroom = 'hispano';
 
 const clanes = require('./clan.js');
 const wars = require('../wars/war.js');
@@ -142,9 +143,9 @@ module.exports = {
         let display = "<small>~ <b>Autoridades y Miembros de " + Text.escapeHTML(clanes.getClanName(target)) + "</b></small><br><br>" + leaderClanSource + subLeaderClanSource + oficialClanSource + memberClanSource + '<br>';
 
         if (this.isPM) {
-          this.sendPM(this.byIdent.id, display)
+            this.send('/pmuhtml ' + this.byIdent.id + ',' + botname + ',' + display, mainroom);
         } else {
-          this.send('/addhtmlbox ' + display, this.room);
+            this.send('/pmuhtml ' + this.byIdent.id + ',' + botname + ',' + display, this.room);
         }
     },
 
@@ -894,8 +895,8 @@ module.exports = {
         display += "Estos usuarios han contribuido de alguna u otra forma al desarrollo del código.<br>";
         display += "<br><ul><li><b><font color=#c63c63>Ecuacion</font></b> - Desarollo (Código original para Servidor).</li>";
         display += "<li><b><font color=#a631ba>AlfaStorm</font></b> - Desarrollo (Código original para Bot).</li>";
-        display +="<li><b><font color=#168be3>n128</font></b> - Contribuidor.</li>";
-        display +="<li><b><font color=#b24a58>Neon</font></b> - Contribuidor.</li></ul></details></li></ul><hr>";
+        display += "<li><b><font color=#168be3>n128</font></b> - Contribuidor.</li>";
+        display += "<li><b><font color=#b24a58>Neon</font></b> - Contribuidor.</li></ul></details></li></ul><hr>";
         this.send('/addhtmlbox ' + display, this.room);
     },
 };
