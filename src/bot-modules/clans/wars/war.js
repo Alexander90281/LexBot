@@ -12,8 +12,8 @@ const color = Tools('util');
 const randomize = Tools('randomize');
 
 const clans = require('../clan/clan.js');
-const botname = 'phbot';
-const mainroom = 'hispano';
+const botname = 'cenis';
+const mainroom = 'lobby';
 
 const warDataFile = 'config/wars.json';
 if (!FileSystem.existsSync(warDataFile))
@@ -38,9 +38,9 @@ exports.setup = function (App) {
         for (let w in wars) {
             if (w.substr(0, 9) === 'groupchat') { name = 'groupchat-' + mainroom + '-' + w.substr(len); } else { name = w; }
             if (wars[w].tourRound === 0) {
-                tourList += '<b>-</b> Guerra <b>' + wars[w].format + '</b> entre  <b>' + wars[w].teamA + '</b> y <b>' + wars[w].teamB + '</b> en <a href="/' + name + '"><button>' + name + '</button></a>. (<font color=red><b>En espera</b></font>)<br>';
+                tourList += '<b>-</b> Guerra <b>' + wars[w].format + '</b> entre  <b>' + wars[w].teamA + '</b> y <b>' + wars[w].teamB + '</b>. (<font color=red><b>En espera</b></font>)<br>';
             } else {
-                tourList += '<b>-</b> Guerra <b>' + wars[w].format + '</b> entre  <b>' + wars[w].teamA + '</b> y <b>' + wars[w].teamB + '</b> en <a href="/' + name + '"><button>' + name + '</button></a>. (<font color=green><b>Iniciada</b></font>)<br>';
+                tourList += '<b>-</b> Guerra <b>' + wars[w].format + '</b> entre  <b>' + wars[w].teamA + '</b> y <b>' + wars[w].teamB + '</b>. (<font color=green><b>Iniciada</b></font>)<br>';
             }
         }
         if (!tourList || tourList === '') {
@@ -453,9 +453,9 @@ exports.setup = function (App) {
         let htmlEndTour = '';
         let points;
         if (scoreA > scoreB) {
-            htmlEndTour = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><h3>¡Felicidades <font color=green>' + wars[roomId].teamA + '</font>!</h3></center><hr><br><center>¡Han ganado la <b>Guerra</b> en Formato <b>' + wars[roomId].format + '</b> vs <b>' + wars[roomId].teamB + "</b>!</center><br><center>Prestigio ganado de <b>" + wars[roomId].teamA + "</b>: <font color=green>+<b>" + addpoints['A'] + "</b></font> | Prestigio perdido de <b>" + wars[roomId].teamB + "</b>: <font color=red><b>" + addpoints['B'] + "</b></font></center><hr><br></div><br>";
+            htmlEndTour = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><b><font size=2>¡Felicidades <font color=green>' + wars[roomId].teamA + '</font>!</font></b></center><hr><br><center>¡Han ganado la <b>Guerra</b> en Formato <b>' + wars[roomId].format + '</b> vs <b>' + wars[roomId].teamB + "</b>!</center><br><center>Prestigio ganado de <b>" + wars[roomId].teamA + "</b>: <font color=green>+<b>" + addpoints['A'] + "</b></font> | Prestigio perdido de <b>" + wars[roomId].teamB + "</b>: <font color=red><b>" + addpoints['B'] + "</b></font></center><hr><br></div><br>";
         } else if (scoreA < scoreB) {
-            htmlEndTour = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><h3>¡Felicidades <font color=green>' + wars[roomId].teamB + '</font>!</h3></center><hr><br><center>¡Han ganado la <b>Guerra</b> en Formato <b>' + wars[roomId].format + '</b> vs <b>' + wars[roomId].teamA + "</b>!</center><br><center>Prestigio ganado de <b>" + wars[roomId].teamB + "</b>: <font color=green>+<b>" + addpoints['B'] + "</b></font> | Prestigio perdido de <b>" + wars[roomId].teamA + "</b>: <font color=red><b>" + addpoints['A'] + "</b></font></center><hr><br></div><br>";
+            htmlEndTour = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><b><font size=2>¡Felicidades <font color=green>' + wars[roomId].teamB + '</font>!</font></b></center><hr><br><center>¡Han ganado la <b>Guerra</b> en Formato <b>' + wars[roomId].format + '</b> vs <b>' + wars[roomId].teamA + "</b>!</center><br><center>Prestigio ganado de <b>" + wars[roomId].teamB + "</b>: <font color=green>+<b>" + addpoints['B'] + "</b></font> | Prestigio perdido de <b>" + wars[roomId].teamA + "</b>: <font color=red><b>" + addpoints['A'] + "</b></font></center><hr><br></div><br>";
         } else if (scoreA === scoreB) {
             htmlEndTour = '<div class="broadcast-green"><strong>La Guerra ' + wars[roomId].format + ' entre ' + wars[roomId].teamA + ' y ' + wars[roomId].teamB + ' ha terminado en empate!</strong><br>Contacta a un miembro del Staff para volver a pedir otra Guerra.</div><br>';
         }
@@ -463,7 +463,7 @@ exports.setup = function (App) {
         App.bot.sendTo(room, '/adduhtml ' + botname + ',' + disp);
         clans.logWarData(wars[roomId].teamA, wars[roomId].teamB, scoreA, scoreB, wars[roomId].type, wars[roomId].format, addpoints['A'], wars[roomId].tourRound);
         clans.logWarData(wars[roomId].teamB, wars[roomId].teamA, scoreB, scoreA, wars[roomId].type, wars[roomId].format, addpoints['B'], wars[roomId].tourRound);
-        App.bot.sendTo(room, '/deletegroupchat');
+        /*App.bot.sendTo(room, '/deletegroupchat');*/
         exports.endTeamTour(roomId);
     };
 
