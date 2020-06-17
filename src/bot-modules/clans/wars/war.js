@@ -12,8 +12,8 @@ const color = Tools('util');
 const randomize = Tools('randomize');
 
 const clans = require('../clan/clan.js');
-const botname = 'cenis';
-const mainroom = 'lobby';
+const botname = 'phbot';
+const mainroom = 'hispano';
 
 const warDataFile = 'config/wars.json';
 if (!FileSystem.existsSync(warDataFile))
