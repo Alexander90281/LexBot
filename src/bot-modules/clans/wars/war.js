@@ -38,9 +38,9 @@ exports.setup = function (App) {
         for (let w in wars) {
             if (w.substr(0, 9) === 'groupchat') { name = 'groupchat-' + mainroom + '-' + w.substr(len); } else { name = w; }
             if (wars[w].tourRound === 0) {
-                tourList += '<b>-</b> Guerra <b>' + wars[w].format + '</b> entre  <b>' + wars[w].teamA + '</b> y <b>' + wars[w].teamB + '</b>. (<font color=red><b>En espera</b></font>)<br>';
+                tourList += '<b>-</b> Guerra <b>' + wars[w].format + '</b> entre  <b>' + wars[w].teamA + '</b> y <b>' + wars[w].teamB + '</b> en <a href="/' + name + '"><button>' + name + '</button></a>. (<font color=red><b>En espera</b></font>)<br>';
             } else {
-                tourList += '<b>-</b> Guerra <b>' + wars[w].format + '</b> entre  <b>' + wars[w].teamA + '</b> y <b>' + wars[w].teamB + '</b>. (<font color=green><b>Iniciada</b></font>)<br>';
+                tourList += '<b>-</b> Guerra <b>' + wars[w].format + '</b> entre  <b>' + wars[w].teamA + '</b> y <b>' + wars[w].teamB + '</b> en <a href="/' + name + '"><button>' + name + '</button></a>. (<font color=green><b>Iniciada</b></font>)<br>';
             }
         }
         if (!tourList || tourList === '') {
@@ -200,7 +200,7 @@ exports.setup = function (App) {
         exports.writeWarData();
     };
 
-    exports.newTeamTour = function (room, type, format, size, teamA, teamB, authA, authB) {
+    exports.newTeamTour = function (room, type, format, size, teamA, teamB, location, authA, authB) {
         let roomId = Text.toId(room);
         wars[roomId] = {
             teamA: teamA,
@@ -216,6 +216,7 @@ exports.setup = function (App) {
             size: parseInt(size),
             type: Text.toId(type),
             tourRound: 0,
+            roomType: location,
         };
         return true;
     };
@@ -463,7 +464,7 @@ exports.setup = function (App) {
         App.bot.sendTo(room, '/adduhtml ' + botname + ',' + disp);
         clans.logWarData(wars[roomId].teamA, wars[roomId].teamB, scoreA, scoreB, wars[roomId].type, wars[roomId].format, addpoints['A'], wars[roomId].tourRound);
         clans.logWarData(wars[roomId].teamB, wars[roomId].teamA, scoreB, scoreA, wars[roomId].type, wars[roomId].format, addpoints['B'], wars[roomId].tourRound);
-        /*App.bot.sendTo(room, '/deletegroupchat');*/
+        if (wars[roomId].roomType === 'groupchat') App.bot.sendTo(room, '/deletegroupchat');
         exports.endTeamTour(roomId);
     };
 
