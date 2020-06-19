@@ -151,34 +151,6 @@ exports.setup = function (App) {
         }
     };
 
-    exports.inviteStaff = function (GroupChat, room) {
-        let roomId = Text.toId(room);
-        let users = App.bot.rooms[roomId].users;
-        for (let id in users) {
-            let group = users[id];
-            let ident = group + id;
-            let user = Text.parseUserIdent(ident);
-            if (user.group === '+' || user.group === '%' || user.group === '@' || user.group === '#') {
-                App.bot.sendTo(GroupChat, '/invite ' + user.id);
-            }
-        }
-    };
-
-    exports.warPerms = function (user, room) {
-        let userid = Text.toId(user);
-        let roomid = Text.toId(room);
-        let users = App.bot.rooms[roomid].users;
-        for (let id in users) {
-            let group = users[id];
-            let ident = group + id;
-            let user = Text.parseUserIdent(ident);
-            if (user.group === '%' || user.group === '@' || user.group === '#') {
-                return true;
-            }
-        }
-        return null;
-    };
-
     exports.watchWar = function (room) {
         let roomid = 'groupchat-' + mainroom + '-' + room;
         let roomId = Text.toId('groupchat' + mainroom + room);
