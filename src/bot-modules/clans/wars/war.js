@@ -8,7 +8,6 @@
 
 const FileSystem = require('fs');
 const Text = Tools('text');
-const color = Tools('util');
 const randomize = Tools('randomize');
 
 const clans = require('../clan/clan.js');
