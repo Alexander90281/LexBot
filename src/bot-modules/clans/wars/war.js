@@ -171,6 +171,18 @@ exports.setup = function (App) {
         exports.writeWarData();
     };
 
+    exports.warNum = function () {
+        let num = Object.keys(wars).length;
+        if (num === 0) return '0';
+        return num;
+    };
+
+    exports.warRoomType = function (room) {
+        let roomId = Text.toId(room);
+        let type = wars[roomId].roomType;
+        return type;
+    };
+
     exports.newTeamTour = function (room, type, format, size, teamA, teamB, location, authA, authB) {
         let roomId = Text.toId(room);
         wars[roomId] = {

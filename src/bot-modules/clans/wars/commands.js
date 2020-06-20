@@ -36,7 +36,7 @@ module.exports = {
                 let format;
                 if (params.length < 7) return this.errorReply("Usage: " + this.token + "war new, [total/lineups], [tier/multitier], [players], [clanA], [clanB], [room/groupchat]");
                 if (!this.can('war', this.room)) return this.replyAccessDenied('war');
-                if (Object.keys(wars.wars).length > 2) return this.errorReply("No se pueden crear mas de 3 guerras al mismo tiempo.");
+                if (wars.warNum() > 2) return this.errorReply("No se pueden crear mas de 3 guerras al mismo tiempo.");
                 let roomType = params[6].trim();
                 if (roomType !== 'groupchat' && roomType !== 'room') return this.errorReply("La sala para guerra no esta valida. Debe ser room o groupchat.");
                 if (wars.getTourData(roomId) && roomType !== 'groupchat') return this.errorReply("Ya había una guerra en esta sala.");
@@ -170,7 +170,7 @@ module.exports = {
                 this.send("/modnote " + display1, this.room);
                 let display2 = '<div class="broadcast-red"><strong>' + this.byIdent.name + ' ha cancelado la Guerra entre ' + tourData.teamA + ' y ' + tourData.teamB + '!</strong><br>Contacta a un miembro del Staff para volver a pedir otra Guerra.</div><br>';
                 this.send('/adduhtml ' + botname + ',' + display2, this.room);
-                if (wars.wars[Text.toId(roomId)].roomType === 'groupchat') this.send('/deletegroupchat', this.room);
+                if (wars.warRoomType(roomId) === 'groupchat') this.send('/deletegroupchat', this.room);
                 wars.endTeamTour(roomId);
                 wars.writeWarData();
                 App.logCommandAction(this);
@@ -351,7 +351,7 @@ module.exports = {
                 if (!this.can('war', this.room)) return this.replyAccessDenied('war');
                 let tourData6 = wars.getTourData(roomId);
                 if (!tourData6) return this.reply("No había ninguna guerra en esta sala.");
-                if (wars.wars[Text.toId(roomId)].roomType === 'room') return this.reply("Este comando solo se puede usar en los groupchats.");
+                if (wars.warRoomType(roomId) === 'room') return this.reply("Este comando solo se puede usar en los groupchats.");
                 if (params.length < 2) return this.reply("Usage: " + this.token + "war members, [Clan]");
                 params[1] = params[1].trim();
                 let group = Text.toId(params[1]);
