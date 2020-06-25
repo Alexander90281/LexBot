@@ -169,9 +169,9 @@ module.exports = {
             clanUser = clanes.findClanFromMember(this.byIdent.name);
             clanes.writeClanData();
             App.logCommandAction(this);
-            let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha invitado a unirte al clan <b>" + clanUser + "</b>. Usa el siguiente comando en caso de querer unirte a él: <code><b>" + this.token + "clanaccept " + clanUser + "</b></code>";            
+            let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha invitado a unirte al clan <b>" + clanUser + "</b>. Usa el siguiente comando en caso de querer unirte a él: <code><b>" + this.token + "clanaccept " + clanUser + "</b></code>";
             this.send('/pmuhtml ' + params[0] + ',' + botname + ',' + display1, this.room);
-            let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido invitado a unirse al clan.";            
+            let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido invitado a unirse al clan.";
             this.send('/pmuhtml ' + this.byIdent.id + ',' + botname + ',' + display2, this.room);
         }
     },
@@ -338,7 +338,7 @@ module.exports = {
         App.logCommandAction(this);
         let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido ascendido a rango de <b>Líder</b>.";
         this.send('/pmuhtml ' + this.byIdent.id + ',' + botname + ',' + display1, this.room);
-        let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha ascendido a rango de <b>Líder</b> en <b>" + clanUser + "</b>.";        
+        let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha ascendido a rango de <b>Líder</b> en <b>" + clanUser + "</b>.";
         this.send('/pmuhtml ' + targetU + ',' + botname + ',' + display2, this.room);
     },
 
@@ -817,8 +817,8 @@ module.exports = {
         if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
         let display = "<hr><b><center>Sistema de Clanes & Guerras de Pokémon Hispano</center></b><hr>";
         display += `&bullet; <b><a href="https://pastebin.com/HW9BEPp9">Comandos de Clanes</a></b> - creación y administración de clanes.<br>`,
-        display += `&bullet; <b><a href="https://pastebin.com/MF4WbbPy">Comandos de Guerras</a></b> - creación y administración de guerras.<br><hr>`,
-        display += "<details><p><summary><b>Reglas</b> - Reglamento actualizado el 18/06/20.</summary>";
+            display += `&bullet; <b><a href="https://pastebin.com/MF4WbbPy">Comandos de Guerras</a></b> - creación y administración de guerras.<br><hr>`,
+            display += "<details><p><summary><b>Reglas</b> - Reglamento actualizado el 18/06/20.</summary>";
         display += "<b>Reglas a seguir durante las Guerras de Clanes</b><br>Es importante destacar que así como las reglas expuestas en este apartado son de estricto y debido cumplimiento, todo usuario habrá de seguir y respetar a su vez las Reglas Generales de Pokémon Showdown para lograr la mejor convivencia posible dentro de guerras y clanes.<br><br>";
         display += "<b>1</b>. Las Guerras pueden jugarse en modo Clásica o Total entre dos clanes que habrán de presentar una alineación con un mínimo de 3 jugadores.<br>";
         display += "<b>2</b>. Formatos como Random Battle, Metronome, 1v1, 2v2, Other Metagames y similar, se encuentran prohibidos de guerras oficiales.<br>";
