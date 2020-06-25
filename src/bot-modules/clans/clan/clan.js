@@ -395,7 +395,7 @@ exports.setup = function (App) {
         let clanId = Text.toId(target);
         let clan = exports.getProfile(target);
         for (let i in clans[clanId].medals) {
-            list += '&nbsp;<img src="' + encodeURI(clan.medals[i].logo) + '" title="' + Text.escapeHTML(clan.medals[i].name) + ' - ' + Text.escapeHTML(clan.medals[i].desc) + '" width="16" height="16">&nbsp;' + ((Object.keys(clans[clanId].medals).length) === 1 ? '' : '|');
+            list += '&nbsp;<img src="' + encodeURI(clan.medals[i].logo) + '" title="#' + Text.escapeHTML(clan.medals[i].name) + ' - ' + Text.escapeHTML(clan.medals[i].desc) + '" width="16" height="16">&nbsp;' + ((Object.keys(clans[clanId].medals).length) === 1 ? '' : '');
         }
         return list;
     };
