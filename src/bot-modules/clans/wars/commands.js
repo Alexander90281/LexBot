@@ -409,7 +409,7 @@ module.exports = {
                 return this.send('/modnote ' + display9, this.room);
                 break;
             default:
-                this.reply("No se reconoce el comando. Quizás te pueda ayudar " + this.token + "warhelp.");
+                this.reply("No se reconoce el comando. Quizás te pueda ayudar " + this.token + "clanshelp.");
         }
     },
 };
