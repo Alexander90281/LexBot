@@ -22,13 +22,13 @@ module.exports = {
         if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
         if (Text.toId(target) === 'rank' || Text.toId(target) === 'points' || Text.toId(target) === 'prestigio' || Text.toId(target) === 'puntuacion') {
             target = "rank";
-            clansTableTitle = "Lista de Clanes por Prestigio";
+            clansTableTitle = "Ranking de Clanes por Prestigio";
         }
         if (Text.toId(target) === 'miembros' || Text.toId(target) === 'members') {
             target = "members";
-            clansTableTitle = "Lista de Clanes por Miembros";
+            clansTableTitle = "Ranking de Clanes por Miembros";
         }
-        let clansTable = '<br><center><b>' + clansTableTitle + '</b><br></center><table class="clanstable" style=" border-radius: 5px 5px 0 0;" width="100%" border="1" cellspacing="1" cellpadding="3" target="_blank"><tr style="background: #D82D2D; color: #fff;"><td style="border-radius: 5px 0 0 0;"><center><strong>Clan</strong></center></td><td><center><strong>Nombre</strong></center></td><td><center><strong>Miembros</strong></center></td><td><center><strong>Guerras</strong></center></td><td><center><strong>Prestigio</strong></center></td></tr>';
+        let clansTable = '<details><summary><b>' + clansTableTitle + '</b><br><small>(Click para ver ranking)</small></summary><table class="clanstable" style=" border-radius: 5px 5px 0 0;" width="100%" border="1" cellspacing="3" cellpadding="2" target="_blank"><tr style="background: #D52121; color: #fff;"><td style="border-radius: 5px 0 0 0;"><center><strong>Clan</strong></center></td><td><center><strong>Nombre</strong></center></td><td><center><strong>Miembros</strong></center></td><td><center><strong>Guerras</strong></center></td><td><center><strong>Prestigio</strong></center></td></tr>';
         let clansList = clanes.getClansList(Text.toId(target));
         let auxRating = {};
         let nMembers = 0;
@@ -41,10 +41,10 @@ module.exports = {
             } else {
                 nMembers = membersClan.length;
             }
-            clansTable += '<tr style="background: #ffffff"><td><center><b><font color=red>' + Text.escapeHTML(clanes.getClanName(m)) + '</font></b></center></td><td><center><font color=black>' + Text.escapeHTML(auxRating.compname) + '</font></center></td><td><center><font color=black>' + nMembers + '</font></center></td><td><center><font color=black>' + (auxRating.wins + auxRating.losses + auxRating.draws) + '</font></center></td><td><center><font color=green><b>' + auxRating.rating + '</b></font></center></td></tr>';
+            clansTable += '<tr style="background: #FFFFFF"><td><center><b><font color=red>' + Text.escapeHTML(clanes.getClanName(m)) + '</font></b></center></td><td><center><font color=black>' + Text.escapeHTML(auxRating.compname) + '</font></center></td><td><center><font color=black>' + nMembers + '</font></center></td><td><center><font color=black>' + (auxRating.wins + auxRating.losses + auxRating.draws) + '</font></center></td><td><center><font color=green><b>' + auxRating.rating + '</b></font></center></td></tr>';
         }
-        clansTable += '<br></table><br>';
-        this.send('/adduhtml ' + botname + ', ' + clansTable, this.room);
+        clansTable += '<br></table><br></details>';
+        this.send('/addhtmlbox ' + clansTable, this.room);
     },
 
     clan: function (App) {
@@ -97,7 +97,7 @@ module.exports = {
             }
         }
         let numMembers = Object.keys(clanes.getMembers(target)).length;
-        let display = '<details><summary><b>Ficha de ' + Text.escapeHTML(clanTitle) + '</b><br><small>(Click para ver ficha)</small></summary><br><div class="fichaclan"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #68a ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(102 , 136 , 170 , 0.45)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 14px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; background-color: #D82D2D ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Logo</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 14px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; background-color: #D82D2D ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">' + Text.escapeHTML(clanTitle) + '</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 14px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; background-color: #D82D2D; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Información</th></tr><tr style="border: 1px solid #aaa ; text-align: center ; padding: 4px"><td style="border: 1px solid #aaa ; text-align: center ; padding: 0px ; width: 100px ; background: #ffffff"><br><img src="' + encodeURI(clan.logo) + '" width="80" height="80" style="border-radius: 80px"><br><br></td><td style="border: 1px solid #aaa ; text-align: left ; padding: 7px 8px 8px 6px ; color: black ; background: #ffffff"><b>Record</b><ul><li>Prestigio:<b><font color=green> ' + clan.rating + '</font></b></li><li>Guerras:<b> ' + (clan.wins + clan.losses + clan.draws) + '</b></li><li>Victorias:<b><font color=green> ' + clan.wins + '</font></b></li><li>Empates:<b> ' + clan.draws + '</b></li><li>Derrotas:<font color=red><b> ' + clan.losses + '</b></font></li></ul></td><td style="border: 1px solid #68a ; text-align: center ; padding: 4px ; width: 100px ; background: #ffffff"><br><font color=black><i class="fa fa-users fa-lg" title="Autoridades y Miembros" color=" black"></i><br><br><b>' + numMembers + '</b> Miembros<br><br><hr><br><i class="fa fa-trophy fa-lg" title="Medallas y Trofeos" color=" black"></i><br><br><b>' + Text.escapeHTML(clanes.getMedalNumber(target)) + '</b> Trofeos</font></td></tr><td style="font-family: &quot;arial&quot; , sans-serif ; font-size: 14px ; font-weight: normal ; border: 1px solid #68a ; text-align: center ; padding: 4px ; text-align: left ; background-color: #D82D2D; color: #fff" colspan="3"><center><i><b>"' + Text.escapeHTML(clan.lema) + '"</b></i></center></td></tbody></table><br></div></details>';
+        let display = '<details><summary><b>Ficha de ' + Text.escapeHTML(clanTitle) + '</b><br><small>(Click para ver ficha)</small></summary><br><div class="fichaclan"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #68a ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(102 , 136 , 170 , 0.45)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 14px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; background-color: #D52121 ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Logo</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 14px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; background-color: #D52121 ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">' + clan.compname + '</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 14px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; background-color: #D52121; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Información</th></tr><tr style="border: 1px solid #aaa ; text-align: center ; padding: 4px"><td style="border: 1px solid #aaa ; text-align: center ; padding: 0px ; width: 100px ; background: #FFFFFF"><br><img src="' + encodeURI(clan.logo) + '" width="80" height="80" style="border-radius: 80px"><br><br></td><td style="border: 1px solid #aaa ; text-align: left ; padding: 7px 8px 8px 6px ; color: black ; background: #FFFFFF"><b>Puntuación:</b><ul><li><b><font color=green> ' + clan.rating + '</font></b> Pr.</li></ul><b>Record:</b><ul><li>Victorias:<b><font color=green> ' + clan.wins + '</font></b></li><li>Empates:<b> <font color=blue>' + clan.draws + '</font></b></li><li>Derrotas:<font color=red><b> ' + clan.losses + '</b></font></li></ul><b>Medallas:</b> <small><font color=black>(<b>' + Text.escapeHTML(clanes.getMedalNumber(target)) + '</b>)</font></small><center>' + clanes.getAllMedals(target) + '</center></td><td style="border: 1px solid #68a ; text-align: center ; padding: 4px ; width: 100px ; background: #FFFFFF"><font color=black><i class="fa fa-users fa-lg" title="Autoridades y Miembros" color=" black"></i><br><br><b>' + numMembers + '</b> Miembros<br><br><hr><br><i class="fa fa-shield fa-lg" title="Medallas y Trofeos" color=" black"></i><br><br><b>' + (clan.wins + clan.losses + clan.draws) + '</b> Guerras</font></td></tr><td style="font-family: &quot;arial&quot; , sans-serif ; font-size: 14px ; font-weight: normal ; border: 1px solid #68a ; text-align: center ; padding: 4px ; text-align: left ; background-color: #D52121; color: #fff" colspan="3"><center><i><b>"' + Text.escapeHTML(clan.lema) + '"</b></i></center></td></tbody></table><br></div></details>';
         this.send('/addhtmlbox ' + display, this.room);
     },
 
@@ -149,15 +149,6 @@ module.exports = {
         }
     },
 
-    clanmedals: function (App) {
-        let target = this.arg.toLowerCase().trim();
-        if (!target) return this.reply("Debes especificar un clan.");
-        let clan = clanes.getProfile(target);
-        if (!clan) return this.reply("El clan especificado no existe.");
-        let display = "<small>~ <b>Medallas y Trofeos de " + Text.escapeHTML(clanes.getClanName(target)) + "</b></small><br><br>" + clanes.getAllMedals(target);
-        this.send('/pmuhtml ' + this.byIdent.id + ',' + botname + ',' + display, this.room);
-    },
-
     claninvite: function (App) {
         let permisionClan = null;
         let clanUser = clanes.findClanFromMember(this.byIdent.name);
@@ -178,9 +169,9 @@ module.exports = {
             clanUser = clanes.findClanFromMember(this.byIdent.name);
             clanes.writeClanData();
             App.logCommandAction(this);
-            let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b>, has sido invitado a unirte al clan <b>" + clanUser + "</b> por <b>" + clanes.nameColor(this.byIdent.name) + "</b>. Usa el siguiente comando en caso de querer unirte a él: <b>" + this.token + "clanaccept " + clanUser + "</b>";
+            let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha invitado a unirte al clan <b>" + clanUser + "</b>. Usa el siguiente comando en caso de querer unirte a él: <code><b>" + this.token + "clanaccept " + clanUser + "</b></code>";            
             this.send('/pmuhtml ' + params[0] + ',' + botname + ',' + display1, this.room);
-            let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br>El usuario <b>" + clanes.nameColor(userData.name, true) + "</b> ha sido invitado a unirse al clan.";
+            let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido invitado a unirse al clan.";            
             this.send('/pmuhtml ' + this.byIdent.id + ',' + botname + ',' + display2, this.room);
         }
     },
@@ -191,7 +182,7 @@ module.exports = {
             return this.restrictReply("Ya perteneces a un clan. No te puedes unirte a otro.");
         }
         let params = this.arg.split(',');
-        if (!params) return this.restrictReply("Usage: " + this.token + "clanaccept clan");
+        if (!params) return this.restrictReply("Uso: " + this.token + "clanaccept clan");
         let clanpropio = clanes.getClanName(params[0]);
         if (!clanpropio) return this.restrictReply("El clan no existe o no está disponible.");
 
@@ -200,8 +191,7 @@ module.exports = {
         } else {
             clanes.writeClanData();
             App.logCommandAction(this);
-            this.restrictReply("Invitación aceptada. Ahora eres miembro del clan " + clanpropio + ".");
-            let display = "<small>~ <b>Clan <b>" + clanpropio + "</b></b></small><br><br>Invitación aceptada, ahora eres miembro de <b>" + clanpropio + "</b>.";
+            let display = "<small>~ <b>Clan <b>" + clanpropio + "</b></b></small><br><br>Invitación aceptada. Ahora eres miembro de <b>" + clanpropio + "</b>.";
             this.send('/pmuhtml ' + this.byIdent.id + ',' + botname + ',' + display, this.room);
         }
     },
@@ -221,7 +211,7 @@ module.exports = {
         } else {
             clanes.writeClanData();
             App.logCommandAction(this);
-            let display = "<small>~ <b>Clan <b>" + clanUser + "</b></b></small><br><br>Has abandonado el clan <b><b>" + clanUser + "</b></b>.";
+            let display = "<small>~ <b>Clan <b>" + clanUser + "</b></b></small><br><br>Has abandonado <b>" + clanUser + "</b>.";
             this.send('/pmuhtml ' + this.byIdent.id + ',' + botname + ',' + display, this.room);
         }
     },
@@ -230,7 +220,7 @@ module.exports = {
         let permisionClan = null;
         let params = this.arg.split(',');
         if (!params) {
-            return this.restrictReply("Usage: " + this.token + "clankick member");
+            return this.restrictReply("Uso: " + this.token + "clankick member");
         }
         let clanUser = clanes.findClanFromMember(this.byIdent.name);
         let clanTarget = clanes.findClanFromMember(params[0]);
@@ -272,7 +262,7 @@ module.exports = {
                 App.logCommandAction(this);
                 let display2 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido expulsado del clan.";
                 this.send('/pmuhtml ' + this.byIdent.id + ',' + botname + ',' + display2, this.room);
-                let display3 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b>, has sido expulsado del clan <b>" + clanTarget + "</b> por <b>" + clanes.nameColor(this.byIdent.name) + "</b>.";
+                let display3 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha expulsado de <b>" + clanTarget + "</b>.";
                 this.send('/pmuhtml ' + params[0] + ',' + botname + ',' + display3, this.room);
             }
         }
@@ -324,7 +314,7 @@ module.exports = {
         } else {
             clanes.writeClanData();
             App.logCommandAction(this);
-            let display = "<small>~ <b>Administración del Clan</b></small><br><br>Todos las invitaciones pendientes del clan han sido eliminadas.";
+            let display = "<small>~ <b>Administración del Clan</b></small><br><br>Todos las invitaciones pendientes han sido eliminadas.";
             this.send('/pmuhtml ' + this.byIdent.id + ',' + botname + ',' + display, this.room);
         }
     },
@@ -334,7 +324,7 @@ module.exports = {
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let target = this.arg.toLowerCase().trim();
         let targetU = Text.toId(target);
-        if (!targetU || targetU === '') return this.restrictReply("Usage: " + this.token + "leader member");
+        if (!targetU || targetU === '') return this.restrictReply("Uso: " + this.token + "leader member");
 
         let userData = App.userdata.getLastSeen(targetU);
         if (userData === null) return this.restrictReply("El usuario " + targetU + " no existe o no está disponible.");
@@ -346,9 +336,9 @@ module.exports = {
         clanes.clanleader(clanUser, targetU);
         clanes.writeClanData();
         App.logCommandAction(this);
-        let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido ascendido a rango de <b>Líder de Clan</b>.";
+        let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido ascendido a rango de <b>Líder</b>.";
         this.send('/pmuhtml ' + this.byIdent.id + ',' + botname + ',' + display1, this.room);
-        let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b>, has sido ascendido a rango de <b>Líder de Clan</b> en <b>" + clanUser + "</b> por <b>" + clanes.nameColor(this.byIdent.name) + "</b>.";
+        let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha ascendido a rango de <b>Líder</b> en <b>" + clanUser + "</b>.";        
         this.send('/pmuhtml ' + targetU + ',' + botname + ',' + display2, this.room);
     },
 
@@ -357,7 +347,7 @@ module.exports = {
         let permisionClan = null;
         let params = this.arg.split(',');
         if (!params) {
-            return this.restrictReply("Usage: " + this.token + "subleader member");
+            return this.restrictReply("Uso: " + this.token + "subleader member");
         }
         let clanUser = clanes.findClanFromMember(this.byIdent.name);
         let clanTarget = clanes.findClanFromMember(params[0]);
@@ -386,9 +376,9 @@ module.exports = {
         } else {
             clanes.writeClanData();
             App.logCommandAction(this);
-            let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido ascendido a rango de <b>Sub-Líder de Clan</b>.";
+            let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido ascendido a rango de <b>Sub-Líder</b>.";
             this.send('/pmuhtml ' + this.byIdent.id + ',' + botname + ',' + display1, this.room);
-            let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b>, has sido ascendido a rango de <b>Sub-Líder de Clan</b> en <b>" + clanUser + "</b> por <b>" + clanes.nameColor(this.byIdent.name) + "</b>.";
+            let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha ascendido a rango de <b>Sub-Líder</b> en <b>" + clanUser + "</b>.";
             this.send('/pmuhtml ' + params[0] + ',' + botname + ',' + display2, this.room);
         }
     },
@@ -398,7 +388,7 @@ module.exports = {
         let permisionClan = null;
         let params = this.arg.split(',');
         if (!params) {
-            return this.restrictReply("Usage: " + this.token + "officer member");
+            return this.restrictReply("Uso: " + this.token + "officer member");
         }
         let clanUser = clanes.findClanFromMember(this.byIdent.name);
         let clanTarget = clanes.findClanFromMember(params[0]);
@@ -425,9 +415,9 @@ module.exports = {
         } else {
             clanes.writeClanData();
             App.logCommandAction(this);
-            let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido ascendido a rango de <b>Oficial de Clan</b>.";
+            let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido ascendido a rango de <b>Oficial</b>.";
             this.send('/pmuhtml ' + this.byIdent.id + ',' + botname + ',' + display1, this.room);
-            let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b>, has sido ascendido a rango de <b>Oficial de Clan</b> en <b>" + clanUser + "</b> por <b>" + clanes.nameColor(this.byIdent.name) + "</b>.";
+            let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha ascendido a rango de <b>Oficial</b> en <b>" + clanUser + "</b>.";
             this.send('/pmuhtml ' + params[0] + ',' + botname + ',' + display2, this.room);
         }
     },
@@ -436,7 +426,7 @@ module.exports = {
         let permisionClan = null;
         let params = this.arg.split(',');
         if (!params) {
-            return this.restrictReply("Usage: " + this.token + "deauth member");
+            return this.restrictReply("Uso: " + this.token + "deauth member");
         }
         let clanUser = clanes.findClanFromMember(this.byIdent.name);
         let clanTarget = clanes.findClanFromMember(params[0]);
@@ -466,10 +456,10 @@ module.exports = {
             } else {
                 clanes.writeClanData();
                 App.logCommandAction(this);
-                let display1 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido degradado de rango dentro del clan.";
+                let display1 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido degradado de rango.";
                 this.send('/pmuhtml ' + this.byIdent.id + ',' + botname + ',' + display1, this.room);
                 if (userData !== null) {
-                    let display2 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b>, has sido degradado de tu rango de clan en <b>" + clanTarget + "</b> por <b>" + clanes.nameColor(this.byIdent.name) + "</b>.";
+                    let display2 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha degradado de rango en <b>" + clanTarget + "</b>.";
                     this.send('/pmuhtml ' + params[0] + ',' + botname + ',' + display2, this.room);
                 }
             }
@@ -477,10 +467,10 @@ module.exports = {
             let oficialDemote = clanes.deleteOficial(params[0]);
             clanes.writeClanData();
             App.logCommandAction(this);
-            let display3 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido degradado de rango dentro del clan.";
+            let display3 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido degradado de rango.";
             this.send('/pmuhtml ' + this.byIdent.id + ',' + botname + ',' + display3, this.room);
             if (userData !== null) {
-                let display4 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b>, has sido degradado de tu rango de clan en <b>" + clanTarget + "</b> por <b>" + clanes.nameColor(this.byIdent.name) + "</b>.";
+                let display4 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha degradado de rango en <b>" + clanTarget + "</b>.";
                 this.send('/pmuhtml ' + params[0] + ',' + botname + ',' + display4, this.room);
             }
         }
@@ -489,7 +479,7 @@ module.exports = {
     call: function (App) {
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
-        if (params.length !== 2) return this.reply("Usage: " + this.token + "call clan, mensaje");
+        if (params.length !== 2) return this.reply("Uso: " + this.token + "call clan, mensaje");
         let clanMembers = clanes.getMembers(params[0]);
         let targetUser;
         for (let i = 0; i < clanMembers.length; ++i) {
@@ -540,7 +530,7 @@ module.exports = {
     addmember: function (App) {
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
-        if (params.length !== 2) return this.reply("Usage: " + this.token + "addmember clan, member");
+        if (params.length !== 2) return this.reply("Uso: " + this.token + "addmember clan, member");
 
         let user = params[1].toLowerCase().trim();
         let userData = App.userdata.getLastSeen(user);
@@ -558,7 +548,7 @@ module.exports = {
     removemember: function (App) {
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
-        if (params.length !== 2) return this.reply("Usage: " + this.token + "removemember clan, member");
+        if (params.length !== 2) return this.reply("Uso: " + this.token + "removemember clan, member");
         let user = params[1].toLowerCase().trim();
         let userData = App.userdata.getLastSeen(user);
         if (!clanes.removeMember(params[0], params[1])) {
@@ -573,7 +563,7 @@ module.exports = {
     setname: function (App) {
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
-        if (!params || params.length !== 2) return this.reply("Usage: " + this.token + "setname clan, titulo");
+        if (!params || params.length !== 2) return this.reply("Uso: " + this.token + "setname clan, titulo");
         params[1] = params[1].trim();
 
         if (!clanes.setCompname(params[0], params[1])) {
@@ -588,7 +578,7 @@ module.exports = {
     setlema: function (App) {
         if (!this.can('alter', this.room)) return this.replyAccessDenied('alter');
         let params = this.arg.split(',');
-        if (!params || params.length !== 2) return this.reply("Usage: " + this.token + "setlema clan, lema");
+        if (!params || params.length !== 2) return this.reply("Uso: " + this.token + "setlema clan, lema");
         params[1] = params[1].trim();
 
         if (!clanes.setLema(params[0], params[1])) {
@@ -603,7 +593,7 @@ module.exports = {
     setlogo: function (App) {
         if (!this.can('alter', this.room)) return this.replyAccessDenied('alter');
         let params = this.arg.split(',');
-        if (!params || params.length !== 2) return this.reply("Usage: " + this.token + "setlogo clan, imagen");
+        if (!params || params.length !== 2) return this.reply("Uso: " + this.token + "setlogo clan, imagen");
         params[1] = params[1].trim();
 
         if (!clanes.setLogo(params[0], params[1])) {
@@ -618,7 +608,7 @@ module.exports = {
     setgxe: function (App) {
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
-        if (!params || params.length !== 4) return this.reply("Usage: " + this.token + "setgxe clan, wins, losses, ties");
+        if (!params || params.length !== 4) return this.reply("Uso: " + this.token + "setgxe clan, wins, losses, ties");
 
         if (!clanes.setGxe(params[0], params[1], params[2], params[3])) {
             this.reply("El clan no existe o el valor no es válido.");
@@ -634,7 +624,7 @@ module.exports = {
     setpoints: function (App) {
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
-        if (!params || params.length !== 2) return this.reply("Usage: " + this.token + "setpoints clan, puntos");
+        if (!params || params.length !== 2) return this.reply("Uso: " + this.token + "setpoints clan, puntos");
 
         if (!clanes.setRanking(params[0], params[1])) {
             this.reply("El clan no existe o el valor no es válido.");
@@ -650,7 +640,7 @@ module.exports = {
     setmedal: function (App) {
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
-        if (!params || params.length !== 4) return this.reply("Usage: " + this.token + "setmedal clan, id, imagen, descripción");
+        if (!params || params.length !== 4) return this.reply("Uso: " + this.token + "setmedal clan, id, imagen, descripción");
         params[1] = params[1].trim();
         params[2] = params[2].trim();
         params[3] = params[3].trim();
@@ -669,7 +659,7 @@ module.exports = {
     removemedal: function (App) {
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
-        if (!params || params.length !== 2) return this.reply("Usage: " + this.token + "removemedal clan, id");
+        if (!params || params.length !== 2) return this.reply("Uso: " + this.token + "removemedal clan, id");
 
         if (!clanes.deleteMedal(params[0], params[1])) {
             this.reply("El clan no existe o no poseía dicha medalla.");
@@ -756,7 +746,7 @@ module.exports = {
     datawarlog: 'warlogdata',
     warlogdata: function (App) {
         let target = this.arg.toLowerCase().trim();
-        if (!target) return this.restrictReply("Usage: " + this.token + "warlogdata clan");
+        if (!target) return this.restrictReply("Uso: " + this.token + "warlogdata clan");
         let warlogdata = clanes.warLog;
         let warlog = clanes.getWarLogTable(target);
         if (!warlogdata || warlogdata[target] === undefined) {
@@ -796,7 +786,7 @@ module.exports = {
     setwarresult: function (App) {
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
-        if (!params || params.length !== 8) return this.reply("Usage: " + this.token + "setwarresult [clanA], [clanB], [scoreA], [scoreB], [standard/total/lineups], [format], [players], [rounds]");
+        if (!params || params.length !== 8) return this.reply("Uso: " + this.token + "setwarresult [clanA], [clanB], [scoreA], [scoreB], [standard/total/lineups], [format], [players], [rounds]");
         params[4] = params[4].trim().toLowerCase();
         if (isNaN(params[2]) || isNaN(params[3])) return this.reply("Los scores deben ser numeros.");
         if (params[4] !== 'standard' && params[4] !== 'total' && params[4] !== 'lineups') return this.reply("Tipo de guerra no valido.");
@@ -818,69 +808,17 @@ module.exports = {
         clanes.logWarData(params[1], params[0], params[3], params[2], params[4], params[5], addpoints['B'], round);
         clanes.writeClanData();
         App.logCommandAction(this);
-        this.reply("Los resultados de guerra establecidos con éxito.");
+        this.reply("Los resultados de guerra han sido establecidos con éxito.");
         let display = "Resultados de guerra entre " + params[0] + " y " + params[1] + " establecido por " + this.byIdent.name + ".";
         this.send('/modnote ' + display, this.room);
     },
 
     clanshelp: function (App) {
         if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
-        let display = "<hr><center><b>Sistema de Clanes & Guerras de Pokémon Hispano</b></center><hr>";
-        display += "<br>El Sistema de Clanes y Guerras de Pokémon Hispano tiene como objetivo fomentar el juego competitivo y al mismo tiempo promover el juego en equipo entre los usuarios de la comunidad. El sistema se encuentra en desarrollo y por tanto es posible que existan bugs. Se recomienda contactar al Staff de Sala para cualquier duda, sugerencia o reporte.";
-        display += "<ul><li><details><p><summary><b>Clanes</b><br>Comandos para la creación y administración de clanes.</summary>";
-        display += "<details><p><summary><b><font color=green>Comandos Generales</font></b><br>Básicos e informativos.</summary>";
-        display += "<ul><li>" + this.token + "clans <font color=green>rank</font> - muestra el ranking de clanes. <small>(<b>Solo para Staff</b>)</small></li>";
-        display += "<li>" + this.token + "clan <font color=green>usuario</font> / <font color=green>clan</font> - muestra información de un clan o usuario especifico.</li>";
-        display += "<li>" + this.token + "claninvites <font color=green>clan</font> - muestra la lista de invitaciones pendientes de un clan.</li>";
-        display += "<li>" + this.token + "clanaccept <font color=green>clan</font> - acepta la invitación de un clan.</li>";
-        display += "<li>" + this.token + "clanleave - abandona el clan actual.</li>";
-        display += "<li>" + this.token + "clanmembers <font color=green>clan</font> - muestra la lista de miembros de un clan.</li>";
-        display += "<li>" + this.token + "clanwarlog <font color=green>clan</font> - muestra el historial de guerras de un clan.</li>";
-        display += "<li>" + this.token + "clanmedals <font color=green>clan</font> - muestra la lista de medallas y trofeos de un clan.</li>";
-        display += "<li>" + this.token + "warlogdata <font color=green>clan</font> - obtiene los datos del registro de guerras.</li></ul></details><br>";
-        display += "<details><p><summary><b><font color=green>Comandos Administrativos</font></b><br>Asignados a Staff y Autoridades de Clanes.<br>(<b>~</b>) Requieren permisos de <b>Owner</b> (<b>#</b>) o <b>Mod</b> (<b>@</b>) de Sala.<br>(<b>&</b>) Requieren permisos de <b>Líder</b> o <b>Sub-Líder</b> de Clan.<br>(<b>*</b>) Requieren permisos de <b>Oficial</b> de Clan.</summary>";
-        display += "<ul><li>" + this.token + "createclan <font color=green>abreviatura</font> - crea un clan. (<b>~</b>)</li>";
-        display += "<li>" + this.token + "clandelete <font color=green>clan</font> - borra un clan. (<b>~</b>)</li>";
-        display += "<li>" + this.token + "addmember <font color=green>clan, usuario</font> - añade un usuario al clan. (<b>~</b>)</li>";
-        display += "<li>" + this.token + "removemember <font color=green>clan, usuario</font> - remueve un usuario del clan. (<b>~</b>)</li>";
-        display += "<li>" + this.token + "setlogo <font color=green>clan, imagen</font> - añade un logo al clan. (<b>~</b>, solo <b>#</b>)</li>";
-        display += "<li>" + this.token + "setname <font color=green>clan, nombre completo</font> - añade el nombre completo al clan. (<b>~</b>)</li>";
-        display += "<li>" + this.token + "setlema <font color=green>clan, lema</font> - añade un lema al clan. (<b>~</b>, solo <b>#</b>)</li>";
-        display += "<li>" + this.token + "setmedal <font color=green>clan, id, imagen, descripción</font> - añade una medalla al clan. (<b>~</b>)</li>";
-        display += "<li>" + this.token + "removemedal <font color=green>clan, id</font> - remueve una medalla del clan. (<b>~</b>)</li>";
-        display += "<li>" + this.token + "claninvite <font color=green>usuario</font> - invita un usuario al clan. (<b>&</b>, <b>*</b>)</li>";
-        display += "<li>" + this.token + "clanclearinvites - borra la lista de invitaciones del clan. (<b>&</b>)</li>";
-        display += "<li>" + this.token + "leader <font color=green>miembro</font> - asciende a un miembro de clan a líder. (<b>~</b>, solo <b>#</b>)</li>";
-        display += "<li>" + this.token + "subleader <font color=green>miembro</font> - asciende a un miembro a sub-líder. (<b>~</b>, <b>&</b>, solo <b>Líder</b>)</li>";
-        display += "<li>" + this.token + "officer <font color=green>miembro</font> - asciende a un miembro a oficial. (<b>~</b>, <b>&</b>, solo <b>Líder</b>)</li>";
-        display += "<li>" + this.token + "deauth <font color=green>miembro</font> - degrada a un miembro de autoridad. (<b>~</b>, <b>&</b>, solo <b>Líder</b>)</li>";
-        display += "<li>" + this.token + "clankick <font color=green>usuario</font> - expulsa a un usuario del clan. (<b>&</b>)</li></ul></details><br>";
-        display += "<details><p><summary><b><font color=green>Comandos Administrativos Secundarios</font></b><br>Asignados a Staff de Sala.<br>(<b>~</b>) Requieren permisos de <b>Owner</b> (<b>#</b>) o <b>Mod</b> (<b>@</b>) de Sala.</summary>";
-        display += "<ul><li>" + this.token + "call <font color=green>clan</font> - anuncia un mensaje a un clan en especifico. (<b>~</b>, solo <b>#</b>)</li>";
-        display += "<li>" + this.token + "setgxe <font color=green>clan, wins, losses, ties</font> - establece el gxe de un clan. (<b>~</b>)</li>";
-        display += "<li>" + this.token + "setpoints <font color=green>clan, puntos</font> - establece la puntuación de un clan. (<b>~</b>)</li>";
-        display += "<li>" + this.token + "resetclanranking - restablece el ranking de clanes. (<b>~</b>, solo <b>#</b>)</li>";
-        display += "<li>" + this.token + "resetwarlog - restablece el historial de guerras. (<b>~</b>, solo <b>#</b>)</li>";
-        display += "<li>" + this.token + "clansdatahastebin - obtiene los datos del registro de clanes. (<b>~</b>, solo <b>#</b>)</li></ul></details></details></ul>";
-        display += "<ul><li><details><p><summary><b>Guerras</b><br>Comandos para la creación y administración de guerras.</summary>";
-        display += "<details><p><summary><b><font color=green>Comandos Generales</font></b><br>Básicos e informativos.</summary>";
-        display += "<ul><li>" + this.token + "war - muestra el estado de la guerra en curso.</li>";
-        display += "<li>" + this.token + "war join - permite unirse a una guerra sin alineaciones fijas.</li>";
-        display += "<li>" + this.token + "war leave - permite abandonar la guerra en curso.</li>";
-        display += "<li>" + this.token + "war search - muestra las guerras en curso de otras salas.</li>";
-        display += "<li>" + this.token + "war room, <font color=green>ClanAvsClanB</font> - permite acceder a una guerra entre dos clanes como espectador.</li>";
-        display += "<li>" + this.token + "war request, <font color=green>total/lineups, tier, jugadores, clan 1, clan 2, capitan 1, capitan 2</font> - solicita una guerra.</li></ul></details><br>";
-        display += "<details><p><summary><b><font color=green>Comandos Administrativos</font></b><br>Asignados a Staff y Autoridades de Clanes.<br>(<b>~</b>) Requieren permisos de <b>Owner</b> (<b>#</b>), <b>Mod</b> (<b>@</b>) o <b>Driver</b> (<b>%</b>) de Sala.<br>(<b>&</b>) Requieren permisos de <b>Líder</b> o <b>Sub-Líder</b> de Clan.<br>(<b>*</b>) Requieren permisos de <b>Oficial</b> de Clan.<br>(<b>Room</b>) Guerra en la sala principal, limitado a <b>1</b> Guerra.<br>(<b>Groupchat</b>) Guerra en groupchats, limitado a <b>2</b> Guerras.</summary>";
-        display += "<ul><li>" + this.token + "war new, <font color=green>lineups, multitier, jugadores, clan 1, clan 2, room/groupchat, capitán 1, capitán 2</font> - crea una guerra clásica. (<b>~</b>)</li>";
-        display += "<li>" + this.token + "war new, <font color=green>total, tier, jugadores, clan 1, clan 2, room/groupchat</font> - crea una guerra total. (<b>~</b>)</li>";
-        display += "<li>" + this.token + "war members, <font color=green>clan</font> - invita miembros del clan a la sala de guerra. (<b>~</b>)</li>";
-        display += "<li>" + this.token + "war dq, <font color=green>jugador</font> - descalifica a un usuario de la guerra. (<b>~</b>)</li>";
-        display += "<li>" + this.token + "war replace, <font color=green>jugador 1, jugador 2</font> - reemplaza un usuario de la guerra. (<b>~</b>)</li>";
-        display += "<li>" + this.token + "war invalidate, <font color=green>jugador</font> - invalida una batalla o resultado de la guerra. (<b>~</b>)</li>";
-        display += "<li>" + this.token + "war size, <font color=green>jugadores</font> - establece la cantidad de jugadores de la guerra. (<b>~</b>)</li>";
-        display += "<li>" + this.token + "war auth, <font color=green>capitán 1, capitán 2</font> - establece capitanes de guerra clásica. (<b>~</b>)</li>";
-        display += "<li>" + this.token + "war reg, <font color=green>miembro 1, miembro 2, miembro3, miembro4, ...</font> - registra alineaciones para una guerra clásica. (<b>&</b>, <b>*</b>)</li></ul></details></details></ul>";
-        display += "<ul><li><details><p><summary><b>Reglas</b><br>Reglamento actualizado el 18/06/20.</summary>";
+        let display = "<hr><b><center>Sistema de Clanes & Guerras de Pokémon Hispano</center></b><hr>";
+        display += `&bullet; <b><a href="https://pastebin.com/HW9BEPp9">Comandos de Clanes</a></b> - creación y administración de clanes.<br>`,
+        display += `&bullet; <b><a href="https://pastebin.com/MF4WbbPy">Comandos de Guerras</a></b> - creación y administración de guerras.<br><hr>`,
+        display += "<details><p><summary><b>Reglas</b> - Reglamento actualizado el 18/06/20.</summary>";
         display += "<b>Reglas a seguir durante las Guerras de Clanes</b><br>Es importante destacar que así como las reglas expuestas en este apartado son de estricto y debido cumplimiento, todo usuario habrá de seguir y respetar a su vez las Reglas Generales de Pokémon Showdown para lograr la mejor convivencia posible dentro de guerras y clanes.<br><br>";
         display += "<b>1</b>. Las Guerras pueden jugarse en modo Clásica o Total entre dos clanes que habrán de presentar una alineación con un mínimo de 3 jugadores.<br>";
         display += "<b>2</b>. Formatos como Random Battle, Metronome, 1v1, 2v2, Other Metagames y similar, se encuentran prohibidos de guerras oficiales.<br>";
@@ -891,13 +829,14 @@ module.exports = {
         display += "<b>7</b>. Las guerras serán supervisadas por miembros del Staff. Estas estarán a dirección de un <b>Owner (#)</b>, <b>Mod (@)</b> o <b>Driver (#)</b>.<br>";
         display += "<b>8</b>. El Ghosting está terminantemente prohibido en guerras de clanes. Como tal conducta antideportiva, esta sera sancionada con un mayor castigo, pudiendo ser un ban del registro de clanes durante 1 temporada. Cabe resaltar que esta regla aplica a todos los involucrados por igual.<br>";
         display += "<b>9</b>. Aquellos usuarios que formen parte de un clan y se encuentren mute/lock/permalock, no podrán competir en guerras hasta finalizar su castigo. Si se llegase a descubrir su participacion mientras sirven algún castigo, serán dados de baja de participar en clanes y guerras.<br>";
-        display += "<b>10</b>. Clanes que no muestren actividad alguna en guerras durante un periodo no máximo de 7 días, se le aplicará una baja porcentual de su prestigio, pudiendo a su vez correr el riesgo de ser eliminados del registro de clanes.</li></details></ul>";
-        display += "<ul><li><details><p><summary><b>Créditos</b><br>Usuarios que han contribuido al código.</summary>";
-        display += "Estos usuarios han contribuido de alguna u otra forma al desarrollo del código.<br>";
-        display += "<br><ul><li><b><font color=#c63c63>Ecuacion</font></b> - Desarollo (Código original para Servidor).</li>";
-        display += "<li><b><font color=#a631ba>AlfaStorm</font></b> - Desarrollo (Código original para Bot).</li>";
-        display += "<li><b><font color=#168be3>n128</font></b> - Contribuidor.</li>";
-        display += "<li><b><font color=#b24a58>Neon</font></b> - Contribuidor.</li></ul></details></li></ul><hr>";
+        display += "<b>10</b>. Clanes que no muestren actividad alguna en guerras durante un periodo no máximo de 7 días, se le aplicará una baja porcentual de su prestigio, pudiendo a su vez correr el riesgo de ser eliminados del registro de clanes.<br><br></details>";
+        display += "<details><p><summary><b>Créditos</b> - Usuarios que han contribuido al código.</summary>";
+        display += "Estos usuarios han contribuido de alguna u otra forma al desarrollo del código.</li><br>";
+        display += "<ul><li><b><font color=#c63c63>Ecuacion</font></b> - Desarollo. (Código original para Servidor)</li>";
+        display += "<li><b><font color=#a631ba>AlfaStorm</font></b> - Desarrollo. (Código original para Bot)</li>";
+        display += "<li><b><font color=#168be3>n128</font></b> - Contribuidor. (GitHub)</li>";
+        display += "<li><b><font color=#b24a58>Neon</font></b> - Contribuidor. (GitHub)</li>";
+        display += "<li><b><font color=#c51627>SM Agosto</font></b> - Contribuidor. (Fórmula de Prestigio)</li></ul></details>";
         this.send('/addhtmlbox ' + display, this.room);
     },
 };
