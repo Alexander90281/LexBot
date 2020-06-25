@@ -36,7 +36,7 @@ module.exports = {
                 let format;
                 if (params.length < 7) return this.errorReply("Usage: " + this.token + "war new, [total/lineups], [tier/multitier], [players], [clanA], [clanB], [room/groupchat]");
                 if (!this.can('war', this.room)) return this.replyAccessDenied('war');
-                if (wars.warNum() > 2) return this.errorReply("No se pueden crear mas de 3 guerras al mismo tiempo.");
+                if (wars.warNum() > 3) return this.errorReply("No se pueden crear mas de 4 guerras al mismo tiempo.");
                 let roomType = params[6].trim();
                 if (roomType !== 'groupchat' && roomType !== 'room') return this.errorReply("La sala para guerra no esta valida. Debe ser room o groupchat.");
                 if (wars.getTourData(roomId) && roomType !== 'groupchat') return this.errorReply("Ya había una guerra en esta sala.");
@@ -360,7 +360,7 @@ module.exports = {
                 this.send("/addhtmlbox " + display, this.room);
                 break;
             case 'request':
-                if (params.length < 6) return this.restrictReply("Uso: " + this.token + "war request, Total/Lineups, Tier, Jugadores, Clan 1, Clan 2, Capitan 1, Capitan 2 (Capitanes solo para lineups. Debes enviar este comando por MP a PHBot para hacer efectiva la solicitud).");
+                if (params.length < 6) return this.restrictReply("Uso: " + this.token + "war request, Total/Lineups, Tier/Multitier, Jugadores, Clan 1, Clan 2, Capitan 1, Capitan 2 (Capitanes y Multitier solo aplica para lineups. Debes enviar este comando por MP a PHBot para hacer efectiva la solicitud).");
                 if (params[1] !== undefined) params[1] = params[1].trim();
                 if (params[1] !== 'total' && params[1] !== 'lineups') return this.pmReply("El modo de la guerra debe ser Total o Lineups.");
                 let format1;
