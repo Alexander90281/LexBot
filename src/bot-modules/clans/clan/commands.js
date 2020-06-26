@@ -816,8 +816,8 @@ module.exports = {
     clanshelp: function (App) {
         if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
         let display = "<hr><b><center>Sistema de Clanes & Guerras de Pokémon Hispano</center></b><hr>";
-        display += `&bullet; <b><a href="https://pastebin.com/HW9BEPp9">Comandos de Clanes</a></b> - creación y administración de clanes.<br>`;
-        display += `&bullet; <b><a href="https://pastebin.com/MF4WbbPy">Comandos de Guerras</a></b> - creación y administración de guerras.<br><hr>`;
+        display += `&bullet; <b><a href="https://pastie.io/lzkrtn.less">Comandos de Clanes</a></b> - creación y administración de clanes.<br>`;
+        display += `&bullet; <b><a href="https://pastie.io/szmbqp.less">Comandos de Guerras</a></b> - creación y administración de guerras.<br><hr>`;
         display += "<details><p><summary><b>Reglas</b> - Reglamento actualizado el 18/06/20.</summary>";
         display += "<b>Reglas a seguir durante las Guerras de Clanes</b><br>Es importante destacar que así como las reglas expuestas en este apartado son de estricto y debido cumplimiento, todo usuario habrá de seguir y respetar a su vez las Reglas Generales de Pokémon Showdown para lograr la mejor convivencia posible dentro de guerras y clanes.<br><br>";
         display += "<b>1</b>. Las Guerras pueden jugarse en modo Clásica o Total entre dos clanes que habrán de presentar una alineación con un mínimo de 3 jugadores.<br>";
