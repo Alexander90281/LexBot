@@ -41,7 +41,7 @@ module.exports = {
             } else {
                 nMembers = membersClan.length;
             }
-            clansTable += '<tr style="background: #FFF3B5"><td><center><b><font color=red>' + Text.escapeHTML(clanes.getClanName(m)) + '</font></b></center></td><td><center><font color=black>' + Text.escapeHTML(auxRating.compname) + '</font></center></td><td><center><font color=black>' + nMembers + '</font></center></td><td><center><font color=black>' + (auxRating.wins + auxRating.losses + auxRating.draws) + '</font></center></td><td><center><font color=green><b>' + auxRating.rating + '</b></font></center></td></tr>';
+            clansTable += '<tr style="background: #FFFFFF"><td><center><b><font color=red>' + Text.escapeHTML(clanes.getClanName(m)) + '</font></b></center></td><td><center><font color=black>' + Text.escapeHTML(auxRating.compname) + '</font></center></td><td><center><font color=black>' + nMembers + '</font></center></td><td><center><font color=black>' + (auxRating.wins + auxRating.losses + auxRating.draws) + '</font></center></td><td><center><font color=green><b>' + auxRating.rating + '</b></font></center></td></tr>';
         }
         clansTable += '<br></table><br></details>';
         this.send('/addhtmlbox ' + clansTable, this.room);
