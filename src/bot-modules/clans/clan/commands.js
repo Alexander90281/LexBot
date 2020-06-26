@@ -28,7 +28,7 @@ module.exports = {
             target = "members";
             clansTableTitle = "Ranking de Clanes por Miembros";
         }
-        let clansTable = '<details><summary><b>' + clansTableTitle + '</b><br><small>(Click para ver ranking)</small></summary><table class="clanstable" style=" border-radius: 5px 5px 0 0;" width="100%" border="1" cellspacing="3" cellpadding="2" target="_blank"><tr style="background: #D52121; color: #fff;"><td style="border-radius: 5px 0 0 0;"><center><strong>Clan</strong></center></td><td><center><strong>Nombre</strong></center></td><td><center><strong>Miembros</strong></center></td><td><center><strong>Guerras</strong></center></td><td><center><strong>Prestigio</strong></center></td></tr>';
+        let clansTable = '<details><summary><b>' + clansTableTitle + '</b><br><small>(Click para ver ranking)</small></summary><table class="clanstable" style=" border-radius: 5px 5px 0 0;" width="100%" border="1" cellspacing="2" cellpadding="2" target="_blank"><tr style="background: #D52121; color: #fff;"><td style="border-radius: 5px 0 0 0;"><center><strong>Clan</strong></center></td><td><center><strong>Nombre</strong></center></td><td><center><strong>Miembros</strong></center></td><td><center><strong>Guerras</strong></center></td><td><center><strong>Prestigio</strong></center></td></tr>';
         let clansList = clanes.getClansList(Text.toId(target));
         let auxRating = {};
         let nMembers = 0;
@@ -41,7 +41,7 @@ module.exports = {
             } else {
                 nMembers = membersClan.length;
             }
-            clansTable += '<tr style="background: #FFFFFF"><td><center><b><font color=red>' + Text.escapeHTML(clanes.getClanName(m)) + '</font></b></center></td><td><center><font color=black>' + Text.escapeHTML(auxRating.compname) + '</font></center></td><td><center><font color=black>' + nMembers + '</font></center></td><td><center><font color=black>' + (auxRating.wins + auxRating.losses + auxRating.draws) + '</font></center></td><td><center><font color=green><b>' + auxRating.rating + '</b></font></center></td></tr>';
+            clansTable += '<tr style="background: #FFF3B5"><td><center><b><font color=red>' + Text.escapeHTML(clanes.getClanName(m)) + '</font></b></center></td><td><center><font color=black>' + Text.escapeHTML(auxRating.compname) + '</font></center></td><td><center><font color=black>' + nMembers + '</font></center></td><td><center><font color=black>' + (auxRating.wins + auxRating.losses + auxRating.draws) + '</font></center></td><td><center><font color=green><b>' + auxRating.rating + '</b></font></center></td></tr>';
         }
         clansTable += '<br></table><br></details>';
         this.send('/addhtmlbox ' + clansTable, this.room);
