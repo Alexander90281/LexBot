@@ -178,6 +178,7 @@ module.exports = {
             case 'j':
             case 'unirse':
             case 'join':
+                if ((this.byIdent.name).includes('>') || (this.byIdent.name).includes('<')) return this.reply('No te puedes unir a la guerra porque tu nombre contiene <>.');
                 let err = wars.joinTeamTour(roomId, this.byIdent.name, clan.findClanFromMember(this.byIdent.name));
                 wars.writeWarData();
                 App.logCommandAction(this);

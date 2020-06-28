@@ -256,6 +256,7 @@ exports.setup = function (App) {
         for (let n = 0; n < wars[roomId].size; ++n) {
             targetUser = App.userdata.getLastSeen(params[n + 1]);
             if (!targetUser || targetUser === null) return Text.toId(params[n + 1]) + ' no existe o no está disponible. Todos los usuarios de la alineacón deben estarlo.';
+            if ((targetUser.name).includes('>') || (targetUser.name).includes('<')) return 'No puedes registrar a un usuario con <> en su nombre.';
             if (oldLineup[Text.toId(targetUser.name)] || lineup[Text.toId(targetUser.name)]) return Text.toId(params[n + 1]) + ' ya estaba en otro equipo o lo has escrito 2 veces.';
             if (!clans.findClanFromMember(targetUser.name) || Text.toId(clans.findClanFromMember(targetUser.name)) !== targetClan) return Text.toId(params[n + 1]) + ' no pertenece al clan.';
             lineup[Text.toId(targetUser.name)] = 1;
