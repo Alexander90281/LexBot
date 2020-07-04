@@ -142,7 +142,7 @@ module.exports = {
     qmedals: function (App) {
         //low level commmand
         if (!this.isExcepted()) return;
-        this.send('/pmuhtml ' + this.byIdent.name + ', phbot, ' + JSON.stringify({
+        this.send('/pmuhtml ' + this.byIdent.name + ', ' + botname + ', ' + JSON.stringify({
             medals: league.getMedalQuery(this.byIdent.name),
         }));
         return null;
@@ -373,12 +373,36 @@ module.exports = {
         delete openGym[userid];
     },
 
+    forceclosegym: function (App) {
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
+            let target = this.arg.trim();
+            if (!target) return this.reply('Usage: ' + this.token + 'forceclosegym [league], [usuario]');
+            let params = target.split(',');
+            for (let u = 0; u < params.length; u++) params[u] = params[u].trim();
+            if (!params || params.length < 2) return this.reply('Usage: ' + this.token + 'forceclosehym [league], [usuario]');
+            let member = Text.toId(params[1]);
+            params[0] = Text.toId(params[0]);
+            let curLeague = league.league[params[0]];
+            if (curLeague === undefined) return this.errorReply('La liga especificada no existe.');
+            if (openGym === undefined || openGym[member] === undefined) return this.errorReply('El gimnasio especificado no esta abierto ahora mismo.');
+            let user = App.userdata.getLastSeen(member);
+            if (!user || user === null) return this.reply('El usuario ' + Text.toId(member) + ' no existe o no está disponible.');
+            delete openGym[member];
+            let html = '<div class="broadcast-red"><center>';
+            html += '<p style="font-size: 11pt;">El gimnasio de <span class="username">' + league.nameColor(user.name, true) + '</span> de la liga <b>' + curLeague.name + '</b> ha sido cerrado por <span class="username">' + league.nameColor(this.byIdent.name, true) + '</span>.</p>';
+            html += '</center></div>';
+            this.send('/addhtmlbox ' + html, this.room);
+        } else {
+            return this.errorReply('No tienes acceso a este comando.');
+        }
+    },
+
     opengymlist: function (App) {
         if (!this.can('show', this.room)) return this.replyAccessDenied('show');
         let leaders = [];
         for (let i in openGym) {
             let member = App.userdata.getLastSeen(i);
-            leaders.push(league.nameColor(member.name));
+            leaders.push(league.nameColor(member.name, true));
         }
 
         if (leaders.length === 0) return this.errorReply('No hay gimnasio abierto ahora mismo.');
@@ -401,6 +425,7 @@ module.exports = {
         display += "<li><b>" + this.token + "liga</b> <font color=green>nombre</font> - comando para mostrar la informacion más general de una liga.</li>";
         display += "<li><b>" + this.token + "opengym</b> <font color=green>liga</font> - anuncia en la sala que tu gym está aceptando desafios.</li>";
         display += "<li><b>" + this.token + "closegym</b> <font color=green>liga</font> - anuncia en la sala que tu gym ya no está aceptando desafios.</li>";
+        display += "<li><b>" + this.token + "forceclosegym</b> <font color=green>liga, usuario</font> - cierra el gym de un miembro de la liga. (<b>#</b>, <b>@</b>, <b>%</b>, <b>Dueño</b>)</li>";
         display += "<li><b>" + this.token + "opengymlist</b> - anuncia en la sala los lideres que estan aceptando desafios.</li>";
         display += "<li><b>" + this.token + "darmedalla</b> <font color=green>usuario</font> - entrega una medalla como miembro de una liga.</li>";
         display += "<li><b>" + this.token + "quitarmedalla</b> <font color=green>usuario</font> - retira una medalla como miembro de una liga.</li><br></details><br>";
