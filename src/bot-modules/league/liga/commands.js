@@ -379,7 +379,7 @@ module.exports = {
             if (!target) return this.reply('Usage: ' + this.token + 'forceclosegym [league], [usuario]');
             let params = target.split(',');
             for (let u = 0; u < params.length; u++) params[u] = params[u].trim();
-            if (!params || params.length < 2) return this.reply('Usage: ' + this.token + 'forceclosehym [league], [usuario]');
+            if (!params || params.length < 2) return this.reply('Usage: ' + this.token + 'forceclosegym [league], [usuario]');
             let member = Text.toId(params[1]);
             params[0] = Text.toId(params[0]);
             let curLeague = league.league[params[0]];
