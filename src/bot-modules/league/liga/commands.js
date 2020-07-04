@@ -424,7 +424,6 @@ module.exports = {
         display += "<li><b>" + this.token + "liga</b> <font color=green>nombre</font> - comando para mostrar la informacion más general de una liga.</li>";
         display += "<li><b>" + this.token + "opengym</b> <font color=green>liga</font> - anuncia en la sala que tu gym está aceptando desafios.</li>";
         display += "<li><b>" + this.token + "closegym</b> <font color=green>liga</font> - anuncia en la sala que tu gym ya no está aceptando desafios.</li>";
-        display += "<li><b>" + this.token + "forceclosegym</b> <font color=green>liga, usuario</font> - cierra el gym de un miembro de la liga. (<b>#</b>, <b>@</b>, <b>%</b>, <b>Dueño</b>)</li>";
         display += "<li><b>" + this.token + "opengymlist</b> - anuncia en la sala los lideres que estan aceptando desafios.</li>";
         display += "<li><b>" + this.token + "darmedalla</b> <font color=green>usuario</font> - entrega una medalla como miembro de una liga.</li>";
         display += "<li><b>" + this.token + "quitarmedalla</b> <font color=green>usuario</font> - retira una medalla como miembro de una liga.</li><br></details><br>";
@@ -433,6 +432,7 @@ module.exports = {
         display += "<li><b>" + this.token + "deleteleague</b> <font color=green>id-liga</font> - comando para eliminar una liga. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
         display += "<li><b>" + this.token + "editleague</b> <font color=green>id-liga, name, data</font> - edita la informacion de la liga. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
         display += "<li><b>" + this.token + "leaguelist</b> - muestra la lista de Ids de la base de datos de ligas. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
+        display += "<li><b>" + this.token + "forceclosegym</b> <font color=green>liga, usuario</font> - cierra el gym de un miembro de la liga. (<b>#</b>, <b>@</b>, <b>%</b>, <b>Dueño</b>)</li>";
         display += "<li><b>" + this.token + "darmedalla</b> <font color=green>usuario, id-medalla</font> - entrega una medalla. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
         display += "<li><b>" + this.token + "quitarmedalla</b> <font color=green>usuario, id-medalla</font> - retira una medalla. (<b>#</b>, <b>@</b>, <b>%</b>)</li>";
         display += "<li><b>" + this.token + "quitarmedallaall</b> <font color=green>usuario</font> - retira todas las medallas de un usuario. (<b>Expected</b>, <b>Dueño</b>)</li>";
