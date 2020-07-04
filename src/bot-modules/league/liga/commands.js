@@ -9,7 +9,6 @@
 const Text = Tools('text');
 
 const league = require('./league.js');
-const botname = 'phbot';
 
 let openGym = Object.create(null);
 
@@ -97,7 +96,7 @@ module.exports = {
         let html = '<div style="background:url(https://encrypted-tbn0.gstatic.com/images?q=tbn%3AANd9GcTwN35FuoR6bKIiunNaLbSF85PXpTAWaTmpwSay_nS6wCgywepc&usqp=CAU); background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><center><font size="4" color="black"><b>Medallas de ' + userT + '</b></font></center>';
         html += league.getMedalRaw(userT);
         html += '</div>'
-        this.send("/adduhtml " + botname + "," + html, this.room);
+        this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + html, this.room);
     },
 
     medallaspm: 'medallasmp',
@@ -142,7 +141,7 @@ module.exports = {
     qmedals: function (App) {
         //low level commmand
         if (!this.isExcepted()) return;
-        this.send('/pmuhtml ' + this.byIdent.name + ', ' + botname + ', ' + JSON.stringify({
+        this.send('/pmuhtml ' + this.byIdent.name + ', ' + Text.parseUserIdent(App.bot.getBotNick()).id + ', ' + JSON.stringify({
             medals: league.getMedalQuery(this.byIdent.name),
         }));
         return null;
@@ -156,7 +155,7 @@ module.exports = {
         let leagueId = league.findLeague(target, this.room);
         if (!leagueId) return this.reply("La liga especificada no está registrada en el servidor.");
         let disp = league.getLeagueTable(leagueId);
-        this.send("/adduhtml " + botname + "," + disp, this.room);
+        this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + disp, this.room);
     },
 
     leaguelist: function (App) {

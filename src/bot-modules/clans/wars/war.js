@@ -11,7 +11,6 @@ const Text = Tools('text');
 const randomize = Tools('randomize');
 
 const clans = require('../clan/clan.js');
-const botname = 'phbot';
 const mainroom = 'hispano';
 
 const warDataFile = 'config/wars.json';
@@ -377,7 +376,7 @@ exports.setup = function (App) {
         wars[roomId].byes = byes;
         ++wars[roomId].tourRound;
         let disp = exports.viewTourStatus(roomId);
-        App.bot.sendTo(room, '/adduhtml ' + botname + ',' + disp);
+        App.bot.sendTo(room, '/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp);
     };
 
     exports.autoEnd = function (room) {
@@ -430,7 +429,7 @@ exports.setup = function (App) {
             wars[roomId].teamBMembers[Text.toId(wars[roomId].authB)] = 1;
             ++wars[roomId].tourRound;
             let disp = exports.viewTourStatus(roomId);
-            App.bot.sendTo(room, '/adduhtml ' + botname + ',' + disp);
+            App.bot.sendTo(room, '/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp);
             return;
         }
         //raw of end
@@ -445,7 +444,7 @@ exports.setup = function (App) {
             htmlEndTour = '<div class="broadcast-green"><strong>La Guerra ' + wars[roomId].format + ' entre ' + wars[roomId].teamA + ' y ' + wars[roomId].teamB + ' ha terminado en empate!</strong><br>Usa el comando ,war request para solicitar otra guerra.</div><br>';
         }
         let disp = exports.viewTourStatus(roomId) + '<br>' + htmlEndTour;
-        App.bot.sendTo(room, '/adduhtml ' + botname + ',' + disp);
+        App.bot.sendTo(room, '/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp);
         clans.logWarData(wars[roomId].teamA, wars[roomId].teamB, scoreA, scoreB, wars[roomId].type, wars[roomId].format, addpoints['A'], wars[roomId].tourRound);
         clans.logWarData(wars[roomId].teamB, wars[roomId].teamA, scoreB, scoreA, wars[roomId].type, wars[roomId].format, addpoints['B'], wars[roomId].tourRound);
         if (wars[roomId].roomType === 'groupchat') App.bot.sendTo(room, '/deletegroupchat');

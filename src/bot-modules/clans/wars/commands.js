@@ -10,7 +10,6 @@ const Text = Tools('text');
 
 const wars = require('./war.js');
 const clan = require('../clan/clan.js');
-const botname = 'phbot';
 const mainroom = 'hispano';
 
 module.exports = {
@@ -70,9 +69,9 @@ module.exports = {
                             this.send("/modnote " + display1, this.room);
                             let display2 = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><br><hr><center><font size="3"><b>¡Ha iniciado una Guerra entre <font color="#048000">' + Text.escapeHTML(dataClanA.compname) + '</font> y <font color="#048000">' + Text.escapeHTML(dataClanB.compname) + '</font>!</b></font><br><br><font color="#048000" size="3"><b>' + Text.escapeHTML(params[4]) + '</b></font>&nbsp;&nbsp;&nbsp;&nbsp;<img width="100" height="100" src="' + encodeURI(dataClanA.logo) + '">&nbsp;&nbsp;&nbsp;&nbsp;<font style="font-family: &quot;times&quot; , serif" size="4">vs</font>&nbsp;&nbsp;&nbsp;&nbsp;<img width="100" height="100" src="' + encodeURI(dataClanB.logo) + '">&nbsp;&nbsp;&nbsp;&nbsp;<font color="#048000" size="3"><b>' + Text.escapeHTML(params[5]) + '</b></font><br><br><br></center><center><b><font color="#048000">Host:</font></b> ' + this.byIdent.name + '<b> | <font color="#048000">Formato:</font></b> ' + format + '<b> | <font color="#048000">Modo:</font></b> Standard<b> | <font color="#048000">Jugadores:</font></b> ' + size + ' vs ' + size + '</center><br><br><center>';
                             display2 += '<font style="font-family: &quot;times&quot; , serif" size="3">Para unirte, escribe <code>' + this.token + 'war join</code> en la sala. Para mas información sobre las guerras <code>' + this.token + 'clanshelp</code> y para las reglas usa <code>' + this.token + 'warrules</code></font></center><hr><br></div>';
-                            this.send("/adduhtml " + botname + "," + display2, roomName);
+                            this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + display2, roomName);
                             let announ1 = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><font size="4" color="green"><b> ¡Ha iniciado una Guerra entre ' + Text.escapeHTML(params[4]) + ' y ' + Text.escapeHTML(params[5]) + '!</b></font><br><br><b>Si deseas ver esta guerra o unirte a la sala de la guerra usa el comando:</b> <code>,war room, ' + Text.escapeHTML(params[4]) + 'vs' + Text.escapeHTML(params[5]) + '</code><br><b><font color="blueviolet">Jugadores por clan:</font></b> ' + size + '<br><font color="blue"><b>FORMATO:</b></font> ' + format + '<hr></div>';
-                            this.send("/adduhtml " + botname + "," + announ1, this.room);
+                            this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + announ1, this.room);
                             break;
                         case 'total':
                             let gcname1 = params[4] + 'vs' + params[5];
@@ -84,9 +83,9 @@ module.exports = {
                             let display3 = this.byIdent.name + " ha iniciado una Guerra Total entre " + Text.toId(params[4]) + " y " + Text.toId(params[5]) + " en " + format + ".";
                             this.send("/modnote " + display3, this.room);
                             let display4 = '<br><div style="background-size: 100% 100%; box-sizing: border-box; min-height: 150px; padding: 10px 20px; border-radius: 8px; box-shadow: inset 0 0 20px 5px rgba(0, 0, 0, .2), 0 0 0 1px rgba(0, 0, 0, .35); border: 1px dashed #555; position: relative; overflow-y: hidden;"><hr><center><font size=3><strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green>' + Text.escapeHTML(params[4]) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vs&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green>' + Text.escapeHTML(params[5]) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</strong></font></center><hr><ul><li><b>Host</b>: <b><span class="username">' + clan.nameColor(this.byIdent.name) + '</span></b><b><br><li>Formato</b>: ' + format + '<b><br><li>Modo</b>: Total<b><br><li>Jugadores</b>: ' + size + ' vs ' + size + '<b><br><li>Para unirse</b>: <code><b>' + this.token + 'war join</b></code><li><details><p><summary><b>Detalles de Guerra</b></summary><ol><li>Recuerda que debes mantener tu nombre durante toda la guerra.</li><li>Los comandos y normas de guerra están disponibles en <code><b>' + this.token + 'clanshelp</b></code>.</li><li>El Sistema de Clanes de Pokémon Hispano se encuentra en fase de desarrollo y por tanto es posible que existan bugs. Estos deben ser reportados a <b><font color=#a631ba>AlfaStorm</font></b>, <b><font color=#168be3>n128</font></b> o <b><font color=#b24a58>Neon</font></b>.</li></ol></li></li></details></ul></div><br>';
-                            this.send("/adduhtml " + botname + "," + display4, roomName1);
+                            this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + display4, roomName1);
                             let announ2 = '<br><div style="background-size: 100% 100%; box-sizing: border-box; min-height: 150px; padding: 10px 20px; border-radius: 8px; box-shadow: inset 0 0 20px 5px rgba(0, 0, 0, .2), 0 0 0 1px rgba(0, 0, 0, .35); border: 1px dashed #555; position: relative; overflow-y: hidden;"><hr><center><h3>¡Ha iniciado una Guerra de Clanes!</h3></center><hr><h3><center><font size=3><strong><img width="76" height="76" style="border-radius: 10px" src="' + encodeURI(dataClanA.logo) + '">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green>' + Text.escapeHTML(params[4]) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vs&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green>' + Text.escapeHTML(params[5]) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img width="76" height="76" style="border-radius: 10px" src="' + encodeURI(dataClanB.logo) + '"></strong></font></center></h3><hr><ul><li><b>Host</b>: <b><span class="username">' + clan.nameColor(this.byIdent.name) + '</span></b><br><li><b>Formato</b>: ' + format + '<br><li><b>Modo</b>: Total<br><b><li>Jugadores</b>: ' + size + ' vs ' + size + '<li>Para participar o entrar como espectador, usa el siguiente botón: <a href="/' + roomName1 + '"><button><b>Unirse</b></button></a></li></ul></div><br>';
-                            this.send("/adduhtml " + botname + "," + announ2, this.room);
+                            this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + announ2, this.room);
                             break;
                         case 'lineups':
                             if (params.length < 9) return this.reply("Uso: " + this.token + "war new, lineups, multitier, [tamano], [clanA], [clanB], [room/groupchat], [capitanA], [capitanB]");
@@ -108,9 +107,9 @@ module.exports = {
                             let display5 = this.byIdent.name + " ha iniciado una Guerra Clásica entre " + Text.toId(params[4]) + " y " + Text.toId(params[5]) + " en " + format + ".";
                             this.send("/modnote " + display5, this.room);
                             let display6 = '<br><div style="background-size: 100% 100%; box-sizing: border-box; min-height: 150px; padding: 10px 20px; border-radius: 8px; box-shadow: inset 0 0 20px 5px rgba(0, 0, 0, .2), 0 0 0 1px rgba(0, 0, 0, .35); border: 1px dashed #555; position: relative; overflow-y: hidden;"><hr><center><font size=3><strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green>' + Text.escapeHTML(params[4]) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vs&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green>' + Text.escapeHTML(params[5]) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</strong></font></center><hr><ul><li><b>Host</b>: <b><span class="username">' + clan.nameColor(this.byIdent.name) + '</span></b><b><br><li>Formato</b>: Multi-Tier<b><br><li>Modo</b>: Clásica<b><br><li>Jugadores</b>: ' + size + ' vs ' + size + '<b><br><li>Capitanes</b>: [<b><font color=green>' + Text.escapeHTML(params[4]) + '</font></b>] <b><span class="username">' + clan.nameColor(userCapA.name) + '</span></b> y [<b><font color=green>' + Text.escapeHTML(params[5]) + '</font></b>] <b><span class="username">' + clan.nameColor(userCapB.name) + '</span></b><b><br><li>Alineaciones</b>: <code><b>' + this.token + 'war reg, Miembro 1, Miembro 2, Miembro 3, ...</b></code><li><details><p><summary><b>Detalles de Guerra</b></summary><ol><li>Recuerda que debes mantener tu nombre durante toda la guerra.<li>La alineación debe ser registrada por los capitanes según el orden de Tiers a decidir. Ejemplo: Miembro 1 jugara SS OU, Miembro 2 jugara SS UU, Miembro 3 jugara SS Ubers. (<small>¡NO SE DEBE ESPECIFICAR TIER EN EL COMANDO, ESTAS DEBEN COINCIDIR EN ORDEN CON LA ALINEACIÓN DE JUGADORES REGISTRADOS DE AMBOS CLANES!</small>)</li><li>Los comandos y normas de guerra están disponibles en <code><b>' + this.token + 'clanshelp</b></code>.</li><li>El Sistema de Clanes de Pokémon Hispano se encuentra en fase de desarrollo y por tanto es posible que existan bugs. Estos deben ser reportados a <b><font color=#a631ba>AlfaStorm</font></b>, <b><font color=#168be3>n128</font></b> o <b><font color=#b24a58>Neon</font></b>.</li></ol></li></li></details></ul></div><br>';
-                            this.send("/adduhtml " + botname + "," + display6, roomName2);
+                            this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + display6, roomName2);
                             let announ3 = '<br><div style="background-size: 100% 100%; box-sizing: border-box; min-height: 150px; padding: 10px 20px; border-radius: 8px; box-shadow: inset 0 0 20px 5px rgba(0, 0, 0, .2), 0 0 0 1px rgba(0, 0, 0, .35); border: 1px dashed #555; position: relative; overflow-y: hidden;"><hr><center><h3>¡Ha iniciado una Guerra de Clanes!</h3></center><hr><h3><center><font size=3><strong><img width="76" height="76" style="border-radius: 10px" src="' + encodeURI(dataClanA.logo) + '">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green>' + Text.escapeHTML(params[4]) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vs&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green>' + Text.escapeHTML(params[5]) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img width="76" height="76" style="border-radius: 10px" src="' + encodeURI(dataClanB.logo) + '"></strong></font></center></h3><hr><ul><li><b>Host</b>: <b><span class="username">' + clan.nameColor(this.byIdent.name) + '</span></b><br><li><b>Formato</b>: Multi-Tier<br><li><b>Modo</b>: Clásica<br><b><li>Jugadores</b>: ' + size + ' vs ' + size + '<li>Para participar o entrar como espectador, usa el siguiente botón: <a href="/' + roomName2 + '"><button><b>Unirse</b></button></a></li></ul></div><br>';
-                            this.send("/adduhtml " + botname + "," + announ3, this.room);
+                            this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + announ3, this.room);
                             break;
                         default:
                             return this.reply("El modo de guerra ha de ser uno de estos: [total/lineups]");
@@ -125,7 +124,7 @@ module.exports = {
                             this.send("/modnote " + display1, this.room);
                             let display2 = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><br><hr><center><font size="3"><b>¡Ha iniciado una Guerra entre <font color="#048000">' + Text.escapeHTML(dataClanA.compname) + '</font> y <font color="#048000">' + Text.escapeHTML(dataClanB.compname) + '</font>!</b></font><br><br><font color="#048000" size="3"><b>' + Text.escapeHTML(params[4]) + '</b></font>&nbsp;&nbsp;&nbsp;&nbsp;<img width="100" height="100" src="' + encodeURI(dataClanA.logo) + '">&nbsp;&nbsp;&nbsp;&nbsp;<font style="font-family: &quot;times&quot; , serif" size="4">vs</font>&nbsp;&nbsp;&nbsp;&nbsp;<img width="100" height="100" src="' + encodeURI(dataClanB.logo) + '">&nbsp;&nbsp;&nbsp;&nbsp;<font color="#048000" size="3"><b>' + Text.escapeHTML(params[5]) + '</b></font><br><br><br></center><center><b><font color="#048000">Host:</font></b> ' + this.byIdent.name + '<b> | <font color="#048000">Formato:</font></b> ' + format + '<b> | <font color="#048000">Modo:</font></b> Standard<b> | <font color="#048000">Jugadores:</font></b> ' + size + ' vs ' + size + '</center><br><br><center>';
                             display2 += '<font style="font-family: &quot;times&quot; , serif" size="3">Para unirte, escribe <code>' + this.token + 'war join</code> en la sala. Para mas información sobre las guerras <code>' + this.token + 'clanshelp</code> y para las reglas usa <code>' + this.token + 'warrules</code></font></center><hr><br></div>';
-                            this.send("/adduhtml " + botname + "," + display2, this.room);
+                            this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + display2, this.room);
                             break;
                         case 'total':
                             wars.newTeamTour(this.room, 'total', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType));
@@ -134,7 +133,7 @@ module.exports = {
                             let display3 = this.byIdent.name + " ha iniciado una Guerra Total entre " + Text.toId(params[4]) + " y " + Text.toId(params[5]) + " en " + format + ".";
                             this.send("/modnote " + display3, this.room);
                             let display4 = '<br><div style="background-size: 100% 100%; box-sizing: border-box; min-height: 150px; padding: 10px 20px; border-radius: 8px; box-shadow: inset 0 0 20px 5px rgba(0, 0, 0, .2), 0 0 0 1px rgba(0, 0, 0, .35); border: 1px dashed #555; position: relative; overflow-y: hidden;"><hr><center><h3>¡Ha iniciado una Guerra de Clanes!</h3></center><hr><h3><center><font size=3><strong><img width="76" height="76" style="border-radius: 10px" src="' + encodeURI(dataClanA.logo) + '">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green>' + Text.escapeHTML(params[4]) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vs&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green>' + Text.escapeHTML(params[5]) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img width="76" height="76" style="border-radius: 10px" src="' + encodeURI(dataClanB.logo) + '"></strong></font></center></h3><hr><ul><li><b>Host</b>: <b><span class="username">' + clan.nameColor(this.byIdent.name) + '</span></b><b><br><li>Formato</b>: ' + format + '<b><br><li>Modo</b>: Total<b><br><li>Jugadores</b>: ' + size + ' vs ' + size + '<b><br><li>Para unirse</b>: <code><b>' + this.token + 'war join</b></code><li><details><p><summary><b>Detalles de Guerra</b></summary><ol><li>Recuerda que debes mantener tu nombre durante toda la guerra.</li><li>Los comandos y normas de guerra están disponibles en <code><b>' + this.token + 'clanshelp</b></code>.</li><li>El Sistema de Clanes de Pokémon Hispano se encuentra en fase de desarrollo y por tanto es posible que existan bugs. Estos deben ser reportados a <b><font color=#a631ba>AlfaStorm</font></b>, <b><font color=#168be3>n128</font></b> o <b><font color=#b24a58>Neon</font></b>.</li></ol></li></li></details></ul></div><br>';
-                            this.send('/adduhtml ' + botname + ',' + display4, this.room);
+                            this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display4, this.room);
                             break;
                         case 'lineups':
                             if (params.length < 9) return this.reply("Uso: " + this.token + "war new, lineups, multitier, [tamano], [clanA], [clanB], [room/groupchat], [capitanA], [capitanB]");
@@ -153,7 +152,7 @@ module.exports = {
                             let display5 = this.byIdent.name + " ha iniciado una Guerra Clásica entre " + Text.toId(params[4]) + " y " + Text.toId(params[5]) + " en " + format + ".";
                             this.send("/modnote " + display5, this.room);
                             let display6 = '<br><div style="background-size: 100% 100%; box-sizing: border-box; min-height: 150px; padding: 10px 20px; border-radius: 8px; box-shadow: inset 0 0 20px 5px rgba(0, 0, 0, .2), 0 0 0 1px rgba(0, 0, 0, .35); border: 1px dashed #555; position: relative; overflow-y: hidden;"><hr><center><h3>¡Ha iniciado una Guerra de Clanes!</h3></center><hr><h3><center><font size=3><strong><img width="76" height="76" style="border-radius: 10px" src="' + encodeURI(dataClanA.logo) + '">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green>' + Text.escapeHTML(params[4]) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vs&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green>' + Text.escapeHTML(params[5]) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img width="76" height="76" style="border-radius: 10px" src="' + encodeURI(dataClanB.logo) + '"></strong></font></center></h3><hr><ul><li><b>Host</b>: <b><span class="username">' + clan.nameColor(this.byIdent.name) + '</span></b><b><br><li>Formato</b>: Multi-Tier<b><br><li>Modo</b>: Clásica<b><br><li>Jugadores</b>: ' + size + ' vs ' + size + '<b><br><li>Capitanes</b>: [<b><font color=green>' + Text.escapeHTML(params[4]) + '</font></b>] <b><span class="username">' + clan.nameColor(userCapA.name) + '</span></b> y [<b><font color=green>' + Text.escapeHTML(params[5]) + '</font></b>] <b><span class="username">' + clan.nameColor(userCapB.name) + '</span></b><b><br><li>Alineaciones</b>: <code><b>' + this.token + 'war reg, Miembro 1, Miembro 2, Miembro 3, ...</b></code><li><details><p><summary><b>Detalles de Guerra</b></summary><ol><li>Recuerda que debes mantener tu nombre durante toda la guerra.<li>La alineación debe ser registrada por los capitanes según el orden de Tiers a decidir. Ejemplo: Miembro 1 jugara SS OU, Miembro 2 jugara SS UU, Miembro 3 jugara SS Ubers. (<small>¡NO SE DEBE ESPECIFICAR TIER EN EL COMANDO, ESTAS DEBEN COINCIDIR EN ORDEN CON LA ALINEACIÓN DE JUGADORES REGISTRADOS DE AMBOS CLANES!</small>)</li><li>Los comandos y normas de guerra están disponibles en <code><b>' + this.token + 'clanshelp</b></code>.</li><li>El Sistema de Clanes de Pokémon Hispano se encuentra en fase de desarrollo y por tanto es posible que existan bugs. Estos deben ser reportados a <b><font color=#a631ba>AlfaStorm</font></b>, <b><font color=#168be3>n128</font></b> o <b><font color=#b24a58>Neon</font></b>.</li></ol></li></li></details></ul></div><br>';
-                            this.send("/adduhtml " + botname + "," + display6, this.room);
+                            this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + display6, this.room);
                             break;
                         default:
                             return this.reply("El modo de guerra ha de ser uno de estos: [total/lineups]");
@@ -169,7 +168,7 @@ module.exports = {
                 let display1 = this.byIdent.name + " ha cancelado la guerra entre " + Text.toId(tourData.teamA) + " y " + Text.toId(tourData.teamB) + ".";
                 this.send("/modnote " + display1, this.room);
                 let display2 = '<div class="broadcast-red"><strong>' + this.byIdent.name + ' ha cancelado la Guerra entre ' + tourData.teamA + ' y ' + tourData.teamB + '!</strong><br>Usa el comando ,war request para solicitar otra guerra.</div><br>';
-                this.send('/adduhtml ' + botname + ',' + display2, this.room);
+                this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, this.room);
                 if (wars.warRoomType(roomId) === 'groupchat') this.send('/deletegroupchat', this.room);
                 wars.endTeamTour(roomId);
                 wars.writeWarData();
@@ -192,7 +191,7 @@ module.exports = {
                     this.send("/addhtmlbox " + display2, this.room);
                     wars.startTeamTour(roomId);
                     let view = wars.viewTourStatus(roomId);
-                    this.send('/adduhtml ' + botname + ',' + view, this.room);
+                    this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + view, this.room);
                 }
                 break;
             case 'l':
@@ -253,7 +252,7 @@ module.exports = {
                 if (freePlaces2 > 0) return this.reply("Aún quedan plazas libres.");
                 wars.startTeamTour(roomId);
                 let view1 = wars.viewTourStatus(roomId);
-                this.send('/adduhtml ' + botname + ',' + view1, this.room);
+                this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + view1, this.room);
                 break;
             case 'size':
                 let disp1;
@@ -270,7 +269,7 @@ module.exports = {
                     this.send("/addhtmlbox" + disp1, this.room);
                     wars.startTeamTour(roomId);
                     let view2 = wars.viewTourStatus(roomId);
-                    this.send('/adduhtml ' + botname + ',' + view2, this.room);
+                    this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + view2, this.room);
                 }
                 break;
             case 'disqualify':
@@ -285,7 +284,7 @@ module.exports = {
                 let display5 = '<b>' + clan.nameColor(userk) + '</b> fue descalificado por <b>' + clan.nameColor(this.byIdent.name) + '</b>.';
                 this.send("/addhtmlbox " + display5, this.room);
                 let view3 = wars.viewTourStatus(roomId);
-                this.send('/adduhtml ' + botname + ',' + view3, this.room);
+                this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + view3, this.room);
                 if (wars.isRoundEnded(roomId)) {
                     wars.autoEnd(roomId);
                     wars.writeWarData();
@@ -316,7 +315,7 @@ module.exports = {
                 let display6 = '<b>' + clan.nameColor(usera) + '</b> ha sido reemplazado por <b>' + clan.nameColor(userb) + '</b>.';
                 this.send("/addhtmlbox " + display6, this.room);
                 let view4 = wars.viewTourStatus(roomId);
-                this.send('/adduhtml ' + botname + ',' + view4, this.room);
+                this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + view4, this.room);
                 break;
             case 'invalidate':
                 if (!this.can('war', this.room)) return this.replyAccessDenied('war');
@@ -331,13 +330,13 @@ module.exports = {
                 let display7 = clan.nameColor(this.byIdent.name, true) + ' ha invalidado la batalla entre <b>' + clan.nameColor(tourData5.matchups[matchupId].from) + '</b> y <b>' + clan.nameColor(tourData5.matchups[matchupId].to) + '</b>.';
                 this.send("/addhtmlbox " + display7, this.room);
                 let view5 = wars.viewTourStatus(roomId);
-                this.send('/adduhtml ' + botname + ',' + view5, this.room);
+                this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + view5, this.room);
                 break;
             case 'ronda':
             case 'round':
                 if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
                 let display8 = wars.viewTourStatus(roomId);
-                return this.send('/adduhtml ' + botname + ',' + display8, this.room);
+                return this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display8, this.room);
                 break;
             case 'room':
             case 'invite':
