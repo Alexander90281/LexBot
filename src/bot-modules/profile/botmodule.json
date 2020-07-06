@@ -1,0 +1,13 @@
+{
+  "id": "profile",
+  "name": "User Profiles",
+  "main": "main.js",
+  "commands": [
+    "profile/commands.js"
+  ],
+  "permissions": {
+	"profile": {"group": "driver"},
+	"test": {"group": "voice"}
+  },
+  "description": "User profiles for Pokemon Showdown"
+}

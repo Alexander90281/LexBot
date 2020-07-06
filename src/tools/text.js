@@ -172,6 +172,18 @@ exports.randomToken = function (length) {
 };
 
 /**
+ * Takes an array and turns it into a sentence string by adding commas and the word "and"
+ * @param {String} str
+ * @returns {String} parsed as a list
+ */
+exports.toListString = function (str) {
+    if (!str.length) return '';
+    if (str.length === 1) return str[0];
+    if (str.length === 2) return `${str[0]} and ${str[1]}`;
+    return `${str.slice(0, -1).join(", ")}, and ${str.slice(-1)[0]}`;
+};
+
+/**
  * Parses Pokemon Showdown user idents
  * @param {String} ident
  * @returns {Object} parsed ident - (id, group, name, ident)

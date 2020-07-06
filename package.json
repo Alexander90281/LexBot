@@ -18,6 +18,8 @@
   },
   "dependencies": {
     "sockjs-client": "1.1.4",
+    "origindb": "^2.6.1",
+    "moment": "^2.27.0",
     "busboy": "0.2.14"
   },
   "optionalDependencies": {
