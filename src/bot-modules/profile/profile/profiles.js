@@ -46,12 +46,6 @@ exports.setup = function (App) {
         return null;
     };
 
-    exports.pColor = function (user) {
-        let color = Db('profile').get(user, { data: { title: {}, music: {} } }).color;
-        if (!color) return '<font>';
-        return '<font color="' + color + '">';
-    };
-
     exports.regdate = function (target, callback) {
         target = Text.toId(target);
         if (target === 'constructor') return callback(0);

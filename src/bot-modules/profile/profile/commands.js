@@ -13,6 +13,12 @@ const moment = require('moment');
 const Profile = require('./profiles.js');
 const Clans = require('../../clans/clan/clan.js');
 
+function pColor(user) {
+    let color = Db('profile').get(user, { data: { title: {}, music: {} } }).color;
+    if (!color) return '<font>';
+    return '<font color="' + color + '">';
+}
+
 module.exports = {
     devgive: function (App) {
         if (!this.can('profile', this.room)) return this.replyAccessDenied('profile');
@@ -521,24 +527,24 @@ module.exports = {
             profileData += '<div class="profile-box" style="box-sizing: border-box; min-height: 150px; padding: 10px 20px; border-radius: 8px; background: radial-gradient(white, aliceblue); box-shadow: inset 0 0 20px 5px rgba(0, 0, 0, .2), 0 0 0 1px rgba(0, 0, 0, .35); border: 1px dashed #555; position: relative; overflow-y: hidden;">';
         }
         profileData += '<div style="display: inline-block; width: 6.5em; height: 100%; vertical-align: top"><img src="' + avatar + '" height="80" width="80" align="left"></div>';
-        profileData += '<div style="display: inline-block">&nbsp;' + Profile.pColor(userid) + '<strong>Nombre:</strong></font> ' + usersymbol + '<b class="username">' + Profile.nameColor(username, true) + '</b>&nbsp;';
+        profileData += '<div style="display: inline-block">&nbsp;' + pColor(userid) + '<strong>Nombre:</strong></font> ' + usersymbol + '<b class="username">' + Profile.nameColor(username, true) + '</b>&nbsp;';
         if (profile.gender) profileData += profile.gender === "M" ? '&#9794;' : '&#9792;';
         if (profile.data.title.title) profileData += ' <font color="' + profile.data.title.color + '">(<strong>' + profile.data.title.title + '</strong>)</font>';
         profileData += '<br />';
-        profileData += '&nbsp;' + Profile.pColor(userid) + '<strong>Rango:</strong> ' + userGroup + '</font>';
+        profileData += '&nbsp;' + pColor(userid) + '<strong>Rango:</strong> ' + userGroup + '</font>';
         if (Profile.isDev(userid)) profileData += ' <font color="#009320"><strong>(Developer)</strong></font>';
         if (Profile.isVIP(userid)) profileData += ' <font color="#6390F0"><strong>(VIP)</strong></font>';
         profileData += '<br />';
-        profileData += '&nbsp;' + Profile.pColor(userid) + '<strong>Registrado:</strong> ' + regdate + '</font><br />';
-        if (Clans.findClanFromMember(userid)) profileData += '&nbsp;' + Profile.pColor(userid) + '<strong>Clan:</strong> ' + clana.compname + '</font><br />';
-        if (Clans.findClanFromMember(userid)) profileData += '&nbsp;' + Profile.pColor(userid) + '<strong>Rango de Clan:</strong> ' + authority + '</font><br />';
-        profileData += '&nbsp;' + Profile.pColor(userid) + '<strong>Última vez Visto:</strong> ' + Profile.getLastSeen(userid) + '</font><br />';
-        if (Db('friendcode').has(userid)) profileData += '&nbsp;' + Profile.pColor(userid) + '<strong>Código Amigo:</strong> ' + Db('friendcode').get(userid) + '</font><br />';
-        if (Db('switchfc').has(userid)) profileData += '&nbsp;' + Profile.pColor(userid) + '<strong>Código Amigo Switch:</strong> SW-' + Db('switchfc').get(userid) + '</font><br />';
-        if (profile.discord) profileData += '&nbsp;' + Profile.pColor(userid) + '<strong>Discord Tag:</strong> ' + profile.discord + '</font><br />';
-        if (profile.type) profileData += '&nbsp;' + Profile.pColor(userid) + '<strong>Tipo Favorito:</strong></font> <img src="https://www.serebii.net/pokedex-bw/type/' + Text.toId(profile.type) + '.gif" height="12" width="32"><br />';
-        if (profile.nature) profileData += '&nbsp;' + Profile.pColor(userid) + '<strong>Naturaleza:</strong> ' + profile.nature + '</font><br />';
-        if (profile.pokemon) profileData += '&nbsp;' + Profile.pColor(userid) + '<strong>Pokémon Favorito:</strong></font> <div style="display: inline; position:relative;"><psicon pokemon="' + profile.pokemon + '"></div><br />';
+        profileData += '&nbsp;' + pColor(userid) + '<strong>Registrado:</strong> ' + regdate + '</font><br />';
+        if (Clans.findClanFromMember(userid)) profileData += '&nbsp;' + pColor(userid) + '<strong>Clan:</strong> ' + clana.compname + '</font><br />';
+        if (Clans.findClanFromMember(userid)) profileData += '&nbsp;' + pColor(userid) + '<strong>Rango de Clan:</strong> ' + authority + '</font><br />';
+        profileData += '&nbsp;' + pColor(userid) + '<strong>Última vez Visto:</strong> ' + Profile.getLastSeen(userid) + '</font><br />';
+        if (Db('friendcode').has(userid)) profileData += '&nbsp;' + pColor(userid) + '<strong>Código Amigo:</strong> ' + Db('friendcode').get(userid) + '</font><br />';
+        if (Db('switchfc').has(userid)) profileData += '&nbsp;' + pColor(userid) + '<strong>Código Amigo Switch:</strong> SW-' + Db('switchfc').get(userid) + '</font><br />';
+        if (profile.discord) profileData += '&nbsp;' + pColor(userid) + '<strong>Discord Tag:</strong> ' + profile.discord + '</font><br />';
+        if (profile.type) profileData += '&nbsp;' + pColor(userid) + '<strong>Tipo Favorito:</strong></font> <img src="https://www.serebii.net/pokedex-bw/type/' + Text.toId(profile.type) + '.gif" height="12" width="32"><br />';
+        if (profile.nature) profileData += '&nbsp;' + pColor(userid) + '<strong>Naturaleza:</strong> ' + profile.nature + '</font><br />';
+        if (profile.pokemon) profileData += '&nbsp;' + pColor(userid) + '<strong>Pokémon Favorito:</strong></font> <div style="display: inline; position:relative;"><psicon pokemon="' + profile.pokemon + '"></div><br />';
         if (profile.data.music.link) profileData += '&nbsp;<center><acronym title="' + profile.data.music.title + '"><br /><audio src="' + profile.data.music.link + '" controls="" style="margin-top: 8px ; width: 90% ; border-radius: 15px ; height: 20px ; background-color: #77777785 ; padding: 1px ; box-shadow: 2px 2px 4px rgba(0 , 0 , 0 , 0.5)"></audio></acronym></center><br />';
         profileData += '</div></div>';
         this.send('/addhtmlbox ' + profileData, this.room);
