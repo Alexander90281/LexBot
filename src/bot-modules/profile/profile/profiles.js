@@ -10,7 +10,7 @@ const color = Tools('util');
 const FileSystem = require('fs');
 const https = require('https');
 const Db = require('origindb')('config/db');
-const mainroom = 'lobby';
+const mainroom = 'hispano';
 
 let regdateCache = {};
 
