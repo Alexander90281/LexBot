@@ -19,7 +19,134 @@ function pColor(user) {
     return '<font color="' + color + '">';
 }
 
+function showBadges(user) {
+    if (Db('userBadges').has(Text.toId(user))) {
+        let badges = Db('userBadges').get(Text.toId(user));
+        let css = 'border:none; background:none; padding:0;';
+        if (typeof badges !== 'undefined' && badges !== null) {
+            let output = '<td><div style="float: right; background: rgba(69, 76, 80, 0.4); text-align: center; border-radius: 12px; box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.2) inset; margin: 0px 3px;">';
+            output += ' <table style="' + css + '"> <tr>';
+            for (let i in badges) {
+                if (i !== 0 && i % 5 === 0) output += '</tr> <tr>';
+                output += '<td><img src="' + Db('badgeData').get(badges[i]).img + '" height="16" width="16" alt="' + badges[i] + '" title="' + badges[i] + '"></td>';
+            }
+            output += '</tr> </table></div></td>';
+            return output;
+        }
+    }
+    return '';
+}
+
+function badgeImg(name, img) {
+    return '<img src="' + img + '" title="' + name + '" height="32" width="32">';
+}
+
+function capitalizeFirst(str) {
+    return str[0].toUpperCase() + str.substring(1);
+}
+
 module.exports = {
+    badge: 'badges',
+    badges: function (App) {
+        let roomId = this.room;
+        let params;
+        let target = this.arg.trim();
+        params = target.split(',');
+        switch (Text.toId(params[0])) {
+            case 'info':
+                let [info, badge] = target.split(',').map(p => { return p.trim(); });
+                if (!info || !badge) return this.errorReply('Uso: ' + this.token + 'badges info, [badge]');
+                if (!Db('badgeData').has(Text.toId(badge))) return this.errorReply('That badge does not exist. ' + this.token + 'badge list to see the existing badges.');
+                let data = Db('badgeData').get(Text.toId(badge));
+                let disp = badgeImg(capitalizeFirst(Text.toId(badge)), data.img) + ': ' + data.desc;
+                this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, this.room);
+                break;
+            case 'list':
+                if (!this.can('test', this.room)) return this.replyAccessDenied('test');
+                if (!Db('badgeData').keys().length) return this.errorReply('There are currently no badges.');
+                let html = '<table>';
+                Db('badgeData').keys().forEach(badge => {
+                    let data = Db('badgeData').get(badge);
+                    html += '<tr><td>' + badgeImg(capitalizeFirst(badge), data.img) + '</td><td>' + capitalizeFirst(badge) + '</td><td>' + data.img + '<td></tr>';
+                });
+                html += '</table>';
+                this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html, this.room);
+                break;
+            case 'add':
+            case 'create':
+                if (!this.can('profile', this.room)) return this.replyAccessDenied('profile');
+                let [add, badge1, desc, img] = target.split(',').map(p => { return p.trim(); });
+                if (!add || !badge1 || !desc || !img) return this.errorReply('Uso: ' + this.token + 'badges add, [nombre], [descripcion], [link]');
+                if (Db('badgeData').has(Text.toId(badge1))) return this.errorReply(capitalizeFirst(Text.toId(badge1)) + ' is already a badge');
+                Db('badgeData').set(Text.toId(badge1), { desc: desc, img: img });
+                this.reply(this.byIdent.name + ' created the ' + capitalizeFirst(Text.toId(badge1)) + ' badge.');
+                this.restrictReply('You created the ' + capitalizeFirst(Text.toId(badge1)) + ' badge');
+                break;
+            case 'remove':
+            case 'delete':
+                if (!this.can('profile', this.room)) return this.replyAccessDenied('profile');
+                let [remove, badge2] = target.split(',').map(p => { return p.trim(); });
+                if (!remove || !badge2) return this.errorReply('Uso: ' + this.token + 'badges delete, [nombre]');
+                if (!Db('badgeData').has(Text.toId(badge2))) return this.errorReply('That badge does not exist. ' + this.token + 'badge list to see the existing badges.');
+                Db('badgeData').delete(Text.toId(badge2));
+                let badgedUsers = Db('userBadges').keys().map(curUser => ({ userid: curUser, badges: Db('userBadges').get(curUser) }));
+                badgedUsers.forEach(curUser => {
+                    let badges = curUser.badges.filter(b => b !== Text.toId(badge2));
+                    if (!badges.length) return Db('userBadges').delete(curUser.userid);
+                    Db.userBadges.set(curUser.userid, badges);
+                });
+                this.reply(this.byIdent.name + ' removed the ' + capitalizeFirst(Text.toId(badge2)) + ' badge.');
+                this.restrictReply('The ' + capitalizeFirst(Text.toId(badge2)) + ' badge has been removed.');
+                break;
+            case 'set':
+            case 'give':
+                if (!this.can('profile', this.room)) return this.replyAccessDenied('profile');
+                let [give, userid, badge3] = target.split(',').map(p => { return p.trim(); });
+                if (!userid || !badge3) return this.errorReply('Uso: ' + this.token + 'badges give, [usuario], [badge]');
+                if (!Db('badgeData').has(Text.toId(badge3))) return this.errorReply('That badge does not exist. ' + this.token + 'badge list to see the existing badges.');
+                let badges = Db('userBadges').get(Text.toId(userid), []);
+                if (badges.includes(Text.toId(badge3))) return this.errorReply(userid + ' already has that badge.');
+                badges.push(Text.toId(badge3));
+                Db('userBadges').set(Text.toId(userid), badges);
+                this.reply(this.byIdent.name + ' given the ' + capitalizeFirst(Text.toId(badge3)) + ' badge to ' + userid + '.');
+                this.restrictReply('You have given the ' + Text.toId(badge3) + ' badge to ' + userid);
+                let disp1 = 'You have received the ' + Text.toId(badge3) + ' badge!';
+                this.send('/pmuhtml ' + userid + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp1, this.room);
+                break;
+            case 'revoke':
+            case 'take':
+                if (!this.can('profile', this.room)) return this.replyAccessDenied('profile');
+                let [take, userid1, badge4] = target.split(',').map(p => { return p.trim(); });
+                if (!take || !userid1 || !badge4) return this.errorReply('Uso: ' + this.token + 'badges take, [usuario], [badge]');
+                if (!Db('userBadges').get(Text.toId(userid1), []).includes(Text.toId(badge4))) return this.errorReply(userid1 + ' does not have that badge.');
+                let badges1 = Db('userBadges').get(Text.toId(userid1), []).filter(b => b !== Text.toId(badge4));
+                Db('userBadges').set(Text.toId(userid1), badges1);
+                this.reply(this.byIdent.name + ' revoked the ' + capitalizeFirst(Text.toId(badge4)) + ' badge from ' + userid1 + '.');
+                this.restrictReply('You have removed the ' + Text.toId(badge4) + ' badge from ' + userid1);
+                let disp2 = 'You have lost the ' + Text.toId(badge4) + ' badge!';
+                this.send('/pmuhtml ' + userid1 + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp2, this.room);
+                break;
+            case 'showcase':
+            case 'case':
+                if (!this.can('test', this.room)) return this.replyAccessDenied('test');
+                let [showcase, userid2] = target.split(',').map(p => { return p.trim(); });
+                if (!userid2) userid2 = this.byIdent.id;
+                if (!Db('badgeData').keys().length) return this.errorReply('There are currently no badges.');
+                if (Db('userBadges').get(userid2) === undefined) return this.errorReply('You don\'t have any badges.');
+                if (Db('userBadges').get(userid2).length === 0) return this.errorReply('No badges were found.');
+                let html1 = '<table>';
+                Db('userBadges').get(Text.toId(userid2), []).forEach(badge => {
+                    let data = Db('badgeData').get(badge);
+                    html1 += '<td>' + badgeImg(capitalizeFirst(badge), data.img) + '</td>';
+                });
+                html1 += '</table>';
+                this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html1, this.room);
+                break;
+            default:
+                this.reply("No se reconoce el comando. Para ayuda usa " + this.token + "badgehelp.");
+        }
+    },
+
     devgive: function (App) {
         if (!this.can('profile', this.room)) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
@@ -546,6 +673,7 @@ module.exports = {
         if (profile.nature) profileData += '&nbsp;' + pColor(userid) + '<strong>Naturaleza:</strong> ' + profile.nature + '</font><br />';
         if (profile.pokemon) profileData += '&nbsp;' + pColor(userid) + '<strong>Pokémon Favorito:</strong></font> <div style="display: inline; position:relative;"><psicon pokemon="' + profile.pokemon + '"></div><br />';
         if (profile.data.music.link) profileData += '&nbsp;<center><acronym title="' + profile.data.music.title + '"><br /><audio src="' + profile.data.music.link + '" controls="" style="margin-top: 8px ; width: 90% ; border-radius: 15px ; height: 20px ; background-color: #77777785 ; padding: 1px ; box-shadow: 2px 2px 4px rgba(0 , 0 , 0 , 0.5)"></audio></acronym></center><br />';
+        profileData += showBadges(Text.toId(username));
         profileData += '</div></div>';
         this.send('/addhtmlbox ' + profileData, this.room);
     },
