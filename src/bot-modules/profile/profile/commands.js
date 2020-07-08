@@ -590,7 +590,7 @@ module.exports = {
         let profile = Db('profile').get(userid, { data: { title: {}, music: {} } });
         let avatar;
         if (profile.avatar === undefined) {
-            avatar = 'https://play.pokemonshowdown.com/sprites/trainers/red.png';
+            avatar = 'https://play.pokemonshowdown.com/sprites/trainers/blue-gen7.png';
         } else {
             if ([".png", ".gif", ".jpg"].includes((profile.avatar).slice(-4))) {
                 avatar = profile.avatar;
@@ -643,7 +643,7 @@ module.exports = {
         Profile.regdate(userid, date => {
             if (date) {
                 moment.locale('es');
-                regdate = moment(date).format("MMMM DD, YYYY");
+                regdate = moment(date).format("LL");
             }
         });
 
