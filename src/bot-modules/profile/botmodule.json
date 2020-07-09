@@ -6,8 +6,9 @@
     "profile/commands.js"
   ],
   "permissions": {
-	"profile": {"group": "driver"},
-	"test": {"group": "voice"}
+    "update": {"group": "owner"},
+    "profile": {"group": "mod"},
+    "change": {"group": "driver"}
   },
   "description": "User profiles for Pokemon Showdown"
 }
