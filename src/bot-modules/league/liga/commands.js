@@ -11,6 +11,7 @@ const Text = Tools('text');
 const league = require('./league.js');
 
 let openGym = Object.create(null);
+const mainroom = 'hispano';
 
 module.exports = {
     medallist: function (App) {
@@ -95,7 +96,7 @@ module.exports = {
         }
         let html = '<div style="background:url(https://encrypted-tbn0.gstatic.com/images?q=tbn%3AANd9GcTwN35FuoR6bKIiunNaLbSF85PXpTAWaTmpwSay_nS6wCgywepc&usqp=CAU); background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><center><font size="4" color="black"><b>Medallas de ' + userT + '</b></font></center>';
         html += league.getMedalRaw(userT);
-        html += '</div>'
+        html += '</div>';
         this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + html, this.room);
     },
 
@@ -113,8 +114,12 @@ module.exports = {
         }
         let html = '<div style="background:url(https://encrypted-tbn0.gstatic.com/images?q=tbn%3AANd9GcTwN35FuoR6bKIiunNaLbSF85PXpTAWaTmpwSay_nS6wCgywepc&usqp=CAU); background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><center><font size="3" color="black"><b>Medallas de ' + userT + '</b></font></center><br>';
         html += league.getMedalRawPM(userT);
-        html += '</div>'
-        this.send("/pminfobox " + this.byIdent.name + "," + html, this.room);
+        html += '</div>';
+        if (this.isPM) {
+            this.send("/pminfobox " + this.byIdent.name + "," + html, mainroom);
+        } else {
+            this.send("/pminfobox " + this.byIdent.name + "," + html, this.room);
+        }
     },
 
     leaguemedal: 'medallaliga',
