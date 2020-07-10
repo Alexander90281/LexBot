@@ -716,10 +716,11 @@ module.exports = {
         if (Clans.findClanFromMember(userid)) profileData += '<br>' + pColor(userid) + '<strong>Clan:</strong> ' + authority + ' de ' + clana.compname + '</font>';
         profileData += '<br>' + pColor(userid) + '<strong>Registrado</strong>: ' + regdate + '</font>';
         profileData += '<br>' + pColor(userid) + '<strong>Visto por última vez</strong>: ' + Profile.getLastSeen(userid) + '</font>';
-        if (Db('friendcode').has(userid) || Db('switchfc').has(userid) || profile.pokemon || profile.type || profile.data.music.link) {
+        if (Db('friendcode').has(userid) || Db('switchfc').has(userid) || profile.nature || profile.pokemon || profile.type || profile.data.music.link) {
             profileData += '<details><summary><strong>' + pColor(userid) + 'Otros Detalles</font></strong></summary>';
             if (Db('friendcode').has(userid)) profileData += '<br>' + pColor(userid) + '<strong>Código Amigo</strong>: ' + Db('friendcode').get(userid) + '</font>';
             if (Db('switchfc').has(userid)) profileData += '<br>' + pColor(userid) + '<strong>Código Amigo Switch</strong>: SW-' + Db('switchfc').get(userid) + '</font>';
+            if (profile.nature) profileData += '<br>' + pColor(userid) + '<strong>Naturaleza:</strong> ' + profile.nature + '</font>';
             if (profile.pokemon) profileData += '<br>' + pColor(userid) + '<strong>Pokémon Favorito</strong>:</font> <div style="display: inline; position:relative;"><psicon pokemon="' + profile.pokemon + '"></div>';
             if (profile.type) profileData += '<br>' + pColor(userid) + '<strong>Tipo de Pokémon Favorito</strong>:</font> <img src="https://www.serebii.net/pokedex-bw/type/' + Text.toId(profile.type) + '.gif" height="12" width="32">';
             if (profile.data.music.link) profileData += '<br>' + pColor(userid) + '<strong>Canción Favorita</strong>: ' + profile.data.music.title + '</font><acronym title="' + profile.data.music.title + '"><br /><audio src="' + profile.data.music.link + '" controls="" style="margin-top: 8px ; width: 90% ; border-radius: 15px ; height: 20px ; background-color: #77777785 ; padding: 1px ; box-shadow: 2px 2px 4px rgba(0 , 0 , 0 , 0.5)"></audio></acronym>';
