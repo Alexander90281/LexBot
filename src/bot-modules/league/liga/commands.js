@@ -409,7 +409,7 @@ module.exports = {
         let html = '<div class="broadcast-blue"><center>';
         if (leaders.length === 1) html += '<p style="font-size: 11pt;">El líder de gimnasio: ' + leaders.sort().join(", ") + ' esta aceptando desafios.</p>';
         if (leaders.length === 2) html += '<p style="font-size: 11pt;">Los líderes de gimnasio: ' + leaders[0] + ' y ' + leaders[1] + ' estan aceptando desafios.</p>';
-        if (leaders.length >= 3) html += '<p style="font-size: 11pt;">Los líderes de gimnasio: ' + leaders.sort().join(", ") + ' estan aceptando desafios.</p>';
+        if (leaders.length >= 3) html += '<p style="font-size: 11pt;">Los líderes de gimnasio: ' + leaders.slice(0, -1).join(", ") + ', y ' + leaders.slice(-1)[0] + ' estan aceptando desafios.</p>';
         html += '</center></div>';
         this.send('/addhtmlbox ' + html, this.room);
     },
