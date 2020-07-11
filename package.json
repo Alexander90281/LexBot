@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "sockjs-client": "1.4.0",
+    "discord.js": "^12.2.0",
     "origindb": "^2.6.1",
     "moment": "^2.27.0",
     "busboy": "0.3.1"

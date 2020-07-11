@@ -1,0 +1,10 @@
+{
+  "id": "discord",
+  "name": "Discord Bot",
+  "main": "main.js",
+  "commands": [],
+  "handlers": [
+    "server-handler.js"
+  ],
+  "description": "Provides notifications through discord"
+}
