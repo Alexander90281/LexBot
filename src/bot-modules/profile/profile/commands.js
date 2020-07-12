@@ -373,7 +373,7 @@ module.exports = {
         if (!this.can('profile', this.room)) return this.replyAccessDenied('profile');
         let target = this.arg.split(',');
         if (!target || target.length < 2) return this.errorReply('Uso: ' + this.token + 'pcolorset [usuario], [hex code]');
-        let user = target[0].trim();
+        let user = Text.toId(target[0]).trim();
         let profile = Db('profile').get(user, { data: { title: {}, music: {} } });
         let color = target[1].trim();
         if (color.charAt(0) !== "#") return this.errorReply('El color tiene que ser un hex que comience con "#". (Ej: #ff0000)');
@@ -672,7 +672,7 @@ module.exports = {
                 userGroup = 'Regular User';
                 break;
         }
-        let usersymbol = Profile.userSymbol(userid) === '' ? '' : '(<b>' + Profile.userSymbol(userid) + '</b>)';
+        let usersymbol = userGroup === 'Regular User' ? '' : '(<b>' + Profile.userSymbol(userid) + '</b>)';
         let clan = Clans.findClanFromMember(userid);
         let clana = Clans.getProfile(clan);
         let authmem = Clans.authMember(clan, userid);
