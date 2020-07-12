@@ -29,7 +29,7 @@ function showBadges(user) {
             output += ' <center><table style="' + css + '"> <tr>';
             for (let i in badges) {
                 if (i !== 0 && i % 10 === 0) output += '</tr> <tr>';
-                output += '<td><img src="' + Db('badgeData').get(badges[i]).img + '" height="16" width="16" alt="' + badges[i] + '" title="' + badges[i] + '"></td>';
+                output += '<td><img src="' + Db('badgeData').get(badges[i]).img + '" height="16" width="16" alt="' + badges[i] + '" title="' + capitalizeFirst(badges[i]) + '"></td>';
             }
             output += '</tr> </table></center></div>';
             return output;
