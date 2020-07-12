@@ -16,7 +16,7 @@ const mainroom = 'hispano';
 
 function pColor(user) {
     let color = Db('profile').get(user, { data: { title: {}, music: {} } }).color;
-    if (!color) return '<font>';
+    if (!color) return '<font color="black">';
     return '<font color="' + color + '">';
 }
 
