@@ -409,7 +409,7 @@ module.exports = {
                 return this.send('/modnote ' + display9, this.room);
                 break;
             default:
-                this.reply("No se reconoce el comando. Verifica que esté bien escrito.");
+                this.reply("No se reconoce el comando. Verifica que este bien escrito.");
         }
     },
 };
