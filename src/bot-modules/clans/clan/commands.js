@@ -820,31 +820,4 @@ module.exports = {
         let display = "Resultados de guerra entre " + params[0] + " y " + params[1] + " establecido por " + this.byIdent.name + ".";
         this.send('/modnote ' + display, this.room);
     },
-
-    clanshelp: function (App) {
-        if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
-        let display = "<hr><b><center>Sistema de Clanes & Guerras de Pokémon Hispano</center></b><hr>";
-        display += `&bullet; <b><a href="https://pastie.io/lzkrtn.less">Comandos de Clanes</a></b> - creación y administración de clanes.<br>`;
-        display += `&bullet; <b><a href="https://pastie.io/szmbqp.less">Comandos de Guerras</a></b> - creación y administración de guerras.<br><hr>`;
-        display += "<details><p><summary><b>Reglas</b> - Reglamento actualizado el 18/06/20.</summary>";
-        display += "<b>Reglas a seguir durante las Guerras de Clanes</b><br>Es importante destacar que así como las reglas expuestas en este apartado son de estricto y debido cumplimiento, todo usuario habrá de seguir y respetar a su vez las Reglas Generales de Pokémon Showdown para lograr la mejor convivencia posible dentro de guerras y clanes.<br><br>";
-        display += "<b>1</b>. Las Guerras pueden jugarse en modo Clásica o Total entre dos clanes que habrán de presentar una alineación con un mínimo de 3 jugadores.<br>";
-        display += "<b>2</b>. Formatos como Random Battle, Metronome, 1v1, 2v2, Other Metagames y similar, se encuentran prohibidos de guerras oficiales.<br>";
-        display += "<b>3</b>. Los Clanes tienen permitido realizar 3 modificaciones a su alineación por guerra.<br>";
-        display += "<b>4</b>. Una vez pactados los encuentros los jugadores tendrán un tiempo límite de 10 minutos para comenzar sus batallas. El tiempo de espera puede extenderse en caso de que ambos jugadores así lo decidan. Si un jugador no muestra actividad hasta el tiempo límite, este sera descalificado.<br>";
-        display += "<b>5</b>. En caso de que una guerra clásica llegue a match de desempate, la tier de dicho encuentro sera SS OU. Se podrá jugar otro formato en caso de que ambos capitanes así lo decidan.<br>";
-        display += "<b>6</b>. Los jugadores que ya perdieron en una guerra en curso no pueden entrar como reemplazo en esta misma.<br>";
-        display += "<b>7</b>. Las guerras serán supervisadas por miembros del Staff. Estas estarán a dirección de un <b>Owner (#)</b>, <b>Mod (@)</b> o <b>Driver (#)</b>.<br>";
-        display += "<b>8</b>. El Ghosting está terminantemente prohibido en guerras de clanes. Como tal conducta antideportiva, esta sera sancionada con un mayor castigo, pudiendo ser un ban del registro de clanes durante 1 temporada. Cabe resaltar que esta regla aplica a todos los involucrados por igual.<br>";
-        display += "<b>9</b>. Aquellos usuarios que formen parte de un clan y se encuentren mute/lock/permalock, no podrán competir en guerras hasta finalizar su castigo. Si se llegase a descubrir su participacion mientras sirven algún castigo, serán dados de baja de participar en clanes y guerras.<br>";
-        display += "<b>10</b>. Clanes que no muestren actividad alguna en guerras durante un periodo no máximo de 7 días, se le aplicará una baja porcentual de su prestigio, pudiendo a su vez correr el riesgo de ser eliminados del registro de clanes.<br><br></details>";
-        display += "<details><p><summary><b>Créditos</b> - Usuarios que han contribuido al código.</summary>";
-        display += "Estos usuarios han contribuido de alguna u otra forma al desarrollo del código.</li><br>";
-        display += "<ul><li><b><font color=#c63c63>Ecuacion</font></b> - Desarollo. (Código original para Servidor)</li>";
-        display += "<li><b><font color=#a631ba>AlfaStorm</font></b> - Desarrollo. (Código original para Bot)</li>";
-        display += "<li><b><font color=#168be3>n128</font></b> - Contribuidor. (GitHub)</li>";
-        display += "<li><b><font color=#b24a58>Neon</font></b> - Contribuidor. (GitHub)</li>";
-        display += "<li><b><font color=#c51627>SM Agosto</font></b> - Contribuidor. (Fórmula de Prestigio)</li></ul></details>";
-        this.send('/addhtmlbox ' + display, this.room);
-    },
 };
