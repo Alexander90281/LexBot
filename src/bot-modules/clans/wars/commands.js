@@ -10,6 +10,7 @@ const Text = Tools('text');
 
 const wars = require('./war.js');
 const clan = require('../clan/clan.js');
+const discord = require('../../discord/main.js');
 const mainroom = 'hispano';
 
 module.exports = {
@@ -398,6 +399,8 @@ module.exports = {
                 if (params[1] === 'lineups') req += '<li><b>Capitanes</b>: [<font color=green><b>' + params[4] + '</b></font>] <b><span class="username">' + clan.nameColor(nameA, true) + '</span></b> y [<font color=green><b>' + params[5] + '</b></font>] <b><span class="username">' + clan.nameColor(nameB, true) + '</span></b></li>';
                 req += '</ul></details>';
                 this.send("/addrankhtmlbox %," + req, mainroom);
+                if (params[1] === 'total') discord.messageRoom('Solicitante: ' + this.byIdent.name + ', Modo: Total, Formato: ' + format1 + ', Jugadores: ' + size1 + ', Clanes: ' + params[4] + ' y ' + params[5]);
+                if (params[1] === 'lineups') discord.messageRoom('Solicitante: ' + this.byIdent.name + ', Modo: Clásica, Formato: ' + format1 + ', Jugadores: ' + size1 + ', Clanes: ' + params[4] + ' y ' + params[5] + ', Capitanes: [' + params[4] + '] ' + nameA + ' y [' + params[5] + '] ' + nameB);
                 this.pmReply("Tu solicitud de Guerra ha sido enviada al Staff de Clanes.");
                 break;
             case 'clear':
