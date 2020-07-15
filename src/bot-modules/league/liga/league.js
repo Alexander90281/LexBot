@@ -91,6 +91,12 @@ exports.setup = function (App) {
         medalId = Text.toId(medalId);
         if (!medal.data[medalId]) return null;
         delete medal.data[medalId];
+        let users = medal.users;
+        for (let i in users) {
+            if (medal.users[i][medalId]) {
+                exports.removeMedal(medalId, i);
+            }
+        }
         exports.writeMedalData();
         return true;
     };

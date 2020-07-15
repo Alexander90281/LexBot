@@ -284,7 +284,7 @@ module.exports = {
             this.send("/modnote " + disp, this.room);
             return;
         } else if (params.length > 1) {
-            if (!this.can('league', this.room)) return this.replyAccessDenied('league');
+            if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.can('league', this.room)) return this.replyAccessDenied('league');
             let userT = App.userdata.getLastSeen(params[0]);
             if (!userT || userT === null) return this.reply('El usuario ' + Text.toId(params[0]) + ' no existe o no está disponible.');
             if (!league.giveMedal(params[1], params[0])) return this.reply('El usuario ya poseía dicha medalla o el Id es incorrecto.');
@@ -307,7 +307,7 @@ module.exports = {
             this.send("/modnote " + disp, this.room);
             return;
         } else if (params.length > 1) {
-            if (!this.can('league', this.room)) return this.replyAccessDenied('league');
+            if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.can('league', this.room)) return this.replyAccessDenied('league');
             if (!league.removeMedal(params[1], params[0])) return this.reply('El usuario no poseía dicha medalla o el Id es incorrecto.');
             return this.reply('Medalla (' + league.getMedalData(params[1]).name + ') retirada a ' + Text.toId(params[0]) + '.');
         }
