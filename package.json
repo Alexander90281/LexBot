@@ -17,11 +17,13 @@
     "node": "> 12.0.0"
   },
   "dependencies": {
-    "sockjs-client": "1.4.0",
+    "busboy": "0.3.1",
+    "cheerio": "^1.0.0-rc.3",
     "discord.js": "^12.2.0",
-    "origindb": "^2.6.1",
     "moment": "^2.27.0",
-    "busboy": "0.3.1"
+    "origindb": "^2.6.1",
+    "probe-image-size": "^5.0.0",
+    "sockjs-client": "1.4.0"
   },
   "optionalDependencies": {
     "websocket": "1.0.31",
