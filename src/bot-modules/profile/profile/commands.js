@@ -582,7 +582,7 @@ module.exports = {
         if (target[0] === 'custom') {
             if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
             if (!target[2]) return this.errorReply('Tienes que especificar un usuario para custom avatars.');
-            target[2] = target[2].trim();
+            target[2] = Text.toId(target[2]).trim();
             if (![".png", ".gif", ".jpg"].includes(target[1].slice(-4))) return this.errorReply('Los fondos deben terminar en una extensión como .png, .gif o .jpg.');
             profile.avatar = target[1];
             Db('profile').set(target[2], profile);
@@ -607,7 +607,7 @@ module.exports = {
             let profile = Db('profile').get(name, { data: { title: {}, music: {} } });
             if (!profile.avatar) return this.errorReply('El usuario ' + name + ' no tiene un Profile Avatar establecido.');
             delete profile.avatar;
-            Db('profile').set(name, profile);
+            Db('profile').set(Text.toId(name), profile);
             this.restrictReply('Has eliminado el Profile Avatar de ' + name + ' del bot.');
         }
         let profile = Db('profile').get(name, { data: { title: {}, music: {} } });
@@ -628,7 +628,7 @@ module.exports = {
         let ucolor = target[1].trim();
         if (ucolor.charAt(0) !== "#") return this.errorReply('El color tiene que ser un hex que comience con "#". (Ej: #ff0000)');
         profile.ucolor = ucolor;
-        Db('profile').set(user, profile);
+        Db('profile').set(Text.toId(user), profile);
         this.restrictReply('Has establecido el color de usuario para ' + user + ' (' + ucolor + ').');
     },
 
