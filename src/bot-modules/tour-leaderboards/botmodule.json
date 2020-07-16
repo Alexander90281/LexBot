@@ -10,7 +10,8 @@
   ],
   "permissions": {
 	"tourofficial": {"group": "mod"},
-	"toursrank": {"group": "driver"}
+	"toursrank": {"group": "driver"},
+    "tourlb": {"group": "voice"}
   },
   "langfiles": [
     "./commands.translations"

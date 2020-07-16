@@ -85,6 +85,7 @@ module.exports = {
     lb: function (App) {
         this.setLangFile(Lang_File);
         const Config = App.config.modules.tourleaderboards;
+        if (!this.can('tourlb', this.room)) return this.replyAccessDenied('tourlb');
         let mod = App.modules.tourleaderboards.system;
         let room = this.parseRoomAliases(Text.toRoomid(this.arg)) || this.room;
         if (!room) {
