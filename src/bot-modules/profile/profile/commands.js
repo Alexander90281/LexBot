@@ -583,6 +583,7 @@ module.exports = {
             if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
             if (!target[2]) return this.errorReply('Tienes que especificar un usuario para custom avatars.');
             target[2] = Text.toId(target[2]).trim();
+            profile = Db('profile').get(target[2], { data: { title: {}, music: {} } });
             if (![".png", ".gif", ".jpg"].includes(target[1].slice(-4))) return this.errorReply('Los fondos deben terminar en una extensión como .png, .gif o .jpg.');
             profile.avatar = target[1];
             Db('profile').set(target[2], profile);
