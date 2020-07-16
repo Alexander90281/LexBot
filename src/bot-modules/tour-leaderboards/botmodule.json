@@ -11,7 +11,7 @@
   "permissions": {
 	"tourofficial": {"group": "mod"},
 	"toursrank": {"group": "driver"},
-    "tourlb": {"group": "voice"}
+	"tourlb": {"group": "voice"}
   },
   "langfiles": [
     "./commands.translations"
