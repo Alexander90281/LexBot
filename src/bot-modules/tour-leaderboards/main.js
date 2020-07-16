@@ -11,6 +11,7 @@ const FileSystem = require('fs');
 const Text = Tools('text');
 const parseTourTree = Tools('tour-tree');
 const checkDir = Tools('checkdir');
+const color = Tools('util');
 
 function toDecimalFormat(num) {
 	num = Math.floor(num * 100) / 100;
@@ -25,6 +26,14 @@ function toDecimalFormat(num) {
 	} else {
 		return num + ".00";
 	}
+}
+
+function isOdd(num) {
+    return num % 2;
+}
+
+function nameColor(name, bold) {
+    return (bold ? "<b>" : "") + "<font color=" + color.hashColor(name) + ">" + Text.escapeHTML(name) + "</font>" + (bold ? "</b>" : "");
 }
 
 exports.setup = function (App) {
@@ -188,8 +197,57 @@ exports.setup = function (App) {
 			html += '</div>';
 			html += '</body>';
 			html += '</html>';
-			FileSystem.writeFileSync(tableFile, html);
-		}
+            FileSystem.writeFileSync(tableFile, html);
+        }
+
+        generateTableCom(room) {
+            let config = App.config.modules.tourleaderboards[room];
+            if (!config) return;
+            let top = this.getTop(room);
+            if (!top) return;
+            let html = '';
+            html += '<div align="center" style="padding:5px;" class="infobox-limited">';
+            html += '<center><table style="border-collapse:collapse; border-spacing:0; border-color:#aaa;"><colgroup><col style="width:40px"><col style="width:160px"><col style="width:70px"><col style="width:70px"></colgroup><tr>';
+            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#fff;background-color:#E53939;font-weight:bold;border-color:inherit;text-align:center;vertical-align:top;">Rank</th>';
+            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#fff;background-color:#E53939;font-weight:bold;border-color:inherit;text-align:center;vertical-align:top;">Name</th>';
+            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#fff;background-color:#E53939;font-weight:bold;border-color:inherit;text-align:center;vertical-align:top;">Points</th>';
+            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#fff;background-color:#E53939;font-weight:bold;border-color:inherit;text-align:center;vertical-align:top;">Winner</th>';
+            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#fff;background-color:#E53939;font-weight:bold;border-color:inherit;text-align:center;vertical-align:top;">Finalist</th>';
+            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#fff;background-color:#E53939;font-weight:bold;border-color:inherit;text-align:center;vertical-align:top;">Semi-Finalist</th>';
+            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#fff;background-color:#E53939;font-weight:bold;border-color:inherit;text-align:center;vertical-align:top;">Battles Won</th>';
+            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#fff;background-color:#E53939;font-weight:bold;border-color:inherit;text-align:center;vertical-align:top;">Tours Played</th></tr>';
+
+            for (let i = 0; i < 40; i++) {
+                if (isOdd(i + 1) === 1) {
+                    html += '<tr>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + (i + 1) + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + nameColor(top[i][0]) + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + toDecimalFormat(top[i][6]) + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + top[i][1] + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + top[i][2] + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + top[i][3] + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + top[i][4] + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + top[i][5] + '</td>';
+                    html += '</tr>';
+                } else {
+                    html += '<tr>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#ffffff;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + (i + 1) + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#ffffff;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + nameColor(top[i][0]) + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#ffffff;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + toDecimalFormat(top[i][6]) + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#ffffff;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + top[i][1] + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#ffffff;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + top[i][2] + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#ffffff;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + top[i][3] + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#ffffff;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + top[i][4] + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#ffffff;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + top[i][5] + '</td>';
+                    html += '</tr>';
+                }
+            }
+
+            html += '</table>';
+            html += '</center>';
+            html += '</div>';
+            return html;
+        }
 
 		parseTourResults(room, data) {
 			let config = App.config.modules.tourleaderboards[room];

@@ -80,7 +80,22 @@ module.exports = {
 			topResults.push(Chat.italics("#" + (i + 1)) + " " + Chat.bold(top[i][0]) + " (" + toDecimalFormat(top[i][6]) + ")");
 		}
 		this.restrictReply(Chat.bold(this.parser.getRoomTitle(room)) + " | " + topResults.join(", "), "toursrank");
-	},
+    },
+
+    lb: function (App) {
+        this.setLangFile(Lang_File);
+        const Config = App.config.modules.tourleaderboards;
+        let mod = App.modules.tourleaderboards.system;
+        let room = this.parseRoomAliases(Text.toRoomid(this.arg)) || this.room;
+        if (!room) {
+            return this.errorReply(this.usage({ desc: this.usageTrans('room') }));
+        }
+        if (!Config[room]) {
+            return this.errorReply(this.mlt(0) + " " + Chat.italics(room));
+        }
+        let html = mod.generateTableCom(room);
+        this.send('/adduhtml phbot' + ',' + html, this.room);
+    },
 
 	toursrankconfig: function (App) {
 		this.setLangFile(Lang_File);
