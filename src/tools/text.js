@@ -177,6 +177,15 @@ exports.randomToken = function (length) {
 	return str;
 };
 
+exports.randomNumber = function (length) {
+	const chars = '0123456789';
+	let str = '';
+	for (let i = 0; i < length; i++) {
+		str += chars.charAt(~~(Math.random() * chars.length));
+	}
+	return str;
+};
+
 /**
  * Takes an array and turns it into a sentence string by adding commas and the word "and"
  * @param {String} str
