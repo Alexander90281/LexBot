@@ -14,11 +14,17 @@ const mainroom = 'hispano';
 const clanes = require('./clan.js');
 const wars = require('../wars/war.js');
 
+const Db = require('origindb')('config/db');
+const COOLDOWN = 10 * 60 * 1000;
+
 module.exports = {
+
+    //clans page command
     clans: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let clansTableTitle = "Liga de Clanes de Pokémon Hispano";
         let target = this.arg.toLowerCase().trim();
-        if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
+        //if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
         if (Text.toId(target) === 'rank' || Text.toId(target) === 'points' || Text.toId(target) === 'prestigio' || Text.toId(target) === 'puntuacion') {
             target = "rank";
             clansTableTitle = "Ranking de Clanes por Prestigio";
@@ -27,7 +33,7 @@ module.exports = {
             target = "members";
             clansTableTitle = "Ranking de Clanes por Miembros";
         }
-        let clansTable = '<details><summary><b>' + clansTableTitle + '</b> <small>(Click para ver ranking)</small></summary><table class="clanstable" style=" border-radius: 5px 5px 0 0;" width="100%" border="1" cellspacing="2" cellpadding="2" target="_blank"><tr style="background: #D52121; color: #fff;"><td style="border-radius: 5px 0 0 0;"><center><strong>Clan</strong></center></td><td><center><strong>Nombre</strong></center></td><td><center><strong>Miembros</strong></center></td><td><center><strong>Guerras</strong></center></td><td><center><strong>Prestigio</strong></center></td></tr>';
+        let clansTable = '<br><center><strong>' + clansTableTitle + '</strong></center><br><table class="clanstable" style=" border-radius: 5px 5px 0 0;" width="100%" border="1" cellspacing="2" cellpadding="1" target="_blank"><tr style="background-color: rgba(238, 58, 58, .95) ; color: #fff;"><td style="border-radius: 5px 0 0 0;"><center><strong><font style="font-size: 9pt">Clan</font></strong></center></td><td><center><strong><font style="font-size: 9pt">Nombre</font></strong></center></td><td><center><strong><font style="font-size: 9pt">Miembros</font></strong></center></td><td><center><strong><font style="font-size: 9pt">Guerras</font></strong></center></td><td><center><strong><font style="font-size: 9pt">Prestigio</font></strong></center></td></tr>';
         let clansList = clanes.getClansList(Text.toId(target));
         let auxRating = {};
         let nMembers = 0;
@@ -40,13 +46,51 @@ module.exports = {
             } else {
                 nMembers = membersClan.length;
             }
-            clansTable += '<tr style="background: #FFFFFF"><td><center><b><font color=red>' + Text.escapeHTML(clanes.getClanName(m)) + '</font></b></center></td><td><center><font color=black>' + Text.escapeHTML(auxRating.compname) + '</font></center></td><td><center><font color=black>' + nMembers + '</font></center></td><td><center><font color=black>' + (auxRating.wins + auxRating.losses + auxRating.draws) + '</font></center></td><td><center><font color=green><b>' + auxRating.rating + '</b></font></center></td></tr>';
+            clansTable += '<tr style="background-color: rgba(242,247,250,.98)"><td><center><font style="font-size: 9pt"><b><font color=red>' + Text.escapeHTML(clanes.getClanName(m)) + '</font></b></font></center></td><td><center><font color=black><font style="font-size: 9pt">' + Text.escapeHTML(auxRating.compname) + '</font></font></center></td><td><center><font color=black><font style="font-size: 9pt">' + nMembers + '</font></font></center></td><td><font style="font-size: 9pt"><center><font color=black>' + (auxRating.wins + auxRating.losses + auxRating.draws) + '</font></center></font></td><td><center><font color=green><b><font style="font-size: 9pt">' + auxRating.rating + '</font></b></font></center></td></tr>';
+        }
+        clansTable += '</table><br><br>';
+        this.send('/sendhtmlpage ' + this.byIdent.id + ', Clans Ranking, ' + clansTable, mainroom);
+    },
+
+    //clans chat command
+    clansranking: function (App) {
+        let timer = Db('cooldown').get(this.byIdent.id, {});
+        if (Date.now() - timer.clans < COOLDOWN) return this.errorReply("Solo puedes usar este comando cada 10 minutos.");
+        let clansTableTitle = "Liga de Clanes de Pokémon Hispano";
+        let target = this.arg.toLowerCase().trim();
+        if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
+        if (Text.toId(target) === 'rank' || Text.toId(target) === 'points' || Text.toId(target) === 'prestigio' || Text.toId(target) === 'puntuacion') {
+            target = "rank";
+            clansTableTitle = "Ranking de Clanes por Prestigio";
+        }
+        if (Text.toId(target) === 'miembros' || Text.toId(target) === 'members') {
+            target = "members";
+            clansTableTitle = "Ranking de Clanes por Miembros";
+        }
+        let clansTable = '<details><summary><b>' + clansTableTitle + '</b> <font style="font-size: 8pt">(Click para ver ranking)</font></summary><table class="clanstable" style=" border-radius: 5px 5px 0 0;" width="100%" border="1" cellspacing="3" cellpadding="2" target="_blank"><tr style="background-color: rgba(238, 58, 58, .95) ; color: #fff;"><td style="border-radius: 5px 0 0 0;"><center><strong>Clan</strong></center></td><td><center><strong>Nombre</strong></center></td><td><center><strong>Miembros</strong></center></td><td><center><strong>Guerras</strong></center></td><td><center><strong>Prestigio</strong></center></td></tr>';
+        let clansList = clanes.getClansList(Text.toId(target));
+        let auxRating = {};
+        let nMembers = 0;
+        let membersClan = {};
+        for (let m in clansList) {
+            auxRating = clanes.getElementalData(m);
+            membersClan = clanes.getMembers(m);
+            if (!membersClan) {
+                nMembers = 0;
+            } else {
+                nMembers = membersClan.length;
+            }
+            clansTable += '<tr style="background-color: rgba(242,247,250,.98)"><td><center><b><font color=red>' + Text.escapeHTML(clanes.getClanName(m)) + '</font></b></center></td><td><center><font color=black>' + Text.escapeHTML(auxRating.compname) + '</font></center></td><td><center><font color=black>' + nMembers + '</font></center></td><td><center><font color=black>' + (auxRating.wins + auxRating.losses + auxRating.draws) + '</font></center></td><td><center><font color=green><b>' + auxRating.rating + '</b></font></center></td></tr>';
         }
         clansTable += '<br></table><br></details>';
         this.send('/addhtmlbox ' + clansTable, this.room);
+        timer.clans = Date.now();
+        Db('cooldown').set(this.byIdent.id, timer);
     },
 
+    //clan page command
     clan: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let autoClan = null;
         let memberClanProfile = null;
         let clanMember = "";
@@ -96,11 +140,71 @@ module.exports = {
             }
         }
         let numMembers = Object.keys(clanes.getMembers(target)).length;
-        let display = '<details><summary><b>Ficha de ' + Text.escapeHTML(clanTitle) + '</b> <small>(Click para ver ficha)</small></summary><div class="fichaclan"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #68a ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(223, 28, 28, 0.85)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Logo</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">' + clan.compname + '</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Información</th></tr><tr style="border: 1px solid #aaa ; text-align: center ; padding: 4px"><td style="border: 1px solid #aaa ; text-align: center ; padding: 0px ; width: 100px ; background: #FFFFFF"><br><img src="' + encodeURI(clan.logo) + '" width="80" height="80" style="border-radius: 10px"><br><br></td><br><td style="border: 1px solid #aaa ; text-align: left ; padding: 7px 8px 8px 6px ; color: black ; background: #FFFFFF"><b>Puntuación:</b><ul><li><b><font color=green> ' + clan.rating + '</font></b> Pr.</li></ul><b>Record:</b><ul><li>Victorias:<b><font color=green> ' + clan.wins + '</font></b></li><li>Empates:<b> <font color=blue>' + clan.draws + '</font></b></li><li>Derrotas:<font color=red><b> ' + clan.losses + '</b></font></li></ul><b>Medallas:</b> <small><font color=black>(<b>' + Text.escapeHTML(clanes.getMedalNumber(target)) + '</b>)</font></small><center>' + clanes.getAllMedals(target) + '</center></td><td style="border: 1px solid #68a ; text-align: center ; padding: 4px ; width: 100px ; background: #FFFFFF"><font color=black><i class="fa fa-users fa-lg" title="Autoridades y Miembros" color=" black"></i><br><br><b>' + numMembers + '</b> Miembros<br><br><hr><br><i class="fa fa-shield fa-lg" title="Medallas y Trofeos" color=" black"></i><br><br><b>' + (clan.wins + clan.losses + clan.draws) + '</b> Guerras</font></td></tr><td style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; border: 1px solid #68a ; background-color: rgba(223, 28, 28, 0.85) ; text-align: center ; padding: 5px ; text-align: left; color: #fff" colspan="3"><center><i><b>"' + Text.escapeHTML(clan.lema) + '"</b></i></center></td></tbody></table><br></div></details>';
+        let display = '<br><center><strong>Ficha de ' + Text.escapeHTML(clanTitle) + '</strong></center><div class="fichaclan"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #A30000   ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(238, 58, 58, .95)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Logo</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">' + clan.compname + '</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Información</th></tr><tr style="border: 1px solid #aaa ; text-align: center ; padding: 4px"><td style="border: 1px solid #aaa ; text-align: center ; padding: 0px ; width: 100px ; background-color: rgba(242,247,250,.98)"><br><img src="' + encodeURI(clan.logo) + '" width="80" height="80" style="border-radius: 10px"><br><br></td><br><td style="border: 1px solid #aaa ; text-align: left ; padding: 7px 8px 8px 6px ; color: black ; background-color: rgba(242,247,250,.98)"><font style="font-size: 9pt"><b>Puntuación:</b><ul><li><b><font color=green> ' + clan.rating + '</font></b> Pr.</li></ul><b>Récord:</b><ul><li>Victorias:<b><font color=green> ' + clan.wins + '</font></b></li><li>Empates:<b> <font color=darkblue>' + clan.draws + '</font></b></li><li>Derrotas:<font color=red><b> ' + clan.losses + '</b></font></li><li>Medallas: <b>' + Text.escapeHTML(clanes.getMedalNumber(target)) + '</b></li></ul><center>' + clanes.getAllMedals(target) + '</center></font></td><td style="border: 1px solid #aaa ; text-align: center ; padding: 4px ; width: 100px ; background-color: rgba(242,247,250,.98)"><font style="font-size: 9pt"><font color=black><i class="fa fa-users fa-lg" title="Autoridades y Miembros" color=" black"></i><br><br><b>' + numMembers + '</b> Miembros<br><br><hr><br><i class="fa fa-shield fa-lg" title="Medallas y Trofeos" color=" black"></i><br><br><b>' + (clan.wins + clan.losses + clan.draws) + '</b> Guerras</font></font></td></tr><td style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; border: 1px solid #A30000   ; background-color: rgba(238, 58, 58, .95) ; text-align: center ; padding: 4px ; text-align: left; color: #fff" colspan="3"><center><i><b>"' + Text.escapeHTML(clan.lema) + '"</b></i></center></td></tbody></table><br></div>';
+        this.send('/sendhtmlpage ' + this.byIdent.id + ', ' + clan.compname + ' Clan, ' + display, mainroom);
+    },
+
+    //clan chat command
+    claninfo: function (App) {
+        let timer = Db('cooldown').get(this.byIdent.id, {});
+        if (Date.now() - timer.clan < COOLDOWN) return this.errorReply("Solo puedes usar este comando cada 10 minutos.");
+        let autoClan = null;
+        let memberClanProfile = null;
+        let clanMember = "";
+        let target = this.arg.toLowerCase().trim();
+        if (!target) autoClan = true;
+        if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
+        let clan = clanes.getProfile(target);
+        if (!clan || clan === null) {
+            clanMember = target;
+            target = clanes.findClanFromMember(target);
+            memberClanProfile = true;
+            if (target) {
+                clan = clanes.getProfile(target);
+            }
+        }
+        if (!clan && autoClan) {
+            target = clanes.findClanFromMember(this.byIdent.name);
+            if (target) {
+                clan = clanes.getProfile(target);
+            }
+            memberClanProfile = true;
+            clanMember = this.byIdent.name;
+        }
+        if (!clan) {
+            this.reply("El clan especificado no existe o no está disponible.");
+            return;
+        }
+        let clanTitle = "";
+        if (memberClanProfile) {
+            let authValue = clanes.authMember(target, clanMember);
+            if (authValue === 3) {
+                clanTitle = clanMember + " - Líder de " + clan.compname;
+            } else if (authValue === 2) {
+                clanTitle = clanMember + " - Sub-Líder de " + clan.compname;
+            } else if (authValue === 1) {
+                clanTitle = clanMember + " - Oficial de " + clan.compname;
+            } else {
+                clanTitle = clanMember + " - Miembro de " + clan.compname;
+            }
+        } else {
+            clanTitle = clan.compname;
+        }
+        let medalsClan = '';
+        if (clan.medals) {
+            for (let u in clan.medals) {
+                medalsClan += '<img id="' + u + '" src="' + encodeURI(clan.medals[u].logo) + '" width="16" title="' + Text.escapeHTML(clan.medals[u].desc) + '" />&nbsp;&nbsp;';
+            }
+        }
+        let numMembers = Object.keys(clanes.getMembers(target)).length;
+        let display = '<details><summary><b>Ficha de ' + Text.escapeHTML(clanTitle) + '</b> <font style="font-size: 8pt">(Click para ver ficha)</font></summary><div class="fichaclan"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #A30000   ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(238, 58, 58, .95)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Logo</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">' + clan.compname + '</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Información</th></tr><tr style="border: 1px solid #aaa ; text-align: center ; padding: 4px"><td style="border: 1px solid #aaa ; text-align: center ; padding: 0px ; width: 100px ; background-color: rgba(242,247,250,.98)"><br><img src="' + encodeURI(clan.logo) + '" width="80" height="80" style="border-radius: 10px"><br><br></td><br><td style="border: 1px solid #aaa ; text-align: left ; padding: 7px 8px 8px 6px ; color: black ; background-color: rgba(242,247,250,.98)"><b>Puntuación:</b><ul><li><b><font color=green> ' + clan.rating + '</font></b> Pr.</li></ul><b>Récord:</b><ul><li>Victorias:<b><font color=green> ' + clan.wins + '</font></b></li><li>Empates:<b> <font color=darkblue>' + clan.draws + '</font></b></li><li>Derrotas:<font color=red><b> ' + clan.losses + '</b></font></li><li>Medallas: <b>' + Text.escapeHTML(clanes.getMedalNumber(target)) + '</b></li></ul><center>' + clanes.getAllMedals(target) + '</center></td><td style="border: 1px solid #aaa ; text-align: center ; padding: 4px ; width: 100px ; background-color: rgba(242,247,250,.98)"><font color=black><i class="fa fa-users fa-lg" title="Autoridades y Miembros" color=" black"></i><br><br><b>' + numMembers + '</b> Miembros<br><br><hr><br><i class="fa fa-shield fa-lg" title="Medallas y Trofeos" color=" black"></i><br><br><b>' + (clan.wins + clan.losses + clan.draws) + '</b> Guerras</font></td></tr><td style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; border: 1px solid #A30000   ; background-color: rgba(238, 58, 58, .95) ; text-align: center ; padding: 4px ; text-align: left; color: #fff" colspan="3"><center><i><b>"' + Text.escapeHTML(clan.lema) + '"</b></i></center></td></tbody></table><br></div></details>';
         this.send('/addhtmlbox ' + display, this.room);
+        timer.clan = Date.now();
+        Db('cooldown').set(this.byIdent.id, timer);
     },
 
     clanmembers: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let autoclan = null;
         let target = this.arg.toLowerCase().trim();
         if (!target) autoclan = true;
@@ -139,18 +243,15 @@ module.exports = {
             memberClanSource = "<center><b>Miembros</b><br><small>" + memberClanSource + "</small></center>";
         }
 
-        let display = "<small>~ <b>Autoridades y Miembros de " + Text.escapeHTML(clanes.getClanName(target)) + "</b></small><br><br>" + leaderClanSource + subLeaderClanSource + oficialClanSource + memberClanSource + '<br>';
-
-        if (this.isPM) {
-            this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, mainroom);
-        } else {
-            this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, this.room);
-        }
+        let display = "<br><center><b>Autoridades y Miembros de " + Text.escapeHTML(clanes.getClanName(target)) + "</b></center><br>" + leaderClanSource + subLeaderClanSource + oficialClanSource + memberClanSource + '<br>';
+        this.send('/sendhtmlpage ' + this.byIdent.id + ', Miembros ' + Text.escapeHTML(clanes.getClanName(target)) + ', ' + display, mainroom);
     },
 
     claninvite: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let permisionClan = null;
         let clanUser = clanes.findClanFromMember(this.byIdent.name);
+        let target = this.arg.toLowerCase().trim();
         if (clanUser) {
             let clanUserid = Text.toId(clanUser);
             let iduserwrit = Text.toId(this.byIdent.name);
@@ -168,7 +269,7 @@ module.exports = {
             clanUser = clanes.findClanFromMember(this.byIdent.name);
             clanes.writeClanData();
             App.logCommandAction(this);
-            let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha invitado a unirte al clan <b>" + clanUser + "</b>. Usa el siguiente comando en caso de querer unirte a él: <code><b>" + this.token + "clanaccept " + clanUser + "</b></code>";
+            let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha invitado a unirte al clan <b>" + clanUser + "</b>. Si deseas unirte a él, usa el siguiente comando: <code><b>" + this.token + "clanaccept " + clanUser + "</b></code>";
             let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido invitado a unirse al clan.";
             if (this.isPM) {
                 this.send('/pmuhtml ' + params[0] + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display1, mainroom);
@@ -181,6 +282,7 @@ module.exports = {
     },
 
     clanaccept: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let clanUser = clanes.findClanFromMember(this.byIdent.name);
         if (clanUser) {
             return this.restrictReply("Ya perteneces a un clan. No te puedes unirte a otro.");
@@ -195,7 +297,7 @@ module.exports = {
         } else {
             clanes.writeClanData();
             App.logCommandAction(this);
-            let display = "<small>~ <b>Clan <b>" + clanpropio + "</b></b></small><br><br>Invitación aceptada. Ahora eres miembro de <b>" + clanpropio + "</b>.";
+            let display = "<small>~ <b>Clan <b>" + clanpropio + "</b></b></small><br><br>Invitación aceptada! Ahora eres miembro de <b>" + clanpropio + "</b>.";
             if (this.isPM) {
                 this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, mainroom);
             } else {
@@ -205,6 +307,7 @@ module.exports = {
     },
 
     clanleave: function (App) {
+    if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let clanUser = clanes.findClanFromMember(this.byIdent.name);
         if (!clanUser) {
             return this.restrictReply("No perteneces a ningún clan.");
@@ -219,12 +322,17 @@ module.exports = {
         } else {
             clanes.writeClanData();
             App.logCommandAction(this);
-            let display = "<small>~ <b>Clan <b>" + clanUser + "</b></b></small><br><br>Has abandonado <b>" + clanUser + "</b>.";
-            this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, this.room);
+            let display = "<small>~ <b>Clan <b>" + clanUser + "</b></b></small><br><br>Has abandonado el clan <b>" + clanUser + "</b>.";
+            if (this.isPM) {
+                this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, mainroom);
+            } else {
+                this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, this.room);
+            }
         }
     },
 
     clankick: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let permisionClan = null;
         let params = this.arg.split(',');
         if (!params) {
@@ -259,49 +367,60 @@ module.exports = {
         if (!clanes.removeMember(clanTarget, params[0])) {
             this.restrictReply("El usuario no pudo ser expulsado del clan.");
         } else {
-            let userData = App.userdata.getLastSeen(userk);
-            if (userData === null) {
-                clanes.writeClanData();
+        	let userData = App.userdata.getLastSeen(userk);
+        	if (userData === null) {
+        		clanes.writeClanData();
                 App.logCommandAction(this);
                 let display1 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido expulsado del clan.";
                 this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display1, this.room);
             } else {
-                clanes.writeClanData();
-                App.logCommandAction(this);
+            	clanes.writeClanData();
+            	App.logCommandAction(this);
                 let display2 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido expulsado del clan.";
-                this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, this.room);
                 let display3 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha expulsado de <b>" + clanTarget + "</b>.";
-                this.send('/pmuhtml ' + params[0] + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display3, this.room);
+                if (this.isPM) {
+                    this.send('/pmuhtml ' + params[0] + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display3, mainroom);
+                    this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, mainroom);
+                } else {
+                    this.send('/pmuhtml ' + params[0] + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display3, this.room);
+                    this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, this.room);
+                }
             }
         }
     },
 
     claninvites: function (App) {
-        let autoclan = null;
+    	if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
+    	let autoclan = null;
         let target = this.arg.toLowerCase().trim();
         if (!target) autoclan = true;
         let clan = clanes.getRating(target);
         if (!clan) {
-            target = clanes.findClanFromMember(target);
-            if (target) {
-                clan = clanes.getRating(target);
-            }
+        	target = clanes.findClanFromMember(target);
+        	if (target) {
+        		clan = clanes.getRating(target);
+        	}
         }
         if (!clan && autoclan) {
-            target = clanes.findClanFromMember(this.byIdent.name);
-            if (target) {
-                clan = clanes.getRating(target);
-            }
+        	target = clanes.findClanFromMember(this.byIdent.name);
+        	if (target) {
+        		clan = clanes.getRating(target);
+        	}
         }
         if (!clan) {
-            this.restrictReply("El clan especificado no existe o no está disponible.");
-            return;
+        	this.restrictReply("El clan especificado no existe o no está disponible.");
+        	return;
         }
         let display = "<small>~ <b>Invitaciones pendientes de " + Text.escapeHTML(clanes.getClanName(target)) + "</b></small><br><br>" + Text.escapeHTML(clanes.getInvitations(target).sort().join(", "));
-        this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, this.room);
+        if (this.isPM) {
+        	this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, mainroom);
+        } else {
+        	this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, this.room);
+        }
     },
 
     clanclearinvites: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let permisionClan = null;
         let clanUser = clanes.findClanFromMember(this.byIdent.name);
         let target = this.arg.toLowerCase().trim();
@@ -320,15 +439,20 @@ module.exports = {
         if (!clanes.clearInvitations(clanUser)) {
             this.restrictReply("El clan no existe o no está disponible.");
         } else {
-            clanes.writeClanData();
-            App.logCommandAction(this);
-            let display = "<small>~ <b>Administración del Clan</b></small><br><br>Todos las invitaciones pendientes han sido eliminadas.";
-            this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, this.room);
+        	clanes.writeClanData();
+        	App.logCommandAction(this);
+        	let display = "<small>~ <b>Administración del Clan</b></small><br><br>Todos las invitaciones pendientes han sido eliminadas.";
+        	if (this.isPM) {
+        		this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, mainroom);
+        	} else {
+        		this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, this.room);
+        	}
         }
     },
 
     lider: 'leader',
     leader: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let target = this.arg.toLowerCase().trim();
         let targetU = Text.toId(target);
@@ -344,14 +468,20 @@ module.exports = {
         clanes.clanleader(clanUser, targetU);
         clanes.writeClanData();
         App.logCommandAction(this);
-        let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido ascendido a rango de <b>Líder</b>.";
-        this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display1, this.room);
-        let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha ascendido a rango de <b>Líder</b> en <b>" + clanUser + "</b>.";
-        this.send('/pmuhtml ' + targetU + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, this.room);
+        let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha ascendido a rango de <b>Líder</b> en <b>" + clanUser + "</b>.";
+        let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido ascendido a rango de <b>Líder</b>.";
+        if (this.isPM) {
+        this.send('/pmuhtml ' + targetU + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display1, mainroom);
+        this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, mainroom);
+        } else {
+        this.send('/pmuhtml ' + params[0] + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display1, this.room);
+        this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, this.room);
+        }
     },
 
     sublider: 'subleader',
     subleader: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let permisionClan = null;
         let params = this.arg.split(',');
         if (!params) {
@@ -380,28 +510,34 @@ module.exports = {
             if ((clanes.authMember(clanId, userId) > 2 && !this.can('modify', this.room)) || (clanes.authMember(clanId, userId) === 2 && perminsionValue < 3 && !this.can('modify', this.room))) return null;
         }
         if (!clanes.addSubLeader(params[0])) {
-            this.restrictReply("El usuario no existe, no pertenece a ningún clan o ya era sub-lider de su clan.");
+        	this.restrictReply("El usuario no existe, no pertenece a ningún clan o ya era sub-lider de su clan.");
         } else {
-            clanes.writeClanData();
-            App.logCommandAction(this);
-            let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido ascendido a rango de <b>Sub-Líder</b>.";
-            this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display1, this.room);
-            let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha ascendido a rango de <b>Sub-Líder</b> en <b>" + clanUser + "</b>.";
-            this.send('/pmuhtml ' + params[0] + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, this.room);
+        	clanes.writeClanData();
+        	App.logCommandAction(this);
+        	let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha ascendido a rango de <b>Sub-Líder</b> en <b>" + clanUser + "</b>.";
+        	let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido ascendido a rango de <b>Sub-Líder</b>.";
+        	if (this.isPM) {
+        		this.send('/pmuhtml ' + params[0] + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display1, mainroom);
+        		this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, mainroom);
+        	} else {
+        		this.send('/pmuhtml ' + params[0] + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display1, this.room);
+        		this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, this.room);
+        	}
         }
     },
 
     oficial: 'officer',
     officer: function (App) {
-        let permisionClan = null;
-        let params = this.arg.split(',');
+    	if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot');
+    	let permisionClan = null;
+    	let params = this.arg.split(',');
         if (!params) {
-            return this.restrictReply("Uso: " + this.token + "officer member");
+        	return this.restrictReply("Uso: " + this.token + "officer member");
         }
         let clanUser = clanes.findClanFromMember(this.byIdent.name);
         let clanTarget = clanes.findClanFromMember(params[0]);
         if (clanUser) {
-            let clanUserid = Text.toId(clanUser);
+        	let clanUserid = Text.toId(clanUser);
             let iduserwrit = Text.toId(this.byIdent.name);
             let perminsionValue = clanes.authMember(clanUserid, iduserwrit);
             if ((perminsionValue === 2 || perminsionValue === 3) && clanTarget === clanUser) permisionClan = true;
@@ -419,38 +555,43 @@ module.exports = {
             if ((clanes.authMember(clanId, userId) > 2 && !this.can('modify', this.room)) || (clanes.authMember(clanId, userId) === 2 && perminsionValue < 3 && !this.can('modify', this.room))) return null;
         }
         if (!clanes.addOficial(params[0])) {
-            this.restrictReply("El usuario no existe, no pertenece a ningún clan o ya era oficial de su clan.");
+        	this.restrictReply("El usuario no existe, no pertenece a ningún clan o ya era oficial de su clan.");
         } else {
-            clanes.writeClanData();
-            App.logCommandAction(this);
-            let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido ascendido a rango de <b>Oficial</b>.";
-            this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display1, this.room);
-            let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha ascendido a rango de <b>Oficial</b> en <b>" + clanUser + "</b>.";
-            this.send('/pmuhtml ' + params[0] + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, this.room);
+        	clanes.writeClanData();
+        	App.logCommandAction(this);
+            let display1 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha ascendido a rango de <b>Oficial</b> en <b>" + clanUser + "</b>.";
+            let display2 = "<small>~ <b>Administración de " + clanUser + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido ascendido a rango de <b>Oficial</b>.";
+            if (this.isPM) {
+            	this.send('/pmuhtml ' + params[0] + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display1, mainroom);
+            	this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, mainroom);
+            } else {
+            	this.send('/pmuhtml ' + params[0] + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display1, this.room);
+            	this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, this.room);
+            }
         }
     },
 
     deauth: function (App) {
-        let permisionClan = null;
-        let params = this.arg.split(',');
-        if (!params) {
-            return this.restrictReply("Uso: " + this.token + "deauth member");
-        }
-        let clanUser = clanes.findClanFromMember(this.byIdent.name);
-        let clanTarget = clanes.findClanFromMember(params[0]);
-        if (clanUser) {
-            let clanUserid = Text.toId(clanUser);
-            let iduserwrit = Text.toId(this.byIdent.name);
-            let perminsionValue = clanes.authMember(clanUserid, iduserwrit);
-            if (perminsionValue >= 2 && clanTarget === clanUser) permisionClan = true;
-        }
-        if (!permisionClan && !this.can('modify', this.room)) return;
-        let userk = params[0].toLowerCase().trim();
-        let userData = App.userdata.getLastSeen(userk);
-        if (!clanTarget) {
-            return this.restrictReply("El usuario no existe o no pertenece a ningún clan.");
-        } else {
-            let clanId = Text.toId(clanTarget);
+    	let permisionClan = null;
+    	let params = this.arg.split(',');
+    	if (!params) {
+    		return this.restrictReply("Uso: " + this.token + "deauth member");
+    	}
+    	let clanUser = clanes.findClanFromMember(this.byIdent.name);
+    	let clanTarget = clanes.findClanFromMember(params[0]);
+    	if (clanUser) {
+    		let clanUserid = Text.toId(clanUser);
+    		let iduserwrit = Text.toId(this.byIdent.name);
+    		let perminsionValue = clanes.authMember(clanUserid, iduserwrit);
+    		if (perminsionValue >= 2 && clanTarget === clanUser) permisionClan = true;
+    	}
+    	if (!permisionClan && !this.can('modify', this.room)) return;
+    	let userk = params[0].toLowerCase().trim();
+    	let userData = App.userdata.getLastSeen(userk);
+    	if (!clanTarget) {
+    		return this.restrictReply("El usuario no existe o no pertenece a ningún clan.");
+    	} else {
+    		let clanId = Text.toId(clanTarget);
             let userId = Text.toId(params[0]);
             let clanUserid = Text.toId(clanUser);
             let userb = Text.toId(params[0]);
@@ -459,32 +600,45 @@ module.exports = {
             if ((clanes.authMember(clanId, userId) > 2 && !this.can('modify', this.room)) || (clanes.authMember(clanId, userId) === 2 && perminsionValue < 3 && !this.can('modify', this.room))) return null;
         }
         if (!clanes.deleteLeader(params[0])) {
-            if (!clanes.deleteOficial(params[0])) {
+        	if (!clanes.deleteOficial(params[0])) {
                 this.restrictReply("El usuario no poseía ninguna autoridad dentro del clan.");
             } else {
-                clanes.writeClanData();
-                App.logCommandAction(this);
-                let display1 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido degradado de rango.";
-                this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display1, this.room);
-                if (userData !== null) {
-                    let display2 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha degradado de rango en <b>" + clanTarget + "</b>.";
-                    this.send('/pmuhtml ' + params[0] + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, this.room);
-                }
+            	clanes.writeClanData();
+            	App.logCommandAction(this);
+            	let display1 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido degradado de rango.";
+            	if (this.isPM) {
+            		this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display1, this.room);
+            		this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display1, mainroom);
+            	}
+            	if (userData !== null) {
+            		if (this.isPM) {
+            			let display2 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha degradado de rango en <b>" + clanTarget + "</b>.";
+            			this.send('/pmuhtml ' + params[0] + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, this.room);
+            			this.send('/pmuhtml ' + params[0] + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, mainroom);
+            		}
+            	}
             }
         } else {
-            let oficialDemote = clanes.deleteOficial(params[0]);
-            clanes.writeClanData();
-            App.logCommandAction(this);
-            let display3 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido degradado de rango.";
-            this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display3, this.room);
-            if (userData !== null) {
-                let display4 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha degradado de rango en <b>" + clanTarget + "</b>.";
-                this.send('/pmuhtml ' + params[0] + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display4, this.room);
-            }
+        	let oficialDemote = clanes.deleteOficial(params[0]);
+        	clanes.writeClanData();
+        	App.logCommandAction(this);
+        	let display3 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido degradado de rango.";
+        	if (this.isPM) {
+        		this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display3, this.room);
+        		this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display3, mainroom);
+        	}
+        	if (userData !== null) {
+        		if (this.isPM) {
+        			let display4 = "<small>~ <b>Administración de " + clanTarget + "</b></small><br><br><b>" + clanes.nameColor(this.byIdent.name) + "</b> te ha degradado de rango en <b>" + clanTarget + "</b>.";
+        			this.send('/pmuhtml ' + params[0] + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display4, this.room);
+        			this.send('/pmuhtml ' + params[0] + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display4, mainroom);
+        		}
+        	}
         }
     },
 
     call: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (params.length !== 2) return this.reply("Uso: " + this.token + "call clan, mensaje");
@@ -495,15 +649,20 @@ module.exports = {
             if (targetUser !== null) {
                 let ident = Text.toId(targetUser.name);
                 let display = "<b>Mensaje a Miembros de " + params[0] + "</b><br><br>" + params[1] + "<br><br>—<b>" + clanes.nameColor(this.byIdent.name) + "</b> <small>Staff de Hispano</small>";
-                this.send('/pmuhtml ' + ident + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, this.room);
+                if (this.isPM) {
+                    this.send('/pmuhtml ' + ident + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, mainroom);
+                } else {
+                    this.send('/pmuhtml ' + ident + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, this.room);
+                }
             }
         }
         this.restrictReply("Has enviado un mensaje a todos los miembros del clan.");
-        let display = this.byIdent.name + " ha enviado un mensaje a todos los miembros de " + params[0] + ".";
+        let display = this.byIdent.name + " ha enviado un mensaje a todos los miembros del clan " + params[0] + ".";
         this.send('/modnote ' + display, this.room);
     },
 
-    createclan: function (App) {
+    clancreate: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let target = this.arg.trim();
         if (target.length < 2) {
@@ -522,6 +681,7 @@ module.exports = {
     },
 
     clandelete: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         if (!this.can('alter', this.room)) return this.replyAccessDenied('modify');
         let target = this.arg.toLowerCase().trim();
         if (!clanes.clandelete(target)) {
@@ -536,6 +696,7 @@ module.exports = {
     },
 
     addmember: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (params.length !== 2) return this.reply("Uso: " + this.token + "addmember clan, member");
@@ -554,6 +715,7 @@ module.exports = {
     },
 
     removemember: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (params.length !== 2) return this.reply("Uso: " + this.token + "removemember clan, member");
@@ -569,6 +731,7 @@ module.exports = {
     },
 
     setname: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (!params || params.length !== 2) return this.reply("Uso: " + this.token + "setname clan, titulo");
@@ -584,6 +747,7 @@ module.exports = {
     },
 
     setlema: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         if (!this.can('alter', this.room)) return this.replyAccessDenied('alter');
         let params = this.arg.split(',');
         if (!params || params.length !== 2) return this.reply("Uso: " + this.token + "setlema clan, lema");
@@ -599,6 +763,7 @@ module.exports = {
     },
 
     setlogo: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         if (!this.can('alter', this.room)) return this.replyAccessDenied('alter');
         let params = this.arg.split(',');
         if (!params || params.length !== 2) return this.reply("Uso: " + this.token + "setlogo clan, imagen");
@@ -614,6 +779,7 @@ module.exports = {
     },
 
     setgxe: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (!params || params.length !== 4) return this.reply("Uso: " + this.token + "setgxe clan, wins, losses, ties");
@@ -630,6 +796,7 @@ module.exports = {
     },
 
     setpoints: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (!params || params.length !== 2) return this.reply("Uso: " + this.token + "setpoints clan, puntos");
@@ -646,6 +813,7 @@ module.exports = {
     },
 
     setmedal: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (!params || params.length !== 4) return this.reply("Uso: " + this.token + "setmedal clan, id, imagen, descripción");
@@ -665,6 +833,7 @@ module.exports = {
     },
 
     removemedal: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (!params || params.length !== 2) return this.reply("Uso: " + this.token + "removemedal clan, id");
@@ -681,6 +850,7 @@ module.exports = {
     },
 
     resetclanranking: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado del bot.');
         if (!this.can('alter', this.room)) return this.replyAccessDenied('alter');
         clanes.resetClansRank();
         clanes.writeClanData();
@@ -691,6 +861,7 @@ module.exports = {
     },
 
     clansdatahastebin: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         if (!this.isExcepted()) return;
         let clandata = clanes.clans;
         let clans = clanes.getClansList();
@@ -715,6 +886,7 @@ module.exports = {
     },
 
     resetwarlog: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         if (!this.isExcepted()) return;
         clanes.resetWarLog();
         this.restrictReply(this.byIdent.name + " ha reiniciado el Warlog.");
@@ -722,8 +894,9 @@ module.exports = {
         this.send('/modnote ' + display, this.room);
     },
 
-    clanwarlog: 'warlog',
+    //warlog page command
     warlog: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let autoclan = null;
         let target = this.arg.toLowerCase().trim();
         if (!target) autoclan = true;
@@ -747,18 +920,52 @@ module.exports = {
         }
         let f = new Date();
         let dateWar = f.getDate() + '/' + (f.getMonth() + 1) + '/' + f.getFullYear();
-        let display = "<details><summary><b>Historial de " + Text.escapeHTML(clanes.getClanName(target)) + "</b> <small>(Click para ver historial)</small><br></summary><br><center><b><big>Historial de Guerras de " + Text.escapeHTML(clanes.getClanName(target)) + "</big></b><br><br>" + clanes.getWarLogTable(target) + '<br> Fecha del servidor: ' + dateWar + '</center></details>';
+        let display = '<br><center><b>Historial de Guerras de ' + Text.escapeHTML(clanes.getClanName(target)) + '</b></center><br><center>' + clanes.getWarLogTable(target) + '</center><br><center><small>Fecha del Servidor: ' + dateWar + '</small></center>';
+        this.send('/sendhtmlpage ' + this.byIdent.id + ', ' + Text.escapeHTML(clanes.getClanName(target)) + ' Warlog, ' + display, mainroom);
+    },
+
+    //warlog chat command
+    clanwarlog: function (App) {
+        let timer = Db('cooldown').get(this.byIdent.id, {});
+        if (Date.now() - timer.warlog < COOLDOWN) return this.errorReply("Solo puedes usar este comando cada 10 minutos.");
+        let autoclan = null;
+        let target = this.arg.toLowerCase().trim();
+        if (!target) autoclan = true;
+        if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
+        let clan = clanes.getRating(target);
+        if (!clan) {
+            target = clanes.findClanFromMember(target);
+            if (target) {
+                clan = clanes.getRating(target);
+            }
+        }
+        if (!clan && autoclan) {
+            target = clanes.findClanFromMember(this.byIdent.name);
+            if (target) {
+                clan = clanes.getRating(target);
+            }
+        }
+        if (!clan) {
+            this.reply("El clan especificado no existe o no está disponible.");
+            return;
+        }
+        let f = new Date();
+        let dateWar = f.getDate() + '/' + (f.getMonth() + 1) + '/' + f.getFullYear();
+        let display = '<details><summary><b>Historial de ' + Text.escapeHTML(clanes.getClanName(target)) + '</b> <font style="font-size: 8pt">(Click para ver historial)</font><br></summary><br><center><b><big>Historial de Guerras de ' + Text.escapeHTML(clanes.getClanName(target)) + '</big></b><br><br>' + clanes.getWarLogTable(target) + '<br> Fecha del servidor: ' + dateWar + '</center></details>';
         this.send("/addhtmlbox " + display, this.room);
+        timer.warlog = Date.now();
+        Db('cooldown').set(this.byIdent.id, timer);
     },
 
     datawarlog: 'warlogdata',
     warlogdata: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let target = this.arg.toLowerCase().trim();
         if (!target) return this.restrictReply("Uso: " + this.token + "warlogdata clan");
         let warlogdata = clanes.warLog;
         let warlog = clanes.getWarLogTable(target);
         if (!warlogdata || warlogdata[target] === undefined) {
-            return this.pmReply("No hay datos de warlog para " + clanes.getClanName(target) + " en este momento.");
+            return this.pmReply("No existen datos de guerra de " + clanes.getClanName(target) + " en la base de datos del bot.");
         }
         let text = '';
         let nWars = clanes.warLog[target].nWarsRegistered;
@@ -792,9 +999,10 @@ module.exports = {
 
     setwarresults: 'setwarresult',
     setwarresult: function (App) {
+        if(!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
-        if (!params || params.length !== 8) return this.reply("Uso: " + this.token + "setwarresult [clanA], [clanB], [scoreA], [scoreB], [standard/total/lineups], [format], [players], [rounds]");
+        if (!params || params.length !== 8) return this.reply("Uso: " + this.token + "setwarresult [clanA], [clanB], [puntuaciónA], [puntuaciónB], [total/lineups], [formato], [jugadores], [rondas]");
         params[4] = params[4].trim().toLowerCase();
         if (isNaN(params[2]) || isNaN(params[3])) return this.reply("Los scores deben ser numeros.");
         if (params[4] !== 'standard' && params[4] !== 'total' && params[4] !== 'lineups') return this.reply("Tipo de guerra no valido.");
@@ -819,5 +1027,20 @@ module.exports = {
         this.reply("Los resultados de guerra han sido establecidos con éxito.");
         let display = "Resultados de guerra entre " + params[0] + " y " + params[1] + " establecido por " + this.byIdent.name + ".";
         this.send('/modnote ' + display, this.room);
+    },
+
+    clanshelp: function (App) {
+    let display = "<br><center><b>Sistema de Clanes & Guerras de Hispano</b></center>";
+    display += "<small><ul><li><a href='https://www.pokemonhispano.com/foro/index.php?pages/PHBot/#clans'>Comandos de Clanes</a></li>";
+    display += "<li><a href='https://www.pokemonhispano.com/foro/index.php?pages/PHBot/#wars'>Comandos de Guerras</a></li></ul></small>";
+    display += "<center><hr width='96%'></center>";
+    display += "    &nbsp;  &nbsp;<b>Créditos</b>";
+    display += "<small><ul><li><b><font color=#a631ba>AlfaStorm</font></b> – Desarrollo (código original para bot)</li>";
+    display += "<li><b><font color=#168be3>n128</font></b> – Contribuidor (github)</li>";
+    display += "<li><b><font color=#b24a58>Neon</font></b> – Contribuidor (github)</li>";
+    display += "<li><b><font color=#c53827>SM Agosto</font></b> – Contribuidor (fórmula de prestigio para guerras)</li></ul></small>";
+    this.send('/sendhtmlpage ' + this.byIdent.id + ', Clans Help, ' + display, mainroom);
+
+    
     },
 };
