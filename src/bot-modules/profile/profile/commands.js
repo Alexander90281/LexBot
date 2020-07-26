@@ -12,7 +12,6 @@ const Db = require('origindb')('config/db');
 const moment = require('moment');
 const Profile = require('./profiles.js');
 const Clans = require('../../clans/clan/clan.js');
-const mainroom = 'hispano';
 
 function pColor(user) {
     let color = Db('profile').get(user, { data: { title: {}, music: {} } }).color;
@@ -59,7 +58,7 @@ function userColor(user) {
 module.exports = {
     badge: 'badges',
     badges: function (App) {
-        let roomData = App.bot.rooms[mainroom];
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         let roomId = this.room;
         let params;
         let target = this.arg.trim();
@@ -160,7 +159,7 @@ module.exports = {
     },
 
     devgive: function (App) {
-        let roomData = App.bot.rooms[mainroom];
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner')) return this.replyAccessDenied('update');
         let target = this.arg.trim();
         if (!target) return this.errorReply('Uso: ' + this.token + 'devgive [usuario]');
@@ -177,7 +176,7 @@ module.exports = {
     },
 
     devtake: function (App) {
-        let roomData = App.bot.rooms[mainroom];
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner')) return this.replyAccessDenied('update');
         let target = this.arg.trim();
         if (!target) return this.errorReply('Uso: ' + this.token + 'devtake [usuario]');
@@ -207,7 +206,7 @@ module.exports = {
     },
 
     vipgive: function (App) {
-        let roomData = App.bot.rooms[mainroom];
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner')) return this.replyAccessDenied('update');
         let target = this.arg.trim();
         if (!target) return this.errorReply('Uso: ' + this.token + 'vipgive [usuario]');
@@ -224,7 +223,7 @@ module.exports = {
     },
 
     viptake: function (App) {
-        let roomData = App.bot.rooms[mainroom];
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner')) return this.replyAccessDenied('update');
         let target = this.arg.trim();
         if (!target) return this.errorReply('Uso: ' + this.token + 'viptake [usuario]');
@@ -255,7 +254,7 @@ module.exports = {
 
     titleset: 'titlegive',
     titlegive: function (App) {
-        let roomData = App.bot.rooms[mainroom];
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) return this.replyAccessDenied('change');
         let target = this.arg.trim();
         let [userid, titleName] = target.split(",").map(p => { return p.trim(); });
@@ -272,7 +271,7 @@ module.exports = {
     titledelete: 'titleremove',
     titletake: 'titleremove',
     titleremove: function (App) {
-        let roomData = App.bot.rooms[mainroom];
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) return this.replyAccessDenied('change');
         let target = this.arg.trim();
         if (!target) return this.errorReply('Uso: ' + this.token + 'titleremove [usuario]');
@@ -304,7 +303,7 @@ module.exports = {
 
     fcswitchremove: 'fcswitchdelete',
     fcswitchdelete: function (App) {
-        let roomData = App.bot.rooms[mainroom];
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         let target = this.arg.trim();
         if (!target) {
             if (!Db('switchfc').has(this.byIdent.id)) return this.errorReply('Tu código de amigo switch no está establecido.');
@@ -337,7 +336,7 @@ module.exports = {
 
     fcdsremove: 'fcdsdelete',
     fcdsdelete: function (App) {
-        let roomData = App.bot.rooms[mainroom];
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         let target = this.arg.trim();
         if (!target) {
             if (!Db('friendcode').has(this.byIdent.id)) return this.errorReply('Tu código de amigo no está establecido.');
@@ -379,7 +378,7 @@ module.exports = {
 
     pcolorset: 'pcoloradd',
     pcoloradd: function (App) {
-        let roomData = App.bot.rooms[mainroom];
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.split(',');
         if (!target || target.length < 2) return this.errorReply('Uso: ' + this.token + 'pcolorset [usuario], [hex code]');
@@ -395,7 +394,7 @@ module.exports = {
     pcolortake: 'pcolorremove',
     pcolordelete: 'pcolorremove',
     pcolorremove: function (App) {
-        let roomData = App.bot.rooms[mainroom];
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
         let userid = Text.toId(target);
@@ -412,7 +411,7 @@ module.exports = {
     bgset: 'setbg',
     setbackground: 'setbg',
     setbg: function (App) {
-        let roomData = App.bot.rooms[mainroom];
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
         let [userid, link] = target.split(",").map(p => { return p.trim(); });
@@ -429,7 +428,7 @@ module.exports = {
     deletebackground: 'deletebg',
     bgdelete: 'deletebg',
     deletebg: function (App) {
-        let roomData = App.bot.rooms[mainroom];
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
         let targ = Text.toId(target);
@@ -444,7 +443,7 @@ module.exports = {
     musicadd: 'musicset',
     musicgive: 'musicset',
     musicset: function (App) {
-        let roomData = App.bot.rooms[mainroom];
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
         let [userid, link, title] = target.split(",").map(p => { return p.trim(); });
@@ -462,7 +461,7 @@ module.exports = {
     musictake: 'musicdelete',
     musicremove: 'musicdelete',
     musicdelete: function (App) {
-        let roomData = App.bot.rooms[mainroom];
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
         target = Text.toId(target);
@@ -487,7 +486,7 @@ module.exports = {
         pkmn = Text.toId(pkmn);
         let disp = 'Has establecido tu Pokémon favorito a <psicon pokemon="' + pkmn + '">';
         if (this.isPM) {
-            this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, mainroom);
+            this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
         } else {
             this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, this.room);
         }
@@ -573,7 +572,7 @@ module.exports = {
 
     avataradd: 'avatarset',
     avatarset: function (App) {
-        let roomData = App.bot.rooms[mainroom];
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         let target = this.arg.split(',');
         if (!target || target.length < 2) return this.errorReply('Uso: ' + this.token + 'avatarset [normal/custom], [avatar], [usuario]');
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
@@ -597,7 +596,7 @@ module.exports = {
 
     avatarremove: 'avatardelete',
     avatardelete: function (App) {
-        let roomData = App.bot.rooms[mainroom];
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         let target = this.arg.trim();
         let name;
         if (!target) {
@@ -620,7 +619,7 @@ module.exports = {
 
     usercoloradd: 'usercolorset',
     usercolorset: function (App) {
-        let roomData = App.bot.rooms[mainroom];
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.split(',');
         if (!target || target.length !== 2) return this.errorReply('Uso: ' + this.token + 'usercolorset [usuario], [hex code]');
@@ -636,7 +635,7 @@ module.exports = {
     usercolortake: 'usercolorremove',
     usercolordelete: 'usercolorremove',
     usercolorremove: function (App) {
-        let roomData = App.bot.rooms[mainroom];
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
         let userid = Text.toId(target);

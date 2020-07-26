@@ -11,7 +11,6 @@ const Text = Tools('text');
 const randomize = Tools('randomize');
 
 const clans = require('../clan/clan.js');
-const mainroom = 'hispano';
 
 const warDataFile = 'config/wars.json';
 if (!FileSystem.existsSync(warDataFile))
@@ -32,9 +31,9 @@ exports.setup = function (App) {
         }
         let tourList = '';
         let name;
-        let len = 9 + mainroom.length;
+        let len = 9 + (Text.mainRoom(App)).length;
         for (let w in wars) {
-            if (w.substr(0, 9) === 'groupchat') { name = 'groupchat-' + mainroom + '-' + w.substr(len); } else { name = w; }
+            if (w.substr(0, 9) === 'groupchat') { name = 'groupchat-' + Text.mainRoom(App) + '-' + w.substr(len); } else { name = w; }
             if (wars[w].tourRound === 0) {
                 tourList += '<b>-</b> Guerra <b>' + wars[w].format + '</b> entre  <b>' + wars[w].teamA + '</b> y <b>' + wars[w].teamB + '</b> en <a href="/' + name + '"><button><b>' + name + '</b></button></a> (<font color=red><b>En espera</b></font>).<br>';
             } else {
@@ -130,8 +129,8 @@ exports.setup = function (App) {
 
     exports.inviteMembers = function (team, room) {
         let roomId = Text.toId(room);
-        let len = 9 + mainroom.length;
-        let Groupchat = 'groupchat-' + mainroom + '-' + roomId.substr(len);
+        let len = 9 + (Text.mainRoom(App)).length;
+        let Groupchat = 'groupchat-' + Text.mainRoom(App) + '-' + roomId.substr(len);
         team = Text.toId(team);
         let clanMembers = clans.getMembers(team);
         let targetUser;
@@ -150,8 +149,8 @@ exports.setup = function (App) {
     };
 
     exports.watchWar = function (room) {
-        let roomid = 'groupchat-' + mainroom + '-' + room;
-        let roomId = Text.toId('groupchat' + mainroom + room);
+        let roomid = 'groupchat-' + Text.mainRoom(App) + '-' + room;
+        let roomId = Text.toId('groupchat' + Text.mainRoom(App) + room);
         if (!wars[roomId]) {
             return 0;
         }

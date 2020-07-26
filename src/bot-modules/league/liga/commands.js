@@ -11,7 +11,6 @@ const Text = Tools('text');
 const league = require('./league.js');
 
 let openGym = Object.create(null);
-const mainroom = 'hispano';
 
 module.exports = {
     medallist: function (App) {
@@ -116,7 +115,7 @@ module.exports = {
         html += league.getMedalRawPM(userT);
         html += '</div>';
         if (this.isPM) {
-            this.send("/pminfobox " + this.byIdent.name + "," + html, mainroom);
+            this.send("/pminfobox " + this.byIdent.name + "," + html, Text.mainRoom(App));
         } else {
             this.send("/pminfobox " + this.byIdent.name + "," + html, this.room);
         }

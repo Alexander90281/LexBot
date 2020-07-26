@@ -11,7 +11,6 @@ const Text = Tools('text');
 const wars = require('./war.js');
 const clan = require('../clan/clan.js');
 const discord = require('../../discord/main.js');
-const mainroom = 'hispano';
 
 module.exports = {
     guerra: 'war',
@@ -62,7 +61,7 @@ module.exports = {
                         case 'standard':
                             let gcname = params[4] + 'vs' + params[5];
                             this.send("/subroomgroupchat " + gcname, this.room);
-                            let roomName = 'groupchat-' + mainroom + '-' + Text.toId(gcname);
+                            let roomName = 'groupchat-' + Text.mainRoom(App) + '-' + Text.toId(gcname);
                             wars.newTeamTour(roomName, 'standard', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType));
                             wars.writeWarData();
                             App.logCommandAction(this);
@@ -77,7 +76,7 @@ module.exports = {
                         case 'total':
                             let gcname1 = params[4] + 'vs' + params[5];
                             this.send("/subroomgroupchat " + gcname1, this.room);
-                            let roomName1 = 'groupchat-' + mainroom + '-' + Text.toId(gcname1);
+                            let roomName1 = 'groupchat-' + Text.mainRoom(App) + '-' + Text.toId(gcname1);
                             wars.newTeamTour(roomName1, 'total', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType));
                             wars.writeWarData();
                             App.logCommandAction(this);
@@ -92,7 +91,7 @@ module.exports = {
                             if (params.length < 9) return this.reply("Uso: " + this.token + "war new, lineups, multitier, [tamano], [clanA], [clanB], [room/groupchat], [capitanA], [capitanB]");
                             let gcname2 = params[4] + 'vs' + params[5];
                             this.send("/subroomgroupchat " + gcname2, this.room);
-                            let roomName2 = 'groupchat-' + mainroom + '-' + Text.toId(gcname2);
+                            let roomName2 = 'groupchat-' + Text.mainRoom(App) + '-' + Text.toId(gcname2);
                             let targetClan;
                             let userCapA = App.userdata.getLastSeen(params[7]);
                             if (!userCapA || userCapA === null) return this.reply("El usuario " + Text.escapeHTML(params[7]) + " no está disponible.");
@@ -398,7 +397,7 @@ module.exports = {
                 req += '<li><b>Formato</b>: ' + format1 + '</li><li><b>Jugadores</b>: ' + size1 + '</li><li><b>Clanes</b>: <font color=green><b>' + params[4] + '</b></font> y <font color=green><b>' + params[5] + '</b></font></li>';
                 if (params[1] === 'lineups') req += '<li><b>Capitanes</b>: [<font color=green><b>' + params[4] + '</b></font>] <b><span class="username">' + clan.nameColor(nameA, true) + '</span></b> y [<font color=green><b>' + params[5] + '</b></font>] <b><span class="username">' + clan.nameColor(nameB, true) + '</span></b></li>';
                 req += '</ul></details>';
-                this.send("/addrankhtmlbox %," + req, mainroom);
+                this.send("/addrankhtmlbox %," + req, Text.mainRoom(App));
                 if (params[1] === 'total') discord.messageRoom('<@&654192387765305345> Solicitante: ' + this.byIdent.name + ', Modo: Total, Formato: ' + format1 + ', Jugadores: ' + size1 + ', Clanes: ' + params[4] + ' y ' + params[5]);
                 if (params[1] === 'lineups') discord.messageRoom('<@&654192387765305345> Solicitante: ' + this.byIdent.name + ', Modo: Clásica, Formato: ' + format1 + ', Jugadores: ' + size1 + ', Clanes: ' + params[4] + ' y ' + params[5] + ', Capitanes: [' + params[4] + '] ' + nameA + ' y [' + params[5] + '] ' + nameB);
                 this.pmReply("Tu solicitud de guerra ha sido enviada al staff.");

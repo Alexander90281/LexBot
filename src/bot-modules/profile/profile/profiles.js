@@ -10,7 +10,6 @@ const color = Tools('util');
 const FileSystem = require('fs');
 const https = require('https');
 const Db = require('origindb')('config/db');
-const mainroom = 'hispano';
 
 let regdateCache = {};
 
@@ -104,7 +103,7 @@ exports.setup = function (App) {
 
     exports.userSymbol = function (user) {
         let userid = Text.toId(user);
-        let users = App.bot.rooms[mainroom].users;
+        let users = App.bot.rooms[Text.mainRoom(App)].users;
         let rank = users[userid];
         if (rank === undefined) return '';
         return rank;

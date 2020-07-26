@@ -199,6 +199,15 @@ exports.toListString = function (str) {
 };
 
 /**
+ * Gets the main room set in the bot control panel
+ * @returns {String} room name
+ */
+exports.mainRoom = function (App) {
+    const room = App.config.modules.discord.mainroom;
+    return room;
+}
+
+/**
  * Parses Pokemon Showdown user idents
  * @param {String} ident
  * @returns {Object} parsed ident - (id, group, name, ident)

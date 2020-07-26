@@ -11,7 +11,6 @@ const Path = require('path');
 
 const Text = Tools('text');
 const Chat = Tools('chat');
-const mainroom = 'hispano';
 
 const Lang_File = Path.resolve(__dirname, 'seen.translations');
 const Max_Alts_No_Full = 7;
@@ -87,7 +86,7 @@ module.exports = {
 
 	alts: function (App) {
         this.setLangFile(Lang_File);
-        let roomData = App.bot.rooms[mainroom];
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
 		if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) return this.replyAccessDenied('alts');
 		let targetUser = Text.toId(this.arg);
 		let canFull = this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver');
