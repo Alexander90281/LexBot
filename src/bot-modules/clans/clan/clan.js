@@ -389,7 +389,7 @@ exports.setup = function (App) {
 
         return true;
     };
-    
+
     exports.getAllMedals = function (target) {
         let list = '';
         let clanId = Text.toId(target);

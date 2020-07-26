@@ -1,3 +1,4 @@
+/**	
  * Commands File: War System
  * Made by: AlfaStorm
  * Original for server: Ecuacion
@@ -399,6 +400,8 @@ module.exports = {
                 req += '</ul></details>';
                 this.send("/addrankhtmlbox %," + req, mainroom);
                 this.pmReply("Tu solicitud de guerra ha sido enviada al staff.");
+                if (params[1] === 'total') discord.messageRoom('<@&654192387765305345> Solicitante: ' + this.byIdent.name + ', Modo: Total, Formato: ' + format1 + ', Jugadores: ' + size1 + ', Clanes: ' + params[4] + ' y ' + params[5]);
+                if (params[1] === 'lineups') discord.messageRoom('<@&654192387765305345> Solicitante: ' + this.byIdent.name + ', Modo: Clásica, Formato: ' + format1 + ', Jugadores: ' + size1 + ', Clanes: ' + params[4] + ' y ' + params[5] + ', Capitanes: [' + params[4] + '] ' + nameA + ' y [' + params[5] + '] ' + nameB);
                 break;
             case 'clear':
             case 'reset':
