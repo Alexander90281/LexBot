@@ -16,6 +16,7 @@ exports.setup = function (App) {
             token: '',
             status: '',
             enabled: false,
+            mainroom: '',
         };
     }
 

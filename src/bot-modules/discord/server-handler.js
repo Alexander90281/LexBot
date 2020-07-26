@@ -7,9 +7,11 @@
 
 const Path = require('path');
 const Text = Tools('text');
+const SubMenu = Tools('submenu');
 const Template = Tools('html-template');
 
 const mainTemplate = new Template(Path.resolve(__dirname, 'template.html'));
+const mainRoom = new Template(Path.resolve(__dirname, 'mainroom.html'));
 
 exports.setup = function (App) {
     /* Permissions */
@@ -25,6 +27,15 @@ exports.setup = function (App) {
             return;
         }
 
+        let submenu = new SubMenu("Discord&nbsp;Bot", parts, context, [
+            { id: 'discord', title: 'Discord Settings', url: '/discord/', handler: discord },
+            { id: 'mainroom', title: 'Mainroom', url: '/discord/mainroom/', handler: mainroom },
+        ], 'discord');
+
+        return submenu.run();
+    });
+
+    function discord(context, html) {
         const config = App.config.modules.discord;
         const mod = App.modules.discord.system;
 
@@ -64,6 +75,32 @@ exports.setup = function (App) {
         htmlVars.request_result = (ok ? 'ok-msg' : (error ? 'error-msg' : ''));
         htmlVars.request_msg = (ok ? ok : (error || ""));
 
-        context.endWithWebPage(mainTemplate.make(htmlVars), { title: "Discord Bot - Showdown ChatBot" });
-    });
+        html += mainTemplate.make(htmlVars);
+        context.endWithWebPage(html, { title: "Discord Bot - Showdown ChatBot" });
+    }
+
+    function mainroom(context, html) {
+        const config = App.config.modules.discord;
+        let ok = null, error = null;
+        if (context.post.edit) {
+            let mainroom = context.post.mainroom || '';
+
+            config.mainroom = Text.toId(mainroom);
+
+            App.saveConfig();
+            App.logServerAction(context.user.id, "Edit mainroom configuration");
+
+            ok = "Mainroom configuration saved";
+        }
+
+        let htmlVars = {};
+
+        htmlVars.mainroom = config.mainroom;
+
+        htmlVars.request_result = (ok ? 'ok-msg' : (error ? 'error-msg' : ''));
+        htmlVars.request_msg = (ok ? ok : (error || ""));
+
+        html += mainRoom.make(htmlVars);
+        context.endWithWebPage(html, { title: "Mainroom - Showdown ChatBot" });
+    }
 };
