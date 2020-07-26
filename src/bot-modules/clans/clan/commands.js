@@ -171,7 +171,7 @@ module.exports = {
             clanMember = this.byIdent.name;
         }
         if (!clan) {
-            this.pmReply("El clan especificado no existe o no está disponible.");
+            this.reply("El clan especificado no existe o no está disponible.");
             return;
         }
         let clanTitle = "";
@@ -318,6 +318,7 @@ module.exports = {
     },
 
     clankick: function (App) {
+        let roomData = App.bot.rooms[mainroom];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let permisionClan = null;
         let params = this.arg.split(',');
@@ -332,7 +333,7 @@ module.exports = {
             let perminsionValue = clanes.authMember(clanUserid, iduserwrit);
             if (perminsionValue >= 2 && clanTarget === clanUser) permisionClan = true;
         }
-        if (!permisionClan && !this.can('modify', this.room)) return;
+        if (!permisionClan && !this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return;
         let currentWar = wars.findClan(clanTarget);
         if (currentWar) {
             let currentWarParticipants = wars.getTourData(currentWar);
@@ -348,7 +349,7 @@ module.exports = {
             let userb = Text.toId(params[0]);
             let iduserwrit = Text.toId(this.byIdent.name);
             let perminsionValue = clanes.authMember(clanUserid, iduserwrit);
-            if ((clanes.authMember(clanId, userId) > 2 && !this.can('modify', this.room)) || (clanes.authMember(clanId, userId) === 2 && perminsionValue < 3 && !this.can('modify', this.room))) return null;
+            if ((clanes.authMember(clanId, userId) > 2 && !this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) || (clanes.authMember(clanId, userId) === 2 && perminsionValue < 3 && !this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod'))) return null;
         }
         if (!clanes.removeMember(clanTarget, params[0])) {
             this.restrictReply("El usuario no pudo ser expulsado del clan.");
@@ -397,6 +398,7 @@ module.exports = {
     },
 
     clanclearinvites: function (App) {
+        let roomData = App.bot.rooms[mainroom];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let permisionClan = null;
         let clanUser = clanes.findClanFromMember(this.byIdent.name);
@@ -410,7 +412,7 @@ module.exports = {
             }
             if (!permisionClan) return null;
         } else {
-            if (!this.can('modify', this.room)) return;
+            if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return;
             clanUser = target;
         }
         if (!clanes.clearInvitations(clanUser)) {
@@ -425,8 +427,9 @@ module.exports = {
 
     lider: 'leader',
     leader: function (App) {
+        let roomData = App.bot.rooms[mainroom];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
-        if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let target = this.arg.toLowerCase().trim();
         let targetU = Text.toId(target);
         if (!targetU || targetU === '') return this.restrictReply("Uso: " + this.token + "leader member");
@@ -449,6 +452,7 @@ module.exports = {
 
     sublider: 'subleader',
     subleader: function (App) {
+        let roomData = App.bot.rooms[mainroom];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let permisionClan = null;
         let params = this.arg.split(',');
@@ -464,7 +468,7 @@ module.exports = {
             let perminsionValue = clanes.authMember(clanUserid, iduserwrit);
             if (perminsionValue === 3 && clanTarget === clanUser) permisionClan = true;
         }
-        if (!permisionClan && !this.can('modify', this.room)) return;
+        if (!permisionClan && !this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return;
         let userk = params[0].toLowerCase().trim();
         let userData = App.userdata.getLastSeen(userk);
         if (userData === null) return this.restrictReply("El usuario " + params[0] + " no existe o no está disponible.");
@@ -475,7 +479,7 @@ module.exports = {
             let userb = Text.toId(params[0]);
             let iduserwrit = Text.toId(this.byIdent.name);
             let perminsionValue = clanes.authMember(clanUserid, iduserwrit);
-            if ((clanes.authMember(clanId, userId) > 2 && !this.can('modify', this.room)) || (clanes.authMember(clanId, userId) === 2 && perminsionValue < 3 && !this.can('modify', this.room))) return null;
+            if ((clanes.authMember(clanId, userId) > 2 && !this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) || (clanes.authMember(clanId, userId) === 2 && perminsionValue < 3 && !this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod'))) return null;
         }
         if (!clanes.addSubLeader(params[0])) {
             this.restrictReply("El usuario no existe, no pertenece a ningún clan o ya era sub-lider de su clan.");
@@ -491,6 +495,7 @@ module.exports = {
 
     oficial: 'officer',
     officer: function (App) {
+        let roomData = App.bot.rooms[mainroom];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot');
         let permisionClan = null;
         let params = this.arg.split(',');
@@ -505,7 +510,7 @@ module.exports = {
             let perminsionValue = clanes.authMember(clanUserid, iduserwrit);
             if ((perminsionValue === 2 || perminsionValue === 3) && clanTarget === clanUser) permisionClan = true;
         }
-        if (!permisionClan && !this.can('modify', this.room)) return;
+        if (!permisionClan && !this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return;
         let userk = params[0].toLowerCase().trim();
         let userData = App.userdata.getLastSeen(userk);
         if (userData === null) return this.restrictReply("El usuario " + params[0] + " no existe o no está disponible.");
@@ -515,7 +520,7 @@ module.exports = {
             let clanUserid = Text.toId(clanUser);
             let iduserwrit = Text.toId(this.byIdent.name);
             let perminsionValue = clanes.authMember(clanUserid, iduserwrit);
-            if ((clanes.authMember(clanId, userId) > 2 && !this.can('modify', this.room)) || (clanes.authMember(clanId, userId) === 2 && perminsionValue < 3 && !this.can('modify', this.room))) return null;
+            if ((clanes.authMember(clanId, userId) > 2 && !this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) || (clanes.authMember(clanId, userId) === 2 && perminsionValue < 3 && !this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod'))) return null;
         }
         if (!clanes.addOficial(params[0])) {
             this.restrictReply("El usuario no existe, no pertenece a ningún clan o ya era oficial de su clan.");
@@ -530,6 +535,7 @@ module.exports = {
     },
 
     deauth: function (App) {
+        let roomData = App.bot.rooms[mainroom];
         let permisionClan = null;
         let params = this.arg.split(',');
         if (!params) {
@@ -543,7 +549,7 @@ module.exports = {
             let perminsionValue = clanes.authMember(clanUserid, iduserwrit);
             if (perminsionValue >= 2 && clanTarget === clanUser) permisionClan = true;
         }
-        if (!permisionClan && !this.can('modify', this.room)) return;
+        if (!permisionClan && !this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return;
         let userk = params[0].toLowerCase().trim();
         let userData = App.userdata.getLastSeen(userk);
         if (!clanTarget) {
@@ -555,7 +561,7 @@ module.exports = {
             let userb = Text.toId(params[0]);
             let iduserwrit = Text.toId(this.byIdent.name);
             let perminsionValue = clanes.authMember(clanUserid, iduserwrit);
-            if ((clanes.authMember(clanId, userId) > 2 && !this.can('modify', this.room)) || (clanes.authMember(clanId, userId) === 2 && perminsionValue < 3 && !this.can('modify', this.room))) return null;
+            if ((clanes.authMember(clanId, userId) > 2 && !this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) || (clanes.authMember(clanId, userId) === 2 && perminsionValue < 3 && !this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod'))) return null;
         }
         if (!clanes.deleteLeader(params[0])) {
             if (!clanes.deleteOficial(params[0])) {
@@ -584,8 +590,9 @@ module.exports = {
     },
 
     call: function (App) {
+        let roomData = App.bot.rooms[mainroom];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
-        if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (params.length !== 2) return this.pmReply("Uso: " + this.token + "call clan, mensaje");
         let clanMembers = clanes.getMembers(params[0]);
@@ -604,8 +611,9 @@ module.exports = {
     },
 
     clancreate: function (App) {
+        let roomData = App.bot.rooms[mainroom];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
-        if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let target = this.arg.trim();
         if (target.length < 2) {
             this.pmReply("El nombre asignado para el clan es demasiado corto.");
@@ -623,8 +631,9 @@ module.exports = {
     },
 
     clandelete: function (App) {
+        let roomData = App.bot.rooms[mainroom];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
-        if (!this.can('alter', this.room)) return this.replyAccessDenied('modify');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner')) return this.replyAccessDenied('modify');
         let target = this.arg.toLowerCase().trim();
         if (!clanes.clandelete(target)) {
             this.pmReply("No se pudo eliminar el clan. Es posible que no exista.");
@@ -638,8 +647,9 @@ module.exports = {
     },
 
     addmember: function (App) {
+        let roomData = App.bot.rooms[mainroom];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
-        if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (params.length !== 2) return this.pmReply("Uso: " + this.token + "addmember clan, member");
 
@@ -657,8 +667,9 @@ module.exports = {
     },
 
     removemember: function (App) {
+        let roomData = App.bot.rooms[mainroom];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
-        if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (params.length !== 2) return this.pmReply("Uso: " + this.token + "removemember clan, member");
         let user = params[1].toLowerCase().trim();
@@ -673,8 +684,9 @@ module.exports = {
     },
 
     setname: function (App) {
+        let roomData = App.bot.rooms[mainroom];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
-        if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (!params || params.length !== 2) return this.pmReply("Uso: " + this.token + "setname clan, titulo");
         params[1] = params[1].trim();
@@ -689,8 +701,9 @@ module.exports = {
     },
 
     setlema: function (App) {
+        let roomData = App.bot.rooms[mainroom];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
-        if (!this.can('alter', this.room)) return this.replyAccessDenied('alter');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner')) return this.replyAccessDenied('alter');
         let params = this.arg.split(',');
         if (!params || params.length !== 2) return this.pmReply("Uso: " + this.token + "setlema clan, lema");
         params[1] = params[1].trim();
@@ -705,8 +718,9 @@ module.exports = {
     },
 
     setlogo: function (App) {
+        let roomData = App.bot.rooms[mainroom];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
-        if (!this.can('alter', this.room)) return this.replyAccessDenied('alter');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner')) return this.replyAccessDenied('alter');
         let params = this.arg.split(',');
         if (!params || params.length !== 2) return this.pmReply("Uso: " + this.token + "setlogo clan, imagen");
         params[1] = params[1].trim();
@@ -721,8 +735,9 @@ module.exports = {
     },
 
     setgxe: function (App) {
+        let roomData = App.bot.rooms[mainroom];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
-        if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (!params || params.length !== 4) return this.pmReply("Uso: " + this.token + "setgxe clan, wins, losses, ties");
 
@@ -738,8 +753,9 @@ module.exports = {
     },
 
     setpoints: function (App) {
+        let roomData = App.bot.rooms[mainroom];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
-        if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (!params || params.length !== 2) return this.pmReply("Uso: " + this.token + "setpoints clan, puntos");
 
@@ -755,8 +771,9 @@ module.exports = {
     },
 
     setmedal: function (App) {
+        let roomData = App.bot.rooms[mainroom];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
-        if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (!params || params.length !== 4) return this.pmReply("Uso: " + this.token + "setmedal clan, id, imagen, descripción");
         params[1] = params[1].trim();
@@ -775,8 +792,9 @@ module.exports = {
     },
 
     removemedal: function (App) {
+        let roomData = App.bot.rooms[mainroom];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
-        if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (!params || params.length !== 2) return this.pmReply("Uso: " + this.token + "removemedal clan, id");
 
@@ -792,8 +810,9 @@ module.exports = {
     },
 
     resetclanranking: function (App) {
+        let roomData = App.bot.rooms[mainroom];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado del bot.');
-        if (!this.can('alter', this.room)) return this.replyAccessDenied('alter');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner')) return this.replyAccessDenied('alter');
         clanes.resetClansRank();
         clanes.writeClanData();
         App.logCommandAction(this);
@@ -888,7 +907,7 @@ module.exports = {
             }
         }
         if (!clan) {
-            this.pmReply("El clan especificado no existe o no está disponible.");
+            this.reply("El clan especificado no existe o no está disponible.");
             return;
         }
         let f = new Date();
@@ -941,8 +960,9 @@ module.exports = {
 
     setwarresults: 'setwarresult',
     setwarresult: function (App) {
+        let roomData = App.bot.rooms[mainroom];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
-        if (!this.can('modify', this.room)) return this.replyAccessDenied('modify');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (!params || params.length !== 8) return this.pmReply("Uso: " + this.token + "setwarresult [clanA], [clanB], [puntuaciónA], [puntuaciónB], [total/lineups], [formato], [jugadores], [rondas]");
         params[4] = params[4].trim().toLowerCase();
