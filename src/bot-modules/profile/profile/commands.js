@@ -263,7 +263,7 @@ module.exports = {
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) return this.replyAccessDenied('change');
         let target = this.arg.trim();
         let [userid, titleName] = target.split(",").map(p => { return p.trim(); });
-        if (!titleName) return this.errorReply('Uso: ' + this.token + 'titlegive [usuario], [titulo], [hex]');
+        if (!titleName) return this.errorReply('Uso: ' + this.token + 'titlegive [usuario], [titulo]');
         userid = Text.toId(userid);
         let profile = Db('profile').get(userid, { data: { title: {}, music: {} } });
         profile.data.title.title = titleName;
@@ -294,7 +294,7 @@ module.exports = {
     fcswitchadd: function (App) {
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let target = this.arg.trim();
-        if (!target) return this.errorReply('Uso: ' + this.token + 'fcswitchset [friend code]');
+        if (!target) return this.errorReply('Uso: ' + this.token + 'fcswitchadd [friend code]');
         let fc = target;
         fc = fc.replace(/-/g, "");
         fc = fc.replace(/ /g, "");
@@ -324,10 +324,10 @@ module.exports = {
         }
     },
 
-    fcdadd: function (App) {
+    fcdsadd: function (App) {
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let target = this.arg.trim();
-        if (!target) return this.errorReply('Uso: ' + this.token + 'fcdsset [friend code]');
+        if (!target) return this.errorReply('Uso: ' + this.token + 'fcdsadd [friend code]');
         let fc = target;
         fc = fc.replace(/-/g, "");
         fc = fc.replace(/ /g, "");
@@ -340,7 +340,7 @@ module.exports = {
         this.pmReply('El código de amigo ' + fc + ' ha sido almacenado en el bot.');
     },
 
-    fcdremove: function (App) {
+    fcdsremove: function (App) {
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         let target = this.arg.trim();
@@ -902,5 +902,5 @@ module.exports = {
         display += "<small><ul><li><b><font color=#a631ba>AlfaStorm</font></b> – Desarrollo (código original para bot)</li>";
         display += "<li><b><font color=#b24a58>Neon</font></b> – Contribuidor (github)</li></ul></small>";
         this.send('/sendhtmlpage ' + this.byIdent.id + ', Profile Help, ' + display, Text.mainRoom(App));
-    }
+    },
 };
