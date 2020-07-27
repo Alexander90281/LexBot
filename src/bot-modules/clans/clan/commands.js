@@ -242,7 +242,7 @@ module.exports = {
         }
 
         let display = "<br><center><b>Autoridades y Miembros de " + Text.escapeHTML(clanes.getClanName(target)) + "</b></center><br>" + leaderClanSource + subLeaderClanSource + oficialClanSource + memberClanSource + '<br>';
-        this.send('/sendhtmlpage ' + this.byIdent.id + ', Miembros ' + Text.escapeHTML(clanes.getClanName(target)) + ', ' + display, Text.mainRoom(App));
+        this.send('/sendhtmlpage ' + this.byIdent.id + ', ' + Text.escapeHTML(clanes.getClanName(target)) + ' Members, ' + display, Text.mainRoom(App));
     },
 
     claninvite: function (App) {
