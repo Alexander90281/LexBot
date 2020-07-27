@@ -104,7 +104,7 @@ module.exports = {
                 badgedUsers.forEach(curUser => {
                     let badges = curUser.badges.filter(b => b !== Text.toId(badge2));
                     if (!badges.length) return Db('userBadges').delete(curUser.userid);
-                    Db.userBadges.set(curUser.userid, badges);
+                    Db('userBadges').set(curUser.userid, badges);
                 });
                 this.reply(this.byIdent.name + ' removió la medalla ' + capitalizeFirst(Text.toId(badge2)) + '.');
                 this.pmReply('La medalla ' + capitalizeFirst(Text.toId(badge2)) + ' ha sido removida.');
@@ -307,7 +307,7 @@ module.exports = {
         let target = this.arg.trim();
         if (!target) {
             if (!Db('switchfc').has(this.byIdent.id)) return this.errorReply('Tu código de amigo switch no está establecido.');
-            Db.switchfc.delete(this.byIdent.id);
+            Db('switchfc').delete(this.byIdent.id);
             this.pmReply('Tu código de amigo switch ha sido borrado del bot.');
         } else {
             if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
