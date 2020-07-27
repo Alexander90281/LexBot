@@ -623,7 +623,7 @@ module.exports = {
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.split(',');
         if (!target || target.length !== 2) return this.errorReply('Uso: ' + this.token + 'usercolorset [usuario], [hex code]');
-        let user = target[0].trim();
+        let user = Text.toId(target[0]).trim();
         let profile = Db('profile').get(user, { data: { title: {}, music: {} } });
         let ucolor = target[1].trim();
         if (ucolor.charAt(0) !== "#") return this.errorReply('El color tiene que ser un hex que comience con "#". (Ej: #ff0000)');
