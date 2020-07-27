@@ -60,9 +60,8 @@ function userColor(user) {
 module.exports = {
     badge: 'badges',
     badges: function (App) {
-    	if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        let roomId = this.room;
         let params;
         let target = this.arg.trim();
         params = target.split(',');
@@ -153,7 +152,7 @@ module.exports = {
                 this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html1, Text.mainRoom(App));
                 break;
             default:
-                this.pmreply("No se reconoce el comando.");
+                this.pmReply("No se reconoce el comando.");
         }
     },
 
@@ -320,7 +319,7 @@ module.exports = {
             if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
             let userid = Text.toId(target);
             if (!Db('switchfc').has(userid)) return this.errorReply(target + ' no ha establecido un código de amigo switch.');
-            Db.switchfc.delete(this.byIdent.id);
+            Db('switchfc').delete(userid);
             this.pmReply('El código de amigo switch ha sido borrado del bot.');
         }
     },
@@ -501,7 +500,7 @@ module.exports = {
         Db('profile').set(this.byIdent.id, profile);
         pkmn = Text.toId(pkmn);
         let disp = '<small>~ <b>Staff de Hispano</b></small><br><br>Has establecido a tu Pokémon favorito como <psicon pokemon="' + pkmn + '">';
-            this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
+        this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
     },
 
     pokemondel: 'pokemondelete',
