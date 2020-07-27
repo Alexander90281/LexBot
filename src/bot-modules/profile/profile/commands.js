@@ -307,7 +307,7 @@ module.exports = {
         let target = this.arg.trim();
         if (!target) {
             if (!Db('switchfc').has(this.byIdent.id)) return this.errorReply('Tu código de amigo switch no está establecido.');
-            Db.switchfc.remove(this.byIdent.id);
+            Db.switchfc.delete(this.byIdent.id);
             this.pmReply('Tu código de amigo switch ha sido borrado del bot.');
         } else {
             if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
