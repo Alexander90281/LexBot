@@ -13,6 +13,8 @@ const moment = require('moment');
 const Profile = require('./profiles.js');
 const Clans = require('../../clans/clan/clan.js');
 
+const COOLDOWN = 10 * 60 * 1000;
+
 function pColor(user) {
     let color = Db('profile').get(user, { data: { title: {}, music: {} } }).color;
     if (!color) return '<font color="black">';
@@ -24,7 +26,7 @@ function showBadges(user) {
         let badges = Db('userBadges').get(Text.toId(user));
         let css = 'border:none; background:none; padding:0;';
         if (typeof badges !== 'undefined' && badges !== null) {
-            let output = '<div style="float: center; background: rgba(0 , 0 , 0 , 0.2); text-align: center; border-radius: 8px; box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.4) inset; margin: 0px 60px;">';
+            let output = '<div style="float: center; background: rgba(255, 255, 255, 0.6); text-align: center; border-radius: 8px; box-shadow: 0px 0px 5px rgba(0, 0, 0, 0.5) inset; margin: 0px 60px;">';
             output += ' <center><table style="' + css + '"> <tr>';
             for (let i in badges) {
                 if (i !== 0 && i % 10 === 0) output += '</tr> <tr>';
@@ -38,7 +40,7 @@ function showBadges(user) {
 }
 
 function badgeImg(name, img) {
-    return '<img src="' + img + '" title="' + name + '" height="32" width="32">';
+    return '<img src="' + img + '" title="' + name + '" height="16" width="16">';
 }
 
 function capitalizeFirst(str) {
@@ -58,6 +60,7 @@ function userColor(user) {
 module.exports = {
     badge: 'badges',
     badges: function (App) {
+    	if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         let roomId = this.room;
         let params;
@@ -69,8 +72,8 @@ module.exports = {
                 if (!info || !badge) return this.errorReply('Uso: ' + this.token + 'badges info, [badge]');
                 if (!Db('badgeData').has(Text.toId(badge))) return this.errorReply('Esa medalla no existe. Usa ' + this.token + 'badge para ver las medallas existentes.');
                 let data = Db('badgeData').get(Text.toId(badge));
-                let disp = badgeImg(capitalizeFirst(Text.toId(badge)), data.img) + ': ' + data.desc;
-                this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, this.room);
+                let disp = badgeImg(capitalizeFirst(Text.toId(badge)), data.img) + ' <b>' + capitalizeFirst(badge) + '</b> - ' + data.desc;
+                this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
                 break;
             case 'list':
                 if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
@@ -78,10 +81,10 @@ module.exports = {
                 let html = '<table>';
                 Db('badgeData').keys().forEach(badge => {
                     let data = Db('badgeData').get(badge);
-                    html += '<tr><td>' + badgeImg(capitalizeFirst(badge), data.img) + '</td><td>' + capitalizeFirst(badge) + '</td><td>' + data.img + '<td></tr>';
+                    html += '<tr><td>' + badgeImg(capitalizeFirst(badge), data.img) + '</td><td><b>' + capitalizeFirst(badge) + '</b></td></tr>';
                 });
                 html += '</table>';
-                this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html, this.room);
+                this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html, Text.mainRoom(App));
                 break;
             case 'add':
             case 'create':
@@ -90,7 +93,6 @@ module.exports = {
                 if (!add || !badge1 || !desc || !img) return this.errorReply('Uso: ' + this.token + 'badges add, [nombre], [descripcion], [link]');
                 if (Db('badgeData').has(Text.toId(badge1))) return this.errorReply(capitalizeFirst(Text.toId(badge1)) + ' ya es una medalla.');
                 Db('badgeData').set(Text.toId(badge1), { desc: desc, img: img });
-                this.reply(this.byIdent.name + ' creó la medalla ' + capitalizeFirst(Text.toId(badge1)) + '.');
                 this.pmReply('Has creado la medalla ' + capitalizeFirst(Text.toId(badge1)) + '.');
                 break;
             case 'remove':
@@ -106,8 +108,7 @@ module.exports = {
                     if (!badges.length) return Db('userBadges').delete(curUser.userid);
                     Db('userBadges').set(curUser.userid, badges);
                 });
-                this.reply(this.byIdent.name + ' removió la medalla ' + capitalizeFirst(Text.toId(badge2)) + '.');
-                this.pmReply('La medalla ' + capitalizeFirst(Text.toId(badge2)) + ' ha sido removida.');
+                this.pmReply('Has eliminado la medalla ' + capitalizeFirst(Text.toId(badge2)) + '.');
                 break;
             case 'set':
             case 'give':
@@ -119,10 +120,9 @@ module.exports = {
                 if (badges.includes(Text.toId(badge3))) return this.errorReply(userid + ' ya tiene esa medalla.');
                 badges.push(Text.toId(badge3));
                 Db('userBadges').set(Text.toId(userid), badges);
-                this.reply(this.byIdent.name + ' otorgó la medalla ' + capitalizeFirst(Text.toId(badge3)) + ' a ' + userid + '.');
-                this.pmReply('Has dado la medalla ' + Text.toId(badge3) + ' a ' + userid);
-                let disp1 = 'Has recibido la medalla ' + Text.toId(badge3) + '!';
-                this.send('/pmuhtml ' + userid + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp1, this.room);
+                this.pmReply('Has otorgado la medalla ' + Text.toId(badge3) + ' a ' + userid + '.');
+                let disp1 = '<small>~ <b>Staff de Hispano</b></small><br><br>Has recibido la medalla <b>' + Text.toId(badge3) + '</b>, esta medalla sera visible en tu perfil de Hispano. Puedes acceder a él mediante el comando <code><b>,profile</b></code>.';
+                this.send('/pmuhtml ' + userid + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp1, Text.mainRoom(App));
                 break;
             case 'revoke':
             case 'take':
@@ -132,18 +132,17 @@ module.exports = {
                 if (!Db('userBadges').get(Text.toId(userid1), []).includes(Text.toId(badge4))) return this.errorReply(userid1 + ' no tiene esa medalla.');
                 let badges1 = Db('userBadges').get(Text.toId(userid1), []).filter(b => b !== Text.toId(badge4));
                 Db('userBadges').set(Text.toId(userid1), badges1);
-                this.reply(this.byIdent.name + ' removió la medalla ' + capitalizeFirst(Text.toId(badge4)) + ' de ' + userid1 + '.');
-                this.pmReply('Has removido la medalla ' + Text.toId(badge4) + ' de ' + userid1);
-                let disp2 = 'Has perdido la medalla ' + Text.toId(badge4) + '!';
-                this.send('/pmuhtml ' + userid1 + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp2, this.room);
+                this.pmReply('Has removido la medalla ' + Text.toId(badge4) + ' de ' + userid1 + '.');
+                let disp2 = '<small>~ <b>Staff de Hispano</b></small><br><br>Se te ha removido la medalla <b>' + Text.toId(badge4) + '</b> de tu perfil de Hispano.';
+                this.send('/pmuhtml ' + userid1 + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp2, Text.mainRoom(App));
                 break;
             case 'showcase':
             case 'case':
                 if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
                 let [showcase, userid2] = target.split(',').map(p => { return p.trim(); });
                 if (!userid2) userid2 = this.byIdent.id;
-                if (!Db('badgeData').keys().length) return this.errorReply('Actualmente no hay medallas.');
-                if (Db('userBadges').get(userid2) === undefined) return this.errorReply('No tienes ninguna medalla.');
+                if (!Db('badgeData').keys().length) return this.errorReply('Actualmente no existen medallas.');
+                if (Db('userBadges').get(userid2) === undefined) return this.errorReply('No posees ninguna medalla.');
                 if (Db('userBadges').get(userid2).length === 0) return this.errorReply('No se encontraron medallas.');
                 let html1 = '<table>';
                 Db('userBadges').get(Text.toId(userid2), []).forEach(badge => {
@@ -151,14 +150,15 @@ module.exports = {
                     html1 += '<td>' + badgeImg(capitalizeFirst(badge), data.img) + '</td>';
                 });
                 html1 += '</table>';
-                this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html1, this.room);
+                this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html1, Text.mainRoom(App));
                 break;
             default:
-                this.reply("No se reconoce el comando.");
+                this.pmreply("No se reconoce el comando.");
         }
     },
 
     devgive: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner')) return this.replyAccessDenied('update');
         let target = this.arg.trim();
@@ -170,12 +170,13 @@ module.exports = {
         let user = App.userdata.getLastSeen(devUsername);
         if (user) { user = user.name; } else { user = devUsername; }
         let disp = Profile.nameColor(user, true) + ' se le ha otorgado el status DEV.';
-        this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, this.room);
-        let display = '' + Profile.nameColor(this.byIdent.name, true) + ' te ha otorgado el status DEV.';
-        this.send('/pmuhtml ' + devUsername + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, this.room);
+        this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
+        let display = '<small>~ <b>Staff de Hispano</b></small><br><br>' + Profile.nameColor(this.byIdent.name, true) + ' te ha otorgado el status DEV.';
+        this.send('/pmuhtml ' + devUsername + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, Text.mainRoom(App));
     },
 
     devtake: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner')) return this.replyAccessDenied('update');
         let target = this.arg.trim();
@@ -187,13 +188,14 @@ module.exports = {
         let user = App.userdata.getLastSeen(devUsername);
         if (user) { user = user.name; } else { user = devUsername; }
         let disp = Profile.nameColor(user, true) + ' ha sido degradado de su status DEV.';
-        this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, this.room);
-        let display = '' + Profile.nameColor(this.byIdent.name, true) + ' te ha degradado de tu status DEV.';
-        this.send('/pmuhtml ' + devUsername + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, this.room);
+        this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
+        let display = '<small>~ <b>Staff de Hispano</b></small><br><br>' + Profile.nameColor(this.byIdent.name, true) + ' te ha removido tu status DEV.';
+        this.send('/pmuhtml ' + devUsername + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, Text.mainRoom(App));
     },
 
     devusers: 'devlist',
     devlist: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         if (!Db('devs').keys().length) return this.errorReply('Parece que no hay ningún usuario(s) con status DEV.');
         let display = [];
         Db('devs').keys().forEach(devUser => {
@@ -201,11 +203,12 @@ module.exports = {
             if (user) { user = user.name; } else { user = devUser; }
             display.push(Profile.nameColor(user, true));
         });
-        let disp = '<strong><u><font size="2"><center>DEV Users:</center></font></u></strong>' + Text.toListString(display);
-        this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, this.room);
+        let disp = '<u><b><center>Usuarios DEV:</center></b></u><br>' + Text.toListString(display);
+        this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
     },
 
     vipgive: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner')) return this.replyAccessDenied('update');
         let target = this.arg.trim();
@@ -217,12 +220,13 @@ module.exports = {
         let user = App.userdata.getLastSeen(vipUsername);
         if (user) { user = user.name; } else { user = vipUsername; }
         let disp = Profile.nameColor(vipUsername, true) + ' se le ha otorgado el status VIP.';
-        this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, this.room);
-        let display = '' + Profile.nameColor(this.byIdent.name, true) + ' te ha otorgado el status VIP.';
-        this.send('/pmuhtml ' + vipUsername + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, this.room);
+        this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
+        let display = '<small>~ <b>Staff de Hispano</b></small><br><br>' + Profile.nameColor(this.byIdent.name, true) + ' te ha otorgado el status VIP.';
+        this.send('/pmuhtml ' + vipUsername + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, Text.mainRoom(App));
     },
 
     viptake: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner')) return this.replyAccessDenied('update');
         let target = this.arg.trim();
@@ -234,13 +238,14 @@ module.exports = {
         let user = App.userdata.getLastSeen(vipUsername);
         if (user) { user = user.name; } else { user = vipUsername; }
         let disp = Profile.nameColor(user, true) + ' ha sido degradado de su status VIP.';
-        this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, this.room);
-        let display = '' + Profile.nameColor(this.byIdent.name, true) + ' te ha degradado de tu status VIP.';
-        this.send('/pmuhtml ' + vipUsername + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, this.room);
+        this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
+        let display = '<small>~ <b>Staff de Hispano</b></small><br><br>' + Profile.nameColor(this.byIdent.name, true) + ' te ha removido tu status VIP.';
+        this.send('/pmuhtml ' + vipUsername + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, Text.mainRoom(App));
     },
 
     vipusers: 'viplist',
     viplist: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         if (!Db('vips').keys().length) return this.errorReply('Parece que no hay ningún usuario(s) con status VIP.');
         let display = [];
         Db('vips').keys().forEach(vipUser => {
@@ -248,12 +253,13 @@ module.exports = {
             if (user) { user = user.name; } else { user = vipUser; }
             display.push(Profile.nameColor(user, true));
         });
-        let disp = '<strong><u><font size="2"><center>VIP Users:</center></font></u></strong>' + Text.toListString(display);
-        this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, this.room);
+        let disp = '<u><b><center>Usuarios VIP</center></u></b>' + Text.toListString(display);
+        this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
     },
 
     titleset: 'titlegive',
     titlegive: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) return this.replyAccessDenied('change');
         let target = this.arg.trim();
@@ -263,14 +269,15 @@ module.exports = {
         let profile = Db('profile').get(userid, { data: { title: {}, music: {} } });
         profile.data.title.title = titleName;
         Db('profile').set(userid, profile);
-        let disp = 'Has recibido un título personalizado de ' + Profile.nameColor(this.byIdent.name, true) + '.<br />Título: <strong>' + titleName + '</strong>';
-        this.send('/pmuhtml ' + userid + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, this.room);
-        this.restrictReply('El título "' + titleName + '" para el perfil de ' + userid + ' ha sido establecido.');
+        let disp = '<small>~ <b>Staff de Hispano</b></small><br><br>Has recibido un título personalizado de ' + Profile.nameColor(this.byIdent.name, true) + ' para tu perfil de Hispano!.<br />Título: <strong>' + titleName + '</strong>';
+        this.send('/pmuhtml ' + userid + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
+        this.restrictReply('El título personalizado "' + titleName + '" para el perfil de ' + userid + ' ha sido establecido.');
     },
 
     titledelete: 'titleremove',
     titletake: 'titleremove',
     titleremove: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) return this.replyAccessDenied('change');
         let target = this.arg.trim();
@@ -280,13 +287,13 @@ module.exports = {
         if (!(profile.data.title.title)) return this.errorReply(target + ' aún no tiene un título personalizado.');
         delete profile.data.title.title;
         Db('profile').set(userid, profile);
-        let disp = Profile.nameColor(this.byIdent.name, true) + ' ha removido tu título personalizado.';
-        this.send('/pmuhtml ' + userid + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, this.room);
-        this.restrictReply('El título personalizado y el color del título del usuario ' + target + ' fue eliminado de la memoria del bot.');
+        let disp = '<small>~ <b>Staff de Hispano</b></small><br><br>' + Profile.nameColor(this.byIdent.name, true) + ' ha removido el título personalizado de tu perfil de Hispano.';
+        this.send('/pmuhtml ' + userid + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
+        this.restrictReply('El título personalizado de ' + target + ' fue eliminado del bot.');
     },
 
-    fcswitchadd: 'fcswitchset',
-    fcswitchset: function (App) {
+    fcswitchadd: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let target = this.arg.trim();
         if (!target) return this.errorReply('Uso: ' + this.token + 'fcswitchset [friend code]');
         let fc = target;
@@ -295,14 +302,14 @@ module.exports = {
         if (isNaN(fc)) {
             return this.errorReply('El código de amigo switch solo debe contener caracteres numéricos (el SW- se añadirá automáticamente).');
         }
-        if (fc.length < 12) return this.errorReply('El código de Amigo switch debe contener 12 dígitos.');
+        if (fc.length < 12) return this.errorReply('El código de amigo switch debe contener 12 dígitos.');
         fc = `${fc.slice(0, 4)}-${fc.slice(4, 8)}-${fc.slice(8, 12)}`;
         Db('switchfc').set(this.byIdent.id, fc);
-        this.pmReply('Tu código de amigo Switch: ' + fc + ' ha sido guardado en el bot.');
+        this.pmReply('El código de amigo switch ' + fc + ' ha sido almacenado en el bot.');
     },
 
-    fcswitchremove: 'fcswitchdelete',
     fcswitchdelete: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         let target = this.arg.trim();
         if (!target) {
@@ -313,29 +320,29 @@ module.exports = {
             if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
             let userid = Text.toId(target);
             if (!Db('switchfc').has(userid)) return this.errorReply(target + ' no ha establecido un código de amigo switch.');
-            Db('switchfc').delete(userid);
-            this.pmReply('El código de amigo switch de ' + target + ' ha sido borrado del bot.');
+            Db.switchfc.delete(this.byIdent.id);
+            this.pmReply('El código de amigo switch ha sido borrado del bot.');
         }
     },
 
-    fcdsadd: 'fcdsset',
-    fcdsset: function (App) {
+    fcdadd: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let target = this.arg.trim();
         if (!target) return this.errorReply('Uso: ' + this.token + 'fcdsset [friend code]');
         let fc = target;
         fc = fc.replace(/-/g, "");
         fc = fc.replace(/ /g, "");
         if (isNaN(fc)) {
-            return this.errorReply('Tu código de amigo debe contener sólo caracteres numéricos.');
+            return this.errorReply('Tu código de amigo debe contener solo caracteres numéricos.');
         }
         if (fc.length < 12) return this.errorReply('El código de amigo debe contener 12 dígitos.');
         fc = `${fc.slice(0, 4)}-${fc.slice(4, 8)}-${fc.slice(8, 12)}`;
         Db('friendcode').set(this.byIdent.id, fc);
-        this.pmReply('Tu codigo de amigo: ' + fc + ' ha sido guardado en el bot.');
+        this.pmReply('El código de amigo ' + fc + ' ha sido almacenado en el bot.');
     },
 
-    fcdsremove: 'fcdsdelete',
-    fcdsdelete: function (App) {
+    fcdremove: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         let target = this.arg.trim();
         if (!target) {
@@ -347,12 +354,13 @@ module.exports = {
             let userid = Text.toId(target);
             if (!Db('friendcode').has(userid)) return this.errorReply(target + ' no ha establecido un código de amigo.');
             Db('friendcode').delete(userid);
-            this.pmReply('El código de amigo de ' + target + ' ha sido borrado del bot.');
+            this.pmReply('El código de amigo ha sido borrado del bot.');
         }
     },
 
     typeadd: "typeset",
     typeset: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let target = this.arg.toLowerCase().trim();
         if (!target) return this.errorReply('Uso: ' + this.token + 'typeset [type]');
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
@@ -361,14 +369,15 @@ module.exports = {
         if (types.includes(target)) {
             profile.type = target[0].toUpperCase() + target.substr(1);
             Db('profile').set(this.byIdent.id, profile);
-            this.pmReply('Has establecido tu tipo de pokémon favorito como "' + profile.type + '".');
+            this.pmReply('Has establecido tu tipo de Pokémon favorito como "' + profile.type + '".');
         } else {
-            this.errorReply('Esto no es un tipo de pokémon. Comprueba tu ortografía?');
+            this.errorReply('Esto no es un tipo de Pokémon. Verifica que hayas proporcionado bien el nombre del Pokémon.');
         }
     },
 
     typeremove: 'typedelete',
     typedelete: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
         if (!profile.type) return this.errorReply('No tienes un tipo de pokémon favorito establecido.');
         delete profile.type;
@@ -378,6 +387,7 @@ module.exports = {
 
     pcolorset: 'pcoloradd',
     pcoloradd: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.split(',');
@@ -388,12 +398,13 @@ module.exports = {
         if (color.charAt(0) !== "#") return this.errorReply('El color tiene que ser un hex que comience con "#". (Ej: #ff0000)');
         profile.color = color;
         Db('profile').set(user, profile);
-        this.restrictReply('Has establecido el color de perfil para ' + user + ' (' + color + ').');
+        this.restrictReply('Has establecido el color de perfil para ' + user + ' en ' + color + '.');
     },
 
     pcolortake: 'pcolorremove',
     pcolordelete: 'pcolorremove',
     pcolorremove: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
@@ -404,13 +415,14 @@ module.exports = {
         delete profile.color;
         Db('profile').set(userid, profile);
         let disp = Profile.nameColor(this.byIdent.name, true) + ' ha eliminado el color de tu perfil.';
-        this.send('/pmuhtml ' + userid + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, this.room);
+        this.send('/pmuhtml ' + userid + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
         this.restrictReply('Has removido el color de perfil de ' + target + '.');
     },
 
     bgset: 'setbg',
     setbackground: 'setbg',
     setbg: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
@@ -421,13 +433,14 @@ module.exports = {
         if (![".png", ".gif", ".jpg"].includes(link.slice(-4))) return this.errorReply('Los fondos deben terminar en una extensión como .png, .gif, o .jpg.');
         profile.background = link;
         Db('profile').set(userid, profile);
-        let disp = 'El fondo de este usuario se ha establecido como:<br /><img src="' + link + '" height="90" width="100">';
-        this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, this.room);
+        let disp = '<small>~ <b>Staff de Hispano</b></small><br><br>El fondo de este usuario se ha establecido como:<br /><img src="' + link + '" height="90" width="100">';
+        this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
     },
 
     deletebackground: 'deletebg',
     bgdelete: 'deletebg',
     deletebg: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
@@ -443,6 +456,7 @@ module.exports = {
     musicadd: 'musicset',
     musicgive: 'musicset',
     musicset: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
@@ -454,13 +468,14 @@ module.exports = {
         profile.data.music.link = link;
         profile.data.music.title = title;
         Db('profile').set(userid, profile);
-        let disp = 'Se ha establecido la música de perfil de ' + userid + '.<br /><acronym title="' + profile.data.music.title + '"><br /><audio src="' + profile.data.music.link + '" controls="" style="width:100%;"></audio></acronym>';
-        this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, this.room);
+        let disp = '<small>~ <b>Staff de Hispano</b></small><br><br>Se ha establecido la música de perfil de ' + userid + '.<br /><acronym title="' + profile.data.music.title + '"><br /><audio src="' + profile.data.music.link + '" controls="" style="width:100%;"></audio></acronym>';
+        this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
     },
 
     musictake: 'musicdelete',
     musicremove: 'musicdelete',
     musicdelete: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
@@ -476,6 +491,7 @@ module.exports = {
 
     pokemonadd: 'pokemonset',
     pokemonset: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let target = this.arg.trim();
         if (!target) return this.errorReply('Uso: ' + this.token + 'pokemonset [Pokemon]');
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
@@ -484,17 +500,14 @@ module.exports = {
         profile.pokemon = pkmn;
         Db('profile').set(this.byIdent.id, profile);
         pkmn = Text.toId(pkmn);
-        let disp = 'Has establecido tu Pokémon favorito a <psicon pokemon="' + pkmn + '">';
-        if (this.isPM) {
+        let disp = '<small>~ <b>Staff de Hispano</b></small><br><br>Has establecido a tu Pokémon favorito como <psicon pokemon="' + pkmn + '">';
             this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
-        } else {
-            this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, this.room);
-        }
     },
 
     pokemondel: 'pokemondelete',
     pokemonremove: 'pokemondelete',
     pokemondelete: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
         if (!profile.pokemon) return this.errorReply('No tienes un Pokémon favorito establecido.');
         delete profile.pokemon;
@@ -504,6 +517,7 @@ module.exports = {
 
     natureadd: 'natureset',
     natureset: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
         let target = this.arg.toLowerCase().trim();
         if (!target) return this.errorReply('Uso: ' + this.token + 'natureset [nature]');
@@ -520,6 +534,7 @@ module.exports = {
     naturetake: 'naturedelete',
     natureremove: 'naturedelete',
     naturedelete: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
         if (!profile.nature) return this.errorReply('No tienes una naturaleza establecida.');
         delete profile.nature;
@@ -529,6 +544,7 @@ module.exports = {
 
     genderadd: 'genderset',
     genderset: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let target = this.arg.trim();
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
         if (!target) return this.errorReply('Uso: ' + this.token + 'genderset [gender]');
@@ -543,6 +559,7 @@ module.exports = {
 
     genderremove: 'genderdelete',
     genderdelete: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
         if (!profile.gender) return this.errorReply('No tienes un género establecido.');
         delete profile.gender;
@@ -552,17 +569,19 @@ module.exports = {
 
     discordtagadd: 'discordtagset',
     discordtagset: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
         let target = this.arg.trim();
         if (!target) return this.errorReply('Uso: ' + this.token + 'discordtagset [tag]');
         if (isNaN(target.slice(-4)) || target.slice(-5, -4) !== "#") return this.errorReply('Tu Discord tag debe terminar con # y cuatro números. (Ej: Hispano#0001)');
         profile.discord = target;
         Db('profile').set(this.byIdent.id, profile);
-        this.pmReply('Tu Discord tag ha sido almacenado como "' + target + '" en nuestro sistema.');
+        this.pmReply('Tu Discord tag ha sido almacenado en el bot como "' + target + '".');
     },
 
     discordtagremove: 'discordtagdelete',
     discordtagdelete: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
         if (!profile.discord) return this.errorReply('No tienes un Discord tag establecido.');
         delete profile.discord;
@@ -572,6 +591,7 @@ module.exports = {
 
     avataradd: 'avatarset',
     avatarset: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         let target = this.arg.split(',');
         if (!target || target.length < 2) return this.errorReply('Uso: ' + this.token + 'avatarset [normal/custom], [avatar], [usuario]');
@@ -586,7 +606,7 @@ module.exports = {
             if (![".png", ".gif", ".jpg"].includes(target[1].slice(-4))) return this.errorReply('Los fondos deben terminar en una extensión como .png, .gif o .jpg.');
             profile.avatar = target[1];
             Db('profile').set(target[2], profile);
-            this.restrictReply('El Profile Avatar ha sido almacenado en nuestro sistema.');
+            this.restrictReply('El Avatar de Perfil para ' + target[2] + ' ha sido almacenado en el bot.');
         } else {
             profile.avatar = target[1];
             Db('profile').set(this.byIdent.id, profile);
@@ -596,6 +616,7 @@ module.exports = {
 
     avatarremove: 'avatardelete',
     avatardelete: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         let target = this.arg.trim();
         let name;
@@ -605,20 +626,21 @@ module.exports = {
             if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
             name = target;
             let profile = Db('profile').get(name, { data: { title: {}, music: {} } });
-            if (!profile.avatar) return this.errorReply('El usuario ' + name + ' no tiene un Profile Avatar establecido.');
+            if (!profile.avatar) return this.errorReply('El usuario ' + name + ' no tiene un Avatar de Perfil establecido.');
             delete profile.avatar;
             Db('profile').set(Text.toId(name), profile);
-            this.restrictReply('Has eliminado el Profile Avatar de ' + name + ' del bot.');
+            this.restrictReply('Has eliminado el Avatar de Perfil de ' + name + ' del bot.');
         }
         let profile = Db('profile').get(name, { data: { title: {}, music: {} } });
-        if (!profile.avatar) return this.errorReply('No tienes un Profile Avatar establecido.');
+        if (!profile.avatar) return this.errorReply('No tienes un Avatar de Perfil establecido.');
         delete profile.avatar;
         Db('profile').set(name, profile);
-        this.restrictReply('Has eliminado tu Profile Avatar del bot.');
+        this.restrictReply('Has eliminado tu Avatar de Perfil del bot.');
     },
 
     usercoloradd: 'usercolorset',
     usercolorset: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.split(',');
@@ -629,12 +651,13 @@ module.exports = {
         if (ucolor.charAt(0) !== "#") return this.errorReply('El color tiene que ser un hex que comience con "#". (Ej: #ff0000)');
         profile.ucolor = ucolor;
         Db('profile').set(Text.toId(user), profile);
-        this.restrictReply('Has establecido el color de usuario para ' + user + ' (' + ucolor + ').');
+        this.restrictReply('Has establecido el color de usuario para ' + user + ' en ' + ucolor + '.');
     },
 
     usercolortake: 'usercolorremove',
     usercolordelete: 'usercolorremove',
     usercolorremove: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
@@ -644,12 +667,14 @@ module.exports = {
         if (!profile.ucolor) return this.errorReply(target + ' no tiene un color de usuario establecido.');
         delete profile.ucolor;
         Db('profile').set(userid, profile);
-        let disp = Profile.nameColor(this.byIdent.name, true) + ' ha eliminado el color de usuario de tu perfil.';
-        this.send('/pmuhtml ' + userid + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, this.room);
-        this.restrictReply('Has removido el color usuario de ' + target + '.');
+        let disp = '<small>~ <b>Staff de Hispano</b></small><br><br>' + Profile.nameColor(this.byIdent.name, true) + ' ha eliminado el color de usuario de tu perfil de Hispano.';
+        this.send('/pmuhtml ' + userid + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
+        this.restrictReply('Has removido el color de usuario de ' + target + '.');
     },
 
+    //profile page command
     profile: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de PHBot.');
         let target = this.arg.trim();
         target = Text.toId(target);
         if (!target) target = this.byIdent.id;
@@ -661,7 +686,7 @@ module.exports = {
         let profile = Db('profile').get(userid, { data: { title: {}, music: {} } });
         let avatar;
         if (profile.avatar === undefined) {
-            avatar = 'https://play.pokemonshowdown.com/sprites/trainers/blue-gen7.png';
+            avatar = 'https://play.pokemonshowdown.com/sprites/trainers/unknown.png';
         } else {
             if ([".png", ".gif", ".jpg"].includes((profile.avatar).slice(-4))) {
                 avatar = profile.avatar;
@@ -720,9 +745,120 @@ module.exports = {
 
         let profileData = '';
         if (profile.background) {
-            profileData += '<details><summary><b>Perfil de ' + userColor(username) + '</b> <small>(Click para ver perfil)</small></summary><br><div class="profile-box"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #68a ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(64, 112, 170, 0.85)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Avatar<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Perfil<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Contacto</th><tr style="background-image: url(' + profile.background + '); background-size: 100% 130%</tr>';
+            profileData += '<br><center><strong>Perfil de ' + userColor(username) + ' en Hispano</strong></center><br><div class="profile-box"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #004888 ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(99, 155, 205 , 0.95)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Avatar<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Perfil<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Contacto</th><tr style="background-image: url(' + profile.background + '); background-size: 100% 130%</tr>';
         } else {
-            profileData += '<details><summary><b>Perfil de ' + userColor(username) + '</b> <small>(Click para ver perfil)</small></summary><br><div class="profile-box"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #68a ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(64, 112, 170, 0.85)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Avatar<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Perfil<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Contacto</th><tr style="background-color: rgba(255 , 255 , 255)></tr>';
+            profileData += '<br><center><strong>Perfil de ' + userColor(username) + ' en Hispano</strong></center><br><div class="profile-box"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #004888 ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(99, 155, 205 , 0.95)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Avatar<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Perfil<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Contacto</th><tr style="background-color: rgba(242,247,250,.98)></tr>';
+        }
+        profileData += '<tr style="border: 1px solid #aaa ; padding: 4px"><td style="border: 1px solid #aaa ; text-align: center"><img src="' + avatar + '" height="80" width="80" style="border-radius: 10px"></td>';
+        profileData += '<td style="border: 1px solid #aaa ; text-align: left"><br>';
+        profileData += '&nbsp;&nbsp;' + pColor(userid) + '<font style="font-size: 9pt"><b>Información</b>:</font></font>';
+        profileData += '<ul>' + pColor(userid) + '<font style="font-size: 9pt"><strong>Nombre</strong>:</font></font> <b><font style="font-size: 9pt">' + userColor(username) + '</font></b> ';
+        if (profile.gender) profileData += profile.gender === "M" ? '&#9794;' : '&#9792;';
+        if (Profile.isDev(userid)) profileData += ' <strong><font color="#009320"><font style="font-size: 9pt">(Developer)</font></font></strong>';
+        if (Profile.isVIP(userid)) profileData += ' <font color="#6390F0"><strong><font style="font-size: 9pt">(VIP)</font></strong></font>';
+        profileData += '<br>' + pColor(userid) + '<font style="font-size: 9pt"><strong>Rango</strong>:</font> <font style="font-size: 9pt">' + userGroup + ' ' + usersymbol + '</font></font>';
+        if (Clans.findClanFromMember(userid)) profileData += '<br>' + pColor(userid) + '<font style="font-size: 9pt"><strong>Clan</strong>:</font> <font style="font-size: 9pt">' + authority + ' de ' + clana.compname + '</font></font>';
+        profileData += '<br>' + pColor(userid) + '<font style="font-size: 9pt"><strong>Registrado</strong>:</font> <font style="font-size: 9pt">' + regdate + '</font></font>';
+        profileData += '<br>' + pColor(userid) + '<font style="font-size: 9pt"><strong>Última actividad</strong>:</font> <font style="font-size: 9pt">' + Profile.getLastSeen(userid) + '</font></font>';
+        if (Db('friendcode').has(userid) || Db('switchfc').has(userid) || profile.nature || profile.pokemon || profile.type || profile.data.music.link) {
+            profileData += '<details><summary>' + pColor(userid) + '<font style="font-size: 9pt"><strong>Más información</strong>:</font> <font style="font-size: 8pt">(click para ver)</font></font></summary>';
+            if (Db('friendcode').has(userid)) profileData += '<br>' + pColor(userid) + '<font style="font-size: 9pt"><strong>Código de Amigo</strong>:</font> <font style="font-size: 9pt">' + Db('friendcode').get(userid) + '</font></font>';
+            if (Db('switchfc').has(userid)) profileData += '<br>' + pColor(userid) + '<font style="font-size: 9pt"><strong>Código de Amigo Switch</strong>:</font> <font style="font-size: 9pt">SW-' + Db('switchfc').get(userid) + '</font></font>';
+            if (profile.nature) profileData += '<br>' + pColor(userid) + '<font style="font-size: 9pt"><strong>Naturaleza</strong>:</font> <font style="font-size: 9pt">' + profile.nature + '</font></font>';
+            if (profile.pokemon) profileData += '<br>' + pColor(userid) + '<font style="font-size: 9pt"><strong>Pokémon Favorito</strong>:</font></font> <div style="display: inline; position:relative;"><psicon pokemon="' + profile.pokemon + '"></div>';
+            if (profile.type) profileData += '<br>' + pColor(userid) + '<font style="font-size: 9pt"><strong>Tipo de Pokémon Favorito</strong>:</font></font> <img src="https://www.serebii.net/pokedex-bw/type/' + Text.toId(profile.type) + '.gif" height="12" width="32">';
+            if (profile.data.music.link) profileData += '<br>' + pColor(userid) + '<font style="font-size: 9pt"><strong>Canción Favorita</strong>:</font> <font style="font-size: 9pt">' + profile.data.music.title + '</font></font><acronym title="' + profile.data.music.title + '"><br /><audio src="' + profile.data.music.link + '" controls="" style="margin-top: 8px ; width: 90% ; border-radius: 15px ; height: 20px ; background-color: #77777785 ; padding: 1px ; box-shadow: 2px 2px 4px rgba(0 , 0 , 0 , 0.5)"></audio></acronym>';
+            profileData += '</details>';
+        }
+        profileData += '</ul>';
+        profileData += ' ' + showBadges(Text.toId(username)) + ' <br>';
+        profileData += '' + pColor(userid) + '<td style="border: 1px solid #aaa ; text-align: center"><img src="https://icon-library.com/images/what-is-the-discord-icon/what-is-the-discord-icon-26.jpg" height="30" width="30"><br><font style="font-size: 9pt">' + pColor(userid) + '<strong>Discord</strong></font></font><br>';
+        if (profile.discord) profileData += '' + pColor(userid) + '<font style="font-size: 9pt"><code><b>' + profile.discord + '</b></code></font></font><br />';
+        profileData += '</font></td></tr>';
+        profileData += '<td style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; border: 1px solid #004888 ; text-align: center ; padding: 5px ; text-align: left ; background-color: rgba(99, 155, 205 , 0.95); color: #fff" colspan="3">';
+        if (profile.data.title.title) profileData += '<center><strong><font color="#fff"><font style="font-size: 9pt"><i>' + profile.data.title.title + '</i></font></font></strong></center>';
+        profileData += '</td></tbody></table></div><br>';
+        this.send('/sendhtmlpage ' + this.byIdent.id + ', Hispano Profile, ' + profileData, Text.mainRoom(App));
+    },
+
+    //profile chat command
+    profileinfo: function (App) {
+        let timer = Db('cooldown').get(this.byIdent.id, {});
+        if (Date.now() - timer.profileinfo < COOLDOWN) return this.errorReply("Solo puedes usar este comando cada 10 minutos.");
+        if (!this.can('profile', this.room)) return this.replyAccessDenied('profile');
+        let target = this.arg.trim();
+        target = Text.toId(target);
+        if (!target) target = this.byIdent.id;
+        if (target.length > 18) return this.errorReply('Los nombres de usuario no pueden exceder los 18 caracteres..');
+        let targetUser = App.userdata.getLastSeen(target);
+        if (targetUser) { targetUser = targetUser.name; } else { targetUser = target; }
+        let username = targetUser;
+        let userid = Text.toId(target);
+        let profile = Db('profile').get(userid, { data: { title: {}, music: {} } });
+        let avatar;
+        if (profile.avatar === undefined) {
+            avatar = 'https://play.pokemonshowdown.com/sprites/trainers/unknown.png';
+        } else {
+            if ([".png", ".gif", ".jpg"].includes((profile.avatar).slice(-4))) {
+                avatar = profile.avatar;
+            } else {
+                avatar = 'https://play.pokemonshowdown.com/sprites/trainers/' + profile.avatar + '.png';
+            }
+        }
+        let rank = Profile.userSymbol(userid);
+        let userGroup;
+        switch (rank) {
+            case '#':
+                userGroup = 'Room Owner';
+                break;
+            case '@':
+                userGroup = 'Moderator';
+                break;
+            case '*':
+                userGroup = 'Bot';
+                break;
+            case '%':
+                userGroup = 'Driver';
+                break;
+            case '+':
+                userGroup = 'Voice';
+                break;
+            default:
+                userGroup = 'Regular User';
+                break;
+        }
+        let usersymbol = userGroup === 'Regular User' ? '' : '(<b>' + Profile.userSymbol(userid) + '</b>)';
+        let clan = Clans.findClanFromMember(userid);
+        let clana = Clans.getProfile(clan);
+        let authmem = Clans.authMember(clan, userid);
+        let authority;
+        switch (authmem) {
+            case 3:
+                authority = 'Líder';
+                break;
+            case 2:
+                authority = 'Sub-Líder';
+                break;
+            case 1:
+                authority = 'Oficial';
+                break;
+            default:
+                authority = 'Miembro';
+                break;
+        }
+        let regdate = '(Unregistered)';
+        Profile.regdate(userid, date => {
+            if (date) {
+                moment.locale('es');
+                regdate = moment(date).format("LL");
+            }
+        });
+
+        let profileData = '';
+        if (profile.background) {
+            profileData += '<details><summary><b>Perfil de ' + userColor(username) + '</b> <font style="font-size: 8pt">(Click para ver perfil)</font></summary><br><div class="profile-box"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #004888 ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(99 , 155 , 205 , 0.95)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Avatar<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Perfil<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Contacto</th><tr style="background-image: url(' + profile.background + '); background-size: 100% 130%</tr>';
+        } else {
+            profileData += '<details><summary><b>Perfil de ' + userColor(username) + '</b> <font style="font-size: 8pt">(Click para ver perfil)</font></summary><br><div class="profile-box"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #004888 ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(99 , 155 , 205 , 0.95)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Avatar<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Perfil<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Contacto</th><tr style="background-color: rgba(242,247,250,.98)></tr>';
         }
         profileData += '<tr style="border: 1px solid #aaa ; padding: 4px"><td style="border: 1px solid #aaa ; text-align: center"><img src="' + avatar + '" height="80" width="80" style="border-radius: 10px"></td>';
         profileData += '<td style="border: 1px solid #aaa ; text-align: left"><br>';
@@ -732,14 +868,14 @@ module.exports = {
         if (Profile.isDev(userid)) profileData += ' <strong><font color="#009320">(Developer)</font></strong>';
         if (Profile.isVIP(userid)) profileData += ' <font color="#6390F0"><strong>(VIP)</strong></font>';
         profileData += '<br>' + pColor(userid) + '<strong>Rango</strong>: ' + userGroup + ' ' + usersymbol + '</font>';
-        if (Clans.findClanFromMember(userid)) profileData += '<br>' + pColor(userid) + '<strong>Clan:</strong> ' + authority + ' de ' + clana.compname + '</font>';
+        if (Clans.findClanFromMember(userid)) profileData += '<br>' + pColor(userid) + '<strong>Clan</strong>: ' + authority + ' de ' + clana.compname + '</font>';
         profileData += '<br>' + pColor(userid) + '<strong>Registrado</strong>: ' + regdate + '</font>';
-        profileData += '<br>' + pColor(userid) + '<strong>Visto por última vez</strong>: ' + Profile.getLastSeen(userid) + '</font>';
+        profileData += '<br>' + pColor(userid) + '<strong>Última actividad</strong>: ' + Profile.getLastSeen(userid) + '</font>';
         if (Db('friendcode').has(userid) || Db('switchfc').has(userid) || profile.nature || profile.pokemon || profile.type || profile.data.music.link) {
-            profileData += '<details><summary><strong>' + pColor(userid) + 'Otros Detalles</font></strong></summary>';
+            profileData += '<details><summary>' + pColor(userid) + '<font style="font-size: 9pt"><strong>Más información</strong>:</font> <font style="font-size: 8pt">(click para ver)</font></font></summary>';
             if (Db('friendcode').has(userid)) profileData += '<br>' + pColor(userid) + '<strong>Código Amigo</strong>: ' + Db('friendcode').get(userid) + '</font>';
             if (Db('switchfc').has(userid)) profileData += '<br>' + pColor(userid) + '<strong>Código Amigo Switch</strong>: SW-' + Db('switchfc').get(userid) + '</font>';
-            if (profile.nature) profileData += '<br>' + pColor(userid) + '<strong>Naturaleza:</strong> ' + profile.nature + '</font>';
+            if (profile.nature) profileData += '<br>' + pColor(userid) + '<strong>Naturaleza</strong>: ' + profile.nature + '</font>';
             if (profile.pokemon) profileData += '<br>' + pColor(userid) + '<strong>Pokémon Favorito</strong>:</font> <div style="display: inline; position:relative;"><psicon pokemon="' + profile.pokemon + '"></div>';
             if (profile.type) profileData += '<br>' + pColor(userid) + '<strong>Tipo de Pokémon Favorito</strong>:</font> <img src="https://www.serebii.net/pokedex-bw/type/' + Text.toId(profile.type) + '.gif" height="12" width="32">';
             if (profile.data.music.link) profileData += '<br>' + pColor(userid) + '<strong>Canción Favorita</strong>: ' + profile.data.music.title + '</font><acronym title="' + profile.data.music.title + '"><br /><audio src="' + profile.data.music.link + '" controls="" style="margin-top: 8px ; width: 90% ; border-radius: 15px ; height: 20px ; background-color: #77777785 ; padding: 1px ; box-shadow: 2px 2px 4px rgba(0 , 0 , 0 , 0.5)"></audio></acronym>';
@@ -747,12 +883,25 @@ module.exports = {
         }
         profileData += '</ul>';
         profileData += ' ' + showBadges(Text.toId(username)) + ' <br>';
-        profileData += '<td style="border: 1px solid #aaa ; text-align: center">' + pColor(userid) + '';
-        if (profile.discord) profileData += '<img src="https://icon-library.com/images/what-is-the-discord-icon/what-is-the-discord-icon-26.jpg" height="30" width="30"><br><strong>Discord</strong><br>' + profile.discord + '<br />';
+        profileData += '' + pColor(userid) + '<td style="border: 1px solid #aaa ; text-align: center"><img src="https://icon-library.com/images/what-is-the-discord-icon/what-is-the-discord-icon-26.jpg" height="30" width="30"><br><font style="font-size: 9pt">' + pColor(userid) + '<strong>Discord</strong></font></font><br>';
+        if (profile.discord) profileData += '' + pColor(userid) + '<font style="font-size: 9pt"><code><b>' + profile.discord + '</b></code></font></font><br />';
         profileData += '</font></td></tr>';
-        profileData += '<td style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; border: 1px solid #68a ; text-align: center ; padding: 5px ; text-align: left ; background-color: rgba(64, 112, 170, 0.85); color: #fff" colspan="3">';
-        if (profile.data.title.title) profileData += '<center><strong><font color="#fff">' + profile.data.title.title + '</font></strong></center>';
+        profileData += '<td style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; border: 1px solid #004888 ; text-align: center ; padding: 5px ; text-align: left ; background-color: rgba(99, 155, 205 , 0.95); color: #fff" colspan="3">';
+        if (profile.data.title.title) profileData += '<center><strong><font color="#fff"><font style="font-size: 9pt"><i>' + profile.data.title.title + '</i></font></font></strong></center>';
         profileData += '</td></tbody></table></div><br></details>';
         this.send('/addhtmlbox ' + profileData, this.room);
+        timer.profileinfo = Date.now();
+        Db('cooldown').set(this.byIdent.id, timer);
     },
+
+    profilehelp: function (App) {
+        let display = "<br><center><b>Perfil & Medallas de Hispano</b></center>";
+        display += "<small><ul><li><a href='https://www.pokemonhispano.com/foro/index.php?pages/PHBot/#profile'>Comandos de Perfil</a></li>";
+        display += "<li><a href='https://www.pokemonhispano.com/foro/index.php?pages/PHBot/#badges'>Comandos de Medallas</a></li></ul></small>";
+        display += "<center><hr width='96%'></center>";
+        display += "    &nbsp;  &nbsp;<b>Créditos</b>";
+        display += "<small><ul><li><b><font color=#a631ba>AlfaStorm</font></b> – Desarrollo (código original para bot)</li>";
+        display += "<li><b><font color=#b24a58>Neon</font></b> – Contribuidor (github)</li></ul></small>";
+        this.send('/sendhtmlpage ' + this.byIdent.id + ', Profile Help, ' + display, Text.mainRoom(App));
+    }
 };
