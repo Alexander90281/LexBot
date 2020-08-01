@@ -331,7 +331,6 @@ module.exports = {
         const leaguename = league.findLeagueFromLeader(this.byIdent.name);
         if (target === '') return this.pmReply('Uso: ' + this.token + 'opengym [league]');
         if (curLeague === undefined) return this.errorReply('La liga especificada no existe.');
-
         let leaders = [];
         for (let i in curLeague.leaders) {
             leaders.push(Text.toId(curLeague.leaders[i].user));
@@ -405,8 +404,8 @@ module.exports = {
         if (leaders.length >= 3) html += '- Los líderes de gimnasio ' + leaders.slice(0, -1).join(", ") + ', y ' + leaders.slice(-1)[0] + ' están aceptando desafios.<br>';
         this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html, Text.mainRoom(App));
     },
-
-leaguehelp: function (App) {
+    
+    leaguehelp: function (App) {
         let display = "<br><center><b>Ligas de Hispano</b></center>";
         display += "<br>&nbsp;&nbsp;<b>Comandos</b>";
         display += "<br><small>";
