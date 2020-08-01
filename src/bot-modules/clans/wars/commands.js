@@ -391,7 +391,7 @@ module.exports = {
                     let targetClanB = clan.findClanFromMember(params[7]);
                     if (Text.toId(targetClanB) !== Text.toId(params[5])) return this.pmReply("El usuario " + Text.escapeHTML(params[7]) + " no pertenece al clan del que se le asigna capitan.");
                 }
-                let req = '<details><summary><b>Solicitud para creación de Guerra</b> <font style="font-size: 8pt">(Click para ver solicitud)</font></summary><br>Esta solicitud de Guerra solo es visible para <b>Driver</b> (<b>%</b>) o superior!<br>Los comandos para la creación de Guerras están disponibles <a href="https://www.pokemonhispano.com/foro/index.php?pages/PHBot/#wars">aquí</a>. <ul><li><b>Solicitante:</b> <b><span class="username">' + clan.nameColor(this.byIdent.name, true) + '</span></b></li>';
+                let req = '<details><summary><b>Solicitud para creación de Guerra</b> <font style="font-size: 8pt">(Click para ver solicitud)</font></summary><br>Esta solicitud de Guerra solo es visible para <b>Driver</b> (<b>%</b>) o superior!<br>Los comandos para la creación de Guerras están disponibles en <b>.clanshelp</b>. <ul><li><b>Solicitante:</b> <b><span class="username">' + clan.nameColor(this.byIdent.name, true) + '</span></b></li>';
                 if (params[1] === 'total') req += '<li><b>Modo</b>: Total</li>';
                 if (params[1] === 'lineups') req += '<li><b>Modo</b>: Clásica</li>';
                 req += '<li><b>Formato</b>: ' + format1 + '</li><li><b>Jugadores</b>: ' + size1 + '</li><li><b>Clanes</b>: <font color=green><b>' + params[4] + '</b></font> y <font color=green><b>' + params[5] + '</b></font></li>';
