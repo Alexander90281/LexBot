@@ -6,7 +6,6 @@
 
 'use strict';
 
-const Path = require('path');
 const Text = Tools('text');
 const Hastebin = Tools('hastebin');
 
@@ -131,12 +130,6 @@ module.exports = {
         } else {
             clanTitle = clan.compname;
         }
-        let medalsClan = '';
-        if (clan.medals) {
-            for (let u in clan.medals) {
-                medalsClan += '<img id="' + u + '" src="' + encodeURI(clan.medals[u].logo) + '" width="16" title="' + Text.escapeHTML(clan.medals[u].desc) + '" />&nbsp;&nbsp;';
-            }
-        }
         let numMembers = Object.keys(clanes.getMembers(target)).length;
         let display = '<br><center><strong>Ficha de ' + Text.escapeHTML(clanTitle) + '</strong></center><div class="fichaclan"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #A30000   ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(238, 58, 58, .95)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Logo</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">' + clan.compname + '</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Información</th></tr><tr style="border: 1px solid #aaa ; text-align: center ; padding: 4px"><td style="border: 1px solid #aaa ; text-align: center ; padding: 0px ; width: 100px ; background-color: rgba(242,247,250,.98)"><br><img src="' + encodeURI(clan.logo) + '" width="80" height="80" style="border-radius: 10px"><br><br></td><br><td style="border: 1px solid #aaa ; text-align: left ; padding: 7px 8px 8px 6px ; color: black ; background-color: rgba(242,247,250,.98)"><font style="font-size: 9pt"><b>Puntuación:</b><ul><li><b><font color=green> ' + clan.rating + '</font></b> Pr.</li></ul><b>Récord:</b><ul><li>Victorias:<b><font color=green> ' + clan.wins + '</font></b></li><li>Empates:<b> <font color=darkblue>' + clan.draws + '</font></b></li><li>Derrotas:<font color=red><b> ' + clan.losses + '</b></font></li><li>Medallas: <b>' + Text.escapeHTML(clanes.getMedalNumber(target)) + '</b></li></ul><center>' + clanes.getAllMedals(target) + '</center></font></td><td style="border: 1px solid #aaa ; text-align: center ; padding: 4px ; width: 100px ; background-color: rgba(242,247,250,.98)"><font style="font-size: 9pt"><font color=black><i class="fa fa-users fa-lg" title="Autoridades y Miembros" color=" black"></i><br><br><b>' + numMembers + '</b> Miembros<br><br><hr><br><i class="fa fa-shield fa-lg" title="Medallas y Trofeos" color=" black"></i><br><br><b>' + (clan.wins + clan.losses + clan.draws) + '</b> Guerras</font></font></td></tr><td style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; border: 1px solid #A30000   ; background-color: rgba(238, 58, 58, .95) ; text-align: center ; padding: 4px ; text-align: left; color: #fff" colspan="3"><center><i><b>"' + Text.escapeHTML(clan.lema) + '"</b></i></center></td></tbody></table><br></div>';
         this.send('/sendhtmlpage ' + this.byIdent.id + ', ' + clan.compname + ' Clan, ' + display, Text.mainRoom(App));
@@ -187,12 +180,6 @@ module.exports = {
             }
         } else {
             clanTitle = clan.compname;
-        }
-        let medalsClan = '';
-        if (clan.medals) {
-            for (let u in clan.medals) {
-                medalsClan += '<img id="' + u + '" src="' + encodeURI(clan.medals[u].logo) + '" width="16" title="' + Text.escapeHTML(clan.medals[u].desc) + '" />&nbsp;&nbsp;';
-            }
         }
         let numMembers = Object.keys(clanes.getMembers(target)).length;
         let display = '<details><summary><b>Ficha de ' + Text.escapeHTML(clanTitle) + '</b> <font style="font-size: 8pt">(Click para ver ficha)</font></summary><div class="fichaclan"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #A30000   ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(238, 58, 58, .95)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Logo</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">' + clan.compname + '</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Información</th></tr><tr style="border: 1px solid #aaa ; text-align: center ; padding: 4px"><td style="border: 1px solid #aaa ; text-align: center ; padding: 0px ; width: 100px ; background-color: rgba(242,247,250,.98)"><br><img src="' + encodeURI(clan.logo) + '" width="80" height="80" style="border-radius: 10px"><br><br></td><br><td style="border: 1px solid #aaa ; text-align: left ; padding: 7px 8px 8px 6px ; color: black ; background-color: rgba(242,247,250,.98)"><b>Puntuación:</b><ul><li><b><font color=green> ' + clan.rating + '</font></b> Pr.</li></ul><b>Récord:</b><ul><li>Victorias:<b><font color=green> ' + clan.wins + '</font></b></li><li>Empates:<b> <font color=darkblue>' + clan.draws + '</font></b></li><li>Derrotas:<font color=red><b> ' + clan.losses + '</b></font></li><li>Medallas: <b>' + Text.escapeHTML(clanes.getMedalNumber(target)) + '</b></li></ul><center>' + clanes.getAllMedals(target) + '</center></td><td style="border: 1px solid #aaa ; text-align: center ; padding: 4px ; width: 100px ; background-color: rgba(242,247,250,.98)"><font color=black><i class="fa fa-users fa-lg" title="Autoridades y Miembros" color=" black"></i><br><br><b>' + numMembers + '</b> Miembros<br><br><hr><br><i class="fa fa-shield fa-lg" title="Medallas y Trofeos" color=" black"></i><br><br><b>' + (clan.wins + clan.losses + clan.draws) + '</b> Guerras</font></td></tr><td style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; border: 1px solid #A30000   ; background-color: rgba(238, 58, 58, .95) ; text-align: center ; padding: 4px ; text-align: left; color: #fff" colspan="3"><center><i><b>"' + Text.escapeHTML(clan.lema) + '"</b></i></center></td></tbody></table><br></div></details>';
@@ -249,7 +236,6 @@ module.exports = {
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let permisionClan = null;
         let clanUser = clanes.findClanFromMember(this.byIdent.name);
-        let target = this.arg.toLowerCase().trim();
         if (clanUser) {
             let clanUserid = Text.toId(clanUser);
             let iduserwrit = Text.toId(this.byIdent.name);
@@ -345,7 +331,6 @@ module.exports = {
             let clanId = Text.toId(clanTarget);
             let userId = Text.toId(params[0]);
             let clanUserid = Text.toId(clanUser);
-            let userb = Text.toId(params[0]);
             let iduserwrit = Text.toId(this.byIdent.name);
             let perminsionValue = clanes.authMember(clanUserid, iduserwrit);
             if ((clanes.authMember(clanId, userId) > 2 && !this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) || (clanes.authMember(clanId, userId) === 2 && perminsionValue < 3 && !this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod'))) return null;
@@ -437,7 +422,6 @@ module.exports = {
         if (userData === null) return this.restrictReply("El usuario " + targetU + " no existe o no está disponible.");
 
         let clanUser = clanes.findClanFromMember(targetU);
-        let clanId = Text.toId(clanUser);
         if (!clanUser || clanUser === '' || clanUser === undefined) return this.restrictReply("El usuario no pertenece a ningún clan.");
         if (clanes.authMember(clanUser, targetU) === 3) return this.restrictReply("El usuario ya era lider de su clan.");
         clanes.clanleader(clanUser, targetU);
@@ -462,7 +446,6 @@ module.exports = {
         let clanTarget = clanes.findClanFromMember(params[0]);
         if (clanUser) {
             let clanUserid = Text.toId(clanUser);
-            let userb = Text.toId(params[0]);
             let iduserwrit = Text.toId(this.byIdent.name);
             let perminsionValue = clanes.authMember(clanUserid, iduserwrit);
             if (perminsionValue === 3 && clanTarget === clanUser) permisionClan = true;
@@ -475,7 +458,6 @@ module.exports = {
             let clanId = Text.toId(clanTarget);
             let userId = Text.toId(params[0]);
             let clanUserid = Text.toId(clanUser);
-            let userb = Text.toId(params[0]);
             let iduserwrit = Text.toId(this.byIdent.name);
             let perminsionValue = clanes.authMember(clanUserid, iduserwrit);
             if ((clanes.authMember(clanId, userId) > 2 && !this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) || (clanes.authMember(clanId, userId) === 2 && perminsionValue < 3 && !this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod'))) return null;
@@ -558,7 +540,6 @@ module.exports = {
             let clanId = Text.toId(clanTarget);
             let userId = Text.toId(params[0]);
             let clanUserid = Text.toId(clanUser);
-            let userb = Text.toId(params[0]);
             let iduserwrit = Text.toId(this.byIdent.name);
             let perminsionValue = clanes.authMember(clanUserid, iduserwrit);
             if ((clanes.authMember(clanId, userId) > 2 && !this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) || (clanes.authMember(clanId, userId) === 2 && perminsionValue < 3 && !this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod'))) return null;
@@ -577,7 +558,7 @@ module.exports = {
                 }
             }
         } else {
-            let oficialDemote = clanes.deleteOficial(params[0]);
+            clanes.deleteOficial(params[0]);
             clanes.writeClanData();
             App.logCommandAction(this);
             let display3 = "<strong>~ Administración de " + clanTarget + "</strong><br><br><b>" + clanes.nameColor(userData.name, true) + "</b> ha sido degradado de rango.";
@@ -924,7 +905,6 @@ module.exports = {
         let target = this.arg.toLowerCase().trim();
         if (!target) return this.restrictReply("Uso: " + this.token + "warlogdata clan");
         let warlogdata = clanes.warLog;
-        let warlog = clanes.getWarLogTable(target);
         if (!warlogdata || warlogdata[target] === undefined) {
             return this.pmReply("No existen datos de guerra de " + clanes.getClanName(target) + " en la base de datos del bot.");
         }
@@ -978,8 +958,7 @@ module.exports = {
                 params[5] = App.bot.formats[Text.toId(params[5])].name;
             }
         }
-        let clanA = clanes.getProfile(params[0]);
-        let clanB = clanes.getProfile(params[1]);
+        if (!clan.getProfile(params[0]) || !clan.getProfile(params[1])) return this.errorReply("Alguno de los clanes no existía.");
         let round = params[7];
         let addpoints = clanes.setWarResult(params[0], params[1], params[2], params[3], params[4], params[6]);
         clanes.logWarData(params[0], params[1], params[2], params[3], params[4], params[5], addpoints['A'], round);

@@ -7,20 +7,19 @@
 'use strict';
 
 const FileSystem = require('fs');
-const Path = require('path');
 const Text = Tools('text');
 const color = Tools('util');
-
-const war = require('../wars/war.js');
 
 const clanDataFile = 'config/clans.json';
 const warLogDataFile = 'config/warlog.json';
 
-if (!FileSystem.existsSync(clanDataFile))
+if (!FileSystem.existsSync(clanDataFile)) {
     FileSystem.writeFileSync(clanDataFile, '{}');
+}
 
-if (!FileSystem.existsSync(warLogDataFile))
+if (!FileSystem.existsSync(warLogDataFile)) {
     FileSystem.writeFileSync(warLogDataFile, '{}');
+}
 
 let clans = JSON.parse(FileSystem.readFileSync(clanDataFile).toString());
 let warLog = JSON.parse(FileSystem.readFileSync(warLogDataFile).toString());
@@ -662,8 +661,8 @@ exports.setup = function (App) {
     };
 
     exports.resetWarLog = function () {
-        warLog = {};
-        warLog = warLog;
+        warLogClear = {};
+        warLog = warLogClear;
         exports.writeWarLogData();
     };
 
