@@ -65,10 +65,11 @@ module.exports = {
         let params;
         let target = this.arg.trim();
         params = target.split(',');
+        for (let u = 0; u < params.length; u++) params[u] = params[u].trim();
         switch (Text.toId(params[0])) {
             case 'info':
-                let [info, badge] = target.split(',').map(p => { return p.trim(); });
-                if (!info || !badge) return this.errorReply('Uso: ' + this.token + 'badges info, [badge]');
+                let badge = params[1];
+                if (!badge) return this.errorReply('Uso: ' + this.token + 'badges info, [badge]');
                 if (!Db('badgeData').has(Text.toId(badge))) return this.errorReply('Esa medalla no existe. Usa ' + this.token + 'badge para ver las medallas existentes.');
                 let data = Db('badgeData').get(Text.toId(badge));
                 let disp = badgeImg(capitalizeFirst(Text.toId(badge)), data.img) + ' <b>' + capitalizeFirst(badge) + '</b> - ' + data.desc;
@@ -88,8 +89,10 @@ module.exports = {
             case 'add':
             case 'create':
                 if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
-                let [add, badge1, desc, img] = target.split(',').map(p => { return p.trim(); });
-                if (!add || !badge1 || !desc || !img) return this.errorReply('Uso: ' + this.token + 'badges add, [nombre], [descripcion], [link]');
+                let badge1 = params[1];
+                let desc = params[2];
+                let img = params[3];
+                if (!badge1 || !desc || !img) return this.errorReply('Uso: ' + this.token + 'badges add, [nombre], [descripcion], [link]');
                 if (Db('badgeData').has(Text.toId(badge1))) return this.errorReply(capitalizeFirst(Text.toId(badge1)) + ' ya es una medalla.');
                 Db('badgeData').set(Text.toId(badge1), { desc: desc, img: img });
                 this.pmReply('Has creado la medalla ' + capitalizeFirst(Text.toId(badge1)) + '.');
@@ -97,8 +100,8 @@ module.exports = {
             case 'remove':
             case 'delete':
                 if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
-                let [remove, badge2] = target.split(',').map(p => { return p.trim(); });
-                if (!remove || !badge2) return this.errorReply('Uso: ' + this.token + 'badges delete, [nombre]');
+                let badge2 = params[1];
+                if (!badge2) return this.errorReply('Uso: ' + this.token + 'badges delete, [nombre]');
                 if (!Db('badgeData').has(Text.toId(badge2))) return this.errorReply('Esa medalla no existe. Usa ' + this.token + 'badge list para ver las medallas existentes.');
                 Db('badgeData').delete(Text.toId(badge2));
                 let badgedUsers = Db('userBadges').keys().map(curUser => ({ userid: curUser, badges: Db('userBadges').get(curUser) }));
@@ -112,7 +115,8 @@ module.exports = {
             case 'set':
             case 'give':
                 if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
-                let [give, userid, badge3] = target.split(',').map(p => { return p.trim(); });
+                let userid = params[1];
+                let badge3 = params[2];
                 if (!userid || !badge3) return this.errorReply('Uso: ' + this.token + 'badges give, [usuario], [badge]');
                 if (!Db('badgeData').has(Text.toId(badge3))) return this.errorReply('Esa medalla no existe. Usa ' + this.token + 'badge list para ver las medallas existentes.');
                 let badges = Db('userBadges').get(Text.toId(userid), []);
@@ -126,8 +130,9 @@ module.exports = {
             case 'revoke':
             case 'take':
                 if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
-                let [take, userid1, badge4] = target.split(',').map(p => { return p.trim(); });
-                if (!take || !userid1 || !badge4) return this.errorReply('Uso: ' + this.token + 'badges take, [usuario], [badge]');
+                let userid1 = params[1];
+                let badge4 = params[2];
+                if (!userid1 || !badge4) return this.errorReply('Uso: ' + this.token + 'badges take, [usuario], [badge]');
                 if (!Db('userBadges').get(Text.toId(userid1), []).includes(Text.toId(badge4))) return this.errorReply(userid1 + ' no tiene esa medalla.');
                 let badges1 = Db('userBadges').get(Text.toId(userid1), []).filter(b => b !== Text.toId(badge4));
                 Db('userBadges').set(Text.toId(userid1), badges1);
@@ -138,7 +143,7 @@ module.exports = {
             case 'showcase':
             case 'case':
                 if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
-                let [showcase, userid2] = target.split(',').map(p => { return p.trim(); });
+                let userid2 = params[1];
                 if (!userid2) userid2 = this.byIdent.id;
                 if (!Db('badgeData').keys().length) return this.errorReply('Actualmente no existen medallas.');
                 if (Db('userBadges').get(userid2) === undefined) return this.errorReply('No posees ninguna medalla.');
@@ -262,8 +267,11 @@ module.exports = {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) return this.replyAccessDenied('change');
         let target = this.arg.trim();
-        let [userid, titleName] = target.split(",").map(p => { return p.trim(); });
-        if (!titleName) return this.errorReply('Uso: ' + this.token + 'titlegive [usuario], [titulo]');
+        let params = target.split(',');
+        for (let u = 0; u < params.length; u++) params[u] = params[u].trim();
+        let userid = params[0];
+        let titleName = params[1];
+        if (!userid || !titleName) return this.errorReply('Uso: ' + this.token + 'titlegive [usuario], [titulo]');
         userid = Text.toId(userid);
         let profile = Db('profile').get(userid, { data: { title: {}, music: {} } });
         profile.data.title.title = titleName;
@@ -425,10 +433,12 @@ module.exports = {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
-        let [userid, link] = target.split(",").map(p => { return p.trim(); });
-        userid = Text.toId(userid);
+        let params = target.split(',');
+        for (let u = 0; u < params.length; u++) params[u] = params[u].trim();
+        let userid = Text.toId(params[0]);
+        let link = params[1];
         let profile = Db('profile').get(userid, { data: { title: {}, music: {} } });
-        if (!link) return this.errorReply('Uso: ' + this.token + 'bgset [usuario], [link]');
+        if (!userid || !link) return this.errorReply('Uso: ' + this.token + 'bgset [usuario], [link]');
         if (![".png", ".gif", ".jpg"].includes(link.slice(-4))) return this.errorReply('Los fondos deben terminar en una extensión como .png, .gif, o .jpg.');
         profile.background = link;
         Db('profile').set(userid, profile);
@@ -459,10 +469,13 @@ module.exports = {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
-        let [userid, link, title] = target.split(",").map(p => { return p.trim(); });
-        userid = Text.toId(userid);
+        let params = target.split(',');
+        for (let u = 0; u < params.length; u++) params[u] = params[u].trim();
+        let userid = Text.toId(params[0]);
+        let link = params[1];
+        let title = params[2];
         let profile = Db('profile').get(userid, { data: { title: {}, music: {} } });
-        if (!title) return this.errorReply('Uso: ' + this.token + 'musicset [usuario], [link], [titulo de cancion]');
+        if (!userid || !link || !title) return this.errorReply('Uso: ' + this.token + 'musicset [usuario], [link], [titulo de cancion]');
         if (![".mp3", ".mp4", ".m4a"].includes(link.slice(-4))) return this.errorReply('Los enlaces de música deben terminar en una extensión como .mp3, .mp4 o .m4a.');
         profile.data.music.link = link;
         profile.data.music.title = title;
@@ -897,7 +910,7 @@ module.exports = {
         let display = "<br><center><b>Perfil & Medallas de Hispano</b></center>";
         display += "<br>&nbsp;&nbsp;<b>Comandos</b>";
         display += "<br><small>";
-        display += "&nbsp;&nbsp;Como recordatorio, los comandos deben usarse directamente desde el mensaje privado de " + Text.parseUserIdent(App.bot.getBotNick()).name + ".<br>&nbsp;&nbsp;También es importante recordar que deben obviarse los corchetes a la hora de usar los comandos."
+        display += "&nbsp;&nbsp;Como recordatorio, los comandos deben usarse directamente desde el mensaje privado de " + Text.parseUserIdent(App.bot.getBotNick()).name + ".<br>&nbsp;&nbsp;También es importante recordar que deben obviarse los corchetes a la hora de usar los comandos.";
         display += "<ul><li><details><summary><b>Comandos Generales</b> <font style='font-size: 8pt'>(click para ver información)</font></summary><br><strong>&nbsp;&nbsp;Comandos Generales para el Plugin de Perfil & Medallas</strong><br><br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "profile</strong> [usuario] - muestra el perfil de un usuario.<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "profileinfo</strong> [usuario] - muestra el perfil de un usuario en el chat. (Solo Staff)<br>";

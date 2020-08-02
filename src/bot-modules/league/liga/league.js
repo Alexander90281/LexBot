@@ -13,11 +13,13 @@ const color = Tools('util');
 const LeagueDataFile = 'config/leaguesdata.json';
 const MedalDataFile = 'config/medalsdata.json';
 
-if (!FileSystem.existsSync(LeagueDataFile))
+if (!FileSystem.existsSync(LeagueDataFile)) {
     FileSystem.writeFileSync(LeagueDataFile, '{}');
+}
 
-if (!FileSystem.existsSync(MedalDataFile))
+if (!FileSystem.existsSync(MedalDataFile)) {
     FileSystem.writeFileSync(MedalDataFile, '{"data": {}, "users": {}}');
+}
 
 let league = JSON.parse(FileSystem.readFileSync(LeagueDataFile).toString());
 let medal = JSON.parse(FileSystem.readFileSync(MedalDataFile).toString());
@@ -166,7 +168,7 @@ exports.setup = function (App) {
                 if (medal.data[n].image !== undefined) {
                     img = encodeURI(medal.data[n].image);
                 } else {
-                    img = "https://i.imgur.com/BzbtesA.png"
+                    img = "https://i.imgur.com/BzbtesA.png";
                 }
                 if (medal.users[userId][n] && league[i].leaders[n].rank === "c") {
                     aux += '<img src="' + img + '" title="' + Text.escapeHTML(medal.data[n].name) + '" width="' + Text.escapeHTML(medal.data[n].width) + '" height="' + Text.escapeHTML(medal.data[n].height) + '" />&nbsp;';
@@ -198,8 +200,8 @@ exports.setup = function (App) {
 
     exports.resetMedals = function (user) {
         let userid = Text.toId(user);
-        medal.users[userid] = {};
-        medal.users[userid] = medal.users[userid];
+        let medalClear = {};
+        medal.users[userid] = medalClear;
         exports.writeMedalData();
     };
 
@@ -315,7 +317,7 @@ exports.setup = function (App) {
 
     exports.removeLeader = function (leagueId, medalId) {
         leagueId = Text.toId(leagueId);
-        medalId = Text.toId(medalId)
+        medalId = Text.toId(medalId);
         if (!league[leagueId] || !league[leagueId].leaders[medalId]) return null;
         delete league[leagueId].leaders[medalId];
         exports.writeLeagueData();
@@ -330,13 +332,13 @@ exports.setup = function (App) {
         let owner = App.userdata.getLastSeen(league[leagueId].owner);
         if (!owner || owner === null) { owner = league[leagueId].owner; } else { owner = owner.name; }
         html += '<center><font style="font-size: 9pt"><b>Dueño</b><br> ' + exports.nameColor(owner, true) + '</font></center><hr width="50%">';
-        html += '<center><font style="font-size: 9pt"><b>Campeón</b><br>'
+        html += '<center><font style="font-size: 9pt"><b>Campeón</b><br>';
         for (let i in league[leagueId].leaders) {
             if (league[leagueId].leaders[i].rank === "c") {
                 c = true;
                 let userdata = App.userdata.getLastSeen(league[leagueId].leaders[i].user);
                 if (!userdata || userdata === null) { userdata = league[leagueId].leaders[i].user; } else { userdata = userdata.name; }
-                html += exports.nameColor(userdata, true) + '&nbsp;&nbsp;'
+                html += exports.nameColor(userdata, true) + '&nbsp;&nbsp;';
                 if (medal.data[i]) medalHTML += '<img src="' + encodeURI(medal.data[i].image) + '" title="' + Text.escapeHTML(medal.data[i].name) + '" width="' + Text.escapeHTML(medal.data[i].width) + '" height="' + Text.escapeHTML(medal.data[i].height) + '" />&nbsp;';
             }
         }
@@ -348,7 +350,7 @@ exports.setup = function (App) {
                 e = true;
                 let userdata = App.userdata.getLastSeen(league[leagueId].leaders[i].user);
                 if (!userdata || userdata === null) { userdata = league[leagueId].leaders[i].user; } else { userdata = userdata.name; }
-                html += exports.nameColor(userdata, true) + '&nbsp;&nbsp;'
+                html += exports.nameColor(userdata, true) + '&nbsp;&nbsp;';
                 if (medal.data[i]) medalHTML += '<img src="' + encodeURI(medal.data[i].image) + '" title="' + Text.escapeHTML(medal.data[i].name) + '" width="' + Text.escapeHTML(medal.data[i].width) + '" height="' + Text.escapeHTML(medal.data[i].height) + '" />&nbsp;';
             }
         }
@@ -360,7 +362,7 @@ exports.setup = function (App) {
                 g = true;
                 let userdata = App.userdata.getLastSeen(league[leagueId].leaders[i].user);
                 if (!userdata || userdata === null) { userdata = league[leagueId].leaders[i].user; } else { userdata = userdata.name; }
-                html += exports.nameColor(userdata, true) + '&nbsp;&nbsp;'
+                html += exports.nameColor(userdata, true) + '&nbsp;&nbsp;';
                 if (medal.data[i]) medalHTML += '<img src="' + encodeURI(medal.data[i].image) + '" title="' + Text.escapeHTML(medal.data[i].name) + '" width="' + Text.escapeHTML(medal.data[i].width) + '" height="' + Text.escapeHTML(medal.data[i].height) + '" />&nbsp;';
             }
         }

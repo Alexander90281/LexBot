@@ -205,7 +205,7 @@ exports.toListString = function (str) {
 exports.mainRoom = function (App) {
     const room = App.config.modules.discord.mainroom;
     return room;
-}
+};
 
 /**
  * Parses Pokemon Showdown user idents
