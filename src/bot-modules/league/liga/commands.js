@@ -16,8 +16,9 @@ const COOLDOWN = 10 * 60 * 1000;
 
 module.exports = {
     medallist: function (App) {
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
-        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let disp = "<strong>~ Ligas de Hispano</strong><br><br><strong>Medallas (ID)</strong>: " + league.getAllMedals();
             this.send("/pmuhtml " + this.byIdent.name + "," + Text.parseUserIdent(App.bot.getBotNick()).id + "," + disp, Text.mainRoom(App));
         } else {
@@ -26,8 +27,9 @@ module.exports = {
     },
 
     medaldata: function (App) {
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
-        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let target = this.arg.toLowerCase().trim();
             if (!target) return this.pmReply("No has especificado ninguna medalla.");
             target = target.trim();
@@ -42,8 +44,9 @@ module.exports = {
 
     newmedal: 'addmedal',
     addmedal: function (App) {
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
-        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let target = this.arg.trim();
             if (!target) return this.pmReply("No has especificado ninguna medalla.");
             let params = target.split(',');
@@ -57,8 +60,9 @@ module.exports = {
     },
 
     deletemedal: function (App) {
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
-        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let target = this.arg.toLowerCase().trim();
             if (!target) return this.pmReply("No has especificado ninguna medalla.");
             target = target.trim();
@@ -71,8 +75,9 @@ module.exports = {
 
     medaledit: 'editmedal',
     editmedal: function (App) {
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
-        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let target = this.arg.trim();
             if (!target) return this.pmReply("No has especificado ninguna medalla.");
             let params = target.split(',');
@@ -133,7 +138,7 @@ module.exports = {
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
         //if (!this.can('show', this.room)) return this.replyAccessDenied('show');
         let target = this.arg.toLowerCase().trim();
-        let leagueId = league.findLeague(target, this.room);
+        let leagueId = league.findLeague(target, Text.mainRoom(App));
         if (!leagueId) return this.pmReply("La liga especificada no está registrada en Hispano.");
         let disp = '<br>' + league.getLeagueTable(leagueId) + '';
         this.send('/sendhtmlpage ' + this.byIdent.id + ', ' + leagueId + ' League, ' + disp, Text.mainRoom(App));
@@ -147,8 +152,9 @@ module.exports = {
     },
 
     addleague: function (App) {
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
-        if (!this.can('league', this.room)) return this.replyAccessDenied('league');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) return this.replyAccessDenied('league');
         let target = this.arg.trim();
         if (!target) return this.pmReply("No has especificado ninguna liga.");
         let params = target.split(',');
@@ -159,8 +165,9 @@ module.exports = {
     },
 
     deleteleague: function (App) {
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
-        if (!this.can('league', this.room)) return this.replyAccessDenied('league');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) return this.replyAccessDenied('league');
         let target = this.arg.toLowerCase().trim();
         if (!target) return this.pmReply("No has especificado ninguna liga.");
         target = target.trim();
@@ -170,8 +177,9 @@ module.exports = {
 
     eleague: 'editleague',
     editleague: function (App) {
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
-        if (!this.can('league', this.room)) return this.replyAccessDenied('league');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) return this.replyAccessDenied('league');
         let target = this.arg.trim();
         if (!target) return this.pmReply("No has especificado ninguna liga.");
         let params = target.split(',');
@@ -183,8 +191,9 @@ module.exports = {
     },
 
     setgymleader: function (App) {
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
-        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let target = this.arg.trim();
             if (!target) return this.pmReply('Uso: ' + this.token + 'setgymleader [id-league], [user], [id-medal]');
             let params = target.split(',');
@@ -192,7 +201,7 @@ module.exports = {
             if (!params || params.length < 3) return this.pmReply("Uso: " + this.token + "setgymleader [id-league], [user], [id-medal]");
             let userstat = App.userdata.getLastSeen(params[1]);
             if (!userstat || userstat === null) this.pmReply('Advertencia: ' + params[1] + ' está desconectado.');
-            if (league.addLeader(params[0], params[1], 'g', params[2])) return this.pmReply('Usuario ' + params[1] + ' asignado en el puesto correspondiente.');
+            if (league.addLeader(params[0], params[1], 'g', params[2])) return this.pmReply('Usuario ' + userstat.name + ' asignado en el puesto correspondiente.');
             this.pmReply("Alguno de los datos no es correcto.");
         } else {
             return this.errorReply("No tienes acceso a este comando.");
@@ -200,16 +209,17 @@ module.exports = {
     },
 
     setelite: function (App) {
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
-        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let target = this.arg.trim();
             if (!target) return this.pmReply('Uso: ' + this.token + 'setelite [id-league], [user], [id-medal]');
             let params = target.split(',');
             for (let u = 0; u < params.length; u++) params[u] = params[u].trim();
             if (!params || params.length < 3) return this.pmReply("Uso: " + this.token + "setelite [id-league], [user], [id-medal]");
             let userstat = App.userdata.getLastSeen(params[1]);
-            if (!userstat || userstat === null) this.pmReply('Advertencia: ' + userstat.name + ' está desconectado.');
-            if (league.addLeader(params[0], params[1], 'e', params[2])) return this.pmReply('Usuario ' + params[1] + ' asignado en el puesto correspondiente.');
+            if (!userstat || userstat === null) this.pmReply('Advertencia: ' + params[1] + ' está desconectado.');
+            if (league.addLeader(params[0], params[1], 'e', params[2])) return this.pmReply('Usuario ' + userstat.name + ' asignado en el puesto correspondiente.');
             this.pmReply("Alguno de los datos no es correcto.");
         } else {
             return this.errorReply("No tienes acceso a este comando.");
@@ -217,16 +227,17 @@ module.exports = {
     },
 
     setchamp: function (App) {
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
-        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let target = this.arg.trim();
             if (!target) return this.pmReply('Uso: ' + this.token + 'setcampeon [id-league], [user], [id-medal]');
             let params = target.split(',');
             for (let u = 0; u < params.length; u++) params[u] = params[u].trim();
             if (!params || params.length < 3) return this.pmReply("Uso: " + this.token + "setcampeon [id-league], [user], [id-medal]");
             let userstat = App.userdata.getLastSeen(params[1]);
-            if (!userstat || userstat === null) this.pmReply('Advertencia: ' + userstat.name + ' está desconectado.');
-            if (league.addLeader(params[0], params[1], 'c', params[2])) return this.pmReply('Usuario ' + params[1] + ' asignado en el puesto correspondiente.');
+            if (!userstat || userstat === null) this.pmReply('Advertencia: ' + params[1] + ' está desconectado.');
+            if (league.addLeader(params[0], params[1], 'c', params[2])) return this.pmReply('Usuario ' + userstat.name + ' asignado en el puesto correspondiente.');
             this.pmReply("Alguno de los datos no es correcto.");
         } else {
             return this.errorReply("No tienes acceso a este comando.");
@@ -234,8 +245,9 @@ module.exports = {
     },
 
     removeleaguemember: function (App) {
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
-        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let target = this.arg.trim();
             if (!target) return this.pmReply('Uso: ' + this.token + 'removegymleader [id-league], [id-medal]');
             let params = target.split(',');
@@ -251,6 +263,7 @@ module.exports = {
     givemedal: 'darmedalla',
     concedemedal: 'darmedalla',
     darmedalla: function (App) {
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
         let target = this.arg.trim();
         if (!target) return this.pmReply('Uso: ' + this.token + 'darmedalla [user]');
@@ -271,9 +284,9 @@ module.exports = {
             this.send('/modnote ' + disp3, Text.mainRoom(App));
             return;
         } else if (params.length > 1) {
-            if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.can('league', this.room)) return this.replyAccessDenied('league');
+            if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) return this.replyAccessDenied('league');
             let userT = App.userdata.getLastSeen(params[0]);
-            if (!userT || userT === null) return this.pmReply('El usuario ' + userT.name + ' no existe o no está disponible.');
+            if (!userT || userT === null) return this.pmReply('El usuario ' + params[0] + ' no existe o no está disponible.');
             if (!league.giveMedal(params[1], params[0])) return this.pmReply('El usuario ya poseía dicha medalla o el Id es incorrecto.');
             return this.pmReply('Medalla ' + league.getMedalData(params[1]).name + ' entregada a ' + userT.name + '.');
         }
@@ -282,27 +295,29 @@ module.exports = {
 
     takemedal: 'quitarmedalla',
     quitarmedalla: function (App) {
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
         let target = this.arg.trim();
         if (!target) return this.pmReply('Uso: ' + this.token + 'quitarmedalla [user], (id)');
         let params = target.split(',');
         if (params.length === 1) {
             let userT = App.userdata.getLastSeen(params[0]);
-            if (!userT || userT === null) return this.pmReply('El usuario ' + userT.name + ' no existe o no está disponible.');
+            if (!userT || userT === null) return this.pmReply('El usuario ' + params[0] + ' no existe o no está disponible.');
             let leagueid = league.findLeagueFromLeader(this.byIdent.name);
             let medalId = league.findMedal(this.byIdent.name, leagueid);
             if (!medalId) return this.pmReply('No estas registrado como miembro de la liga.');
             if (!league.removeMedal(medalId, params[0])) return this.pmReply('El usuario no poseía la medalla que intentas remover.');
             let disp = '<strong>~ Ligas de Hispano</strong><br><br><b>' + league.nameColor(this.byIdent.name) + '</b> te ha retirado su medalla.';
-            this.send('/pmuhtml ' +  userT.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
-            let disp2 = '<strong>~ Ligas de Hispano</strong><br><br>Has retirado tu medalla a <b>' +  league.nameColor(userT.name) + '</b>.';
+            this.send('/pmuhtml ' + userT.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
+            let disp2 = '<strong>~ Ligas de Hispano</strong><br><br>Has retirado tu medalla a <b>' + league.nameColor(userT.name) + '</b>.';
             this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp2, Text.mainRoom(App));
-            let disp3 = this.byIdent.name + " ha retirado su medalla a " +  userT.name + '.';
+            let disp3 = this.byIdent.name + " ha retirado su medalla a " + userT.name + '.';
             this.send('/modnote ' + disp3, Text.mainRoom(App));
             return;
         } else if (params.length > 1) {
-            if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.can('league', this.room)) return this.replyAccessDenied('league');
+            if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) return this.replyAccessDenied('league');
             let userT = App.userdata.getLastSeen(params[0]);
+            if (!userT || userT === null) return this.pmReply('El usuario ' + params[0] + ' no existe o no está disponible.');
             if (!league.removeMedal(params[1], params[0])) return this.pmReply('El usuario no poseía dicha medalla o el Id es incorrecto.');
             return this.pmReply('Medalla ' + league.getMedalData(params[1]).name + ' retirada a ' + userT.name + '.');
         }
@@ -317,7 +332,7 @@ module.exports = {
         league.resetMedals(target);
         this.restrictReply('Has quitado todas las medallas de ' + target + '.');
         let display = "Medallas de " + target + " removidas por " + this.byIdent.name + ".";
-        this.send('/modnote ' + display, this.room);
+        this.send('/modnote ' + display, Text.mainRoom(App));
     },
 
     opengym: function (App) {
@@ -337,9 +352,7 @@ module.exports = {
         }
         if (!leaders.includes(this.byIdent.id)) return this.errorReply('No tienes la autoridad para usar este comando.');
         if (openGym !== undefined && openGym[userid]) return this.errorReply('Ya anunciaste que tu gimnasio está buscando retadores.');
-        const medal = league.findMedal(userid, target);
-        const medalData = league.getMedalData(medal);
-        let html = '[<b>Liga ' + leaguename.toUpperCase() +  '</b>] <span class="username">' + league.nameColor(this.byIdent.name, true) + '</span> está aceptando retos de entrenadores!';
+        let html = '[<b>Liga ' + leaguename.toUpperCase() + '</b>] <span class="username">' + league.nameColor(this.byIdent.name, true) + '</span> está aceptando retos de entrenadores!';
         this.send('/addhtmlbox ' + html, Text.mainRoom(App));
         openGym[userid] = true;
         timer.opengym = Date.now();
@@ -361,14 +374,15 @@ module.exports = {
         }
         if (!leaders.includes(userid)) return this.errorReply('No tienes la autoridad para usar este comando.');
         if (openGym === undefined || openGym[userid] === undefined) return this.errorReply('No tienes tu gimnasio abierto ahora mismo.');
-        let html = '[<b>Liga ' + leaguename.toUpperCase() +  '</b>] <span class="username">' + league.nameColor(this.byIdent.name, true) + '</span> ya no está aceptando desafios.';
+        let html = '[<b>Liga ' + leaguename.toUpperCase() + '</b>] <span class="username">' + league.nameColor(this.byIdent.name, true) + '</span> ya no está aceptando desafios.';
         this.send('/addhtmlbox ' + html, Text.mainRoom(App));
         delete openGym[userid];
     },
 
     forceclosegym: function (App) {
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
-        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.can('league', this.room)) {
+        if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let target = this.arg.trim();
             if (!target) return this.pmReply('Uso: ' + this.token + 'forceclosegym [league], [usuario]');
             let params = target.split(',');
@@ -404,7 +418,7 @@ module.exports = {
         if (leaders.length >= 3) html += '- Los líderes de gimnasio ' + leaders.slice(0, -1).join(", ") + ', y ' + leaders.slice(-1)[0] + ' están aceptando desafios.<br>';
         this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html, Text.mainRoom(App));
     },
-    
+
     leaguehelp: function (App) {
         let display = "<br><center><b>Ligas de Hispano</b></center>";
         display += "<br>&nbsp;&nbsp;<b>Comandos</b>";

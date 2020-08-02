@@ -892,7 +892,7 @@ module.exports = {
         timer.profileinfo = Date.now();
         Db('cooldown').set(this.byIdent.id, timer);
     },
-    
+
     profilehelp: function (App) {
         let display = "<br><center><b>Perfil & Medallas de Hispano</b></center>";
         display += "<br>&nbsp;&nbsp;<b>Comandos</b>";
