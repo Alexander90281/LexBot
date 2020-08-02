@@ -136,7 +136,7 @@ function hashColor(name) {
 	let rgb = hslToRgb(H, S, L);
 	colorCache[name] = "#" + rgbToHex(rgb.r, rgb.g, rgb.b);
 	return colorCache[name];
-};
+}
 exports.hashColor = hashColor;
 
 function hslToRgb(h, s, l) {
