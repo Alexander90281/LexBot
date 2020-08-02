@@ -1,4 +1,4 @@
-/**	
+/**
  * Commands File: Custom War System
  * Made by: AlfaStorm
  * Original for server: Ecuacion

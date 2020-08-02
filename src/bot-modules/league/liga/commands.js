@@ -95,7 +95,6 @@ module.exports = {
     medallas: function (App) {
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + 't.');
         //if (!this.can('show', this.room)) return this.replyAccessDenied('show');
-        let autoData = null;
         let targetUser = Text.toId(this.byIdent.name);
         let target = this.arg.toLowerCase().trim();
         if (target) targetUser = Text.toId(target);
@@ -115,7 +114,6 @@ module.exports = {
     medallaliga: function (App) {
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         //if (!this.can('show', this.room)) return this.replyAccessDenied('show');
-        let autoData = null;
         let targetUser = Text.toId(this.byIdent.name);
         let target = this.arg.toLowerCase().trim();
         if (target) targetUser = Text.toId(target);
@@ -423,7 +421,7 @@ module.exports = {
         let display = "<br><center><b>Ligas de Hispano</b></center>";
         display += "<br>&nbsp;&nbsp;<b>Comandos</b>";
         display += "<br><small>";
-        display += "&nbsp;&nbsp;Como recordatorio, los comandos deben usarse directamente desde el mensaje privado de " + Text.parseUserIdent(App.bot.getBotNick()).name + ".<br>&nbsp;&nbsp;También es importante recordar que deben obviarse los corchetes a la hora de usar los comandos."
+        display += "&nbsp;&nbsp;Como recordatorio, los comandos deben usarse directamente desde el mensaje privado de " + Text.parseUserIdent(App.bot.getBotNick()).name + ".<br>&nbsp;&nbsp;También es importante recordar que deben obviarse los corchetes a la hora de usar los comandos.";
         display += "<ul><li><details><summary><b>Comandos Generales</b> <font style='font-size: 8pt'>(click para ver información)</font></summary><br><strong>&nbsp;&nbsp;Comandos Generales para el Plugin de Ligas</strong><br><br>";
         display += "(<b>*</b>) Pueden requerir permisos de <b>Líder</b>, <b>Elite</b> o <b>Campeón</b> de Liga.<br><br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "medals</strong> [usuario] - muestra las medallas con las que cuenta un usuario.<br>";

@@ -5,7 +5,6 @@
 
 'use strict';
 
-const Text = Tools('text');
 const Discord = require('discord.js');
 let client = new Discord.Client();
 
@@ -46,8 +45,6 @@ exports.setup = function (App) {
     };
 
     const DiscordMod = new DiscordModule();
-
-    const updates = DiscordMod.updates;
 
     if (App.config.modules.discord.enabled) {
         DiscordMod.createApp();

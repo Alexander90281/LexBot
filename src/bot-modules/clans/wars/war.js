@@ -17,8 +17,9 @@ function capitalizeFirst(str) {
 }
 
 const warDataFile = 'config/wars.json';
-if (!FileSystem.existsSync(warDataFile))
+if (!FileSystem.existsSync(warDataFile)) {
     FileSystem.writeFileSync(warDataFile, '{}');
+}
 
 let wars = JSON.parse(FileSystem.readFileSync(warDataFile).toString());
 
@@ -125,7 +126,7 @@ exports.setup = function (App) {
             membersB = wars[roomId].size - registeredB.length;
         }
         return membersA + membersB;
-    }
+    };
 
     exports.getAvailableMembers = function (avaliableMembers) {
         if (!avaliableMembers) return null;
@@ -169,8 +170,8 @@ exports.setup = function (App) {
     };
 
     exports.resetWars = function () {
-        wars = {};
-        wars = wars;
+        let warsClear = {};
+        wars = warsClear;
         exports.writeWarData();
     };
 
@@ -232,8 +233,6 @@ exports.setup = function (App) {
     exports.joinable = function (room, user) {
         let roomId = Text.toId(room);
         let userId = Text.toId(user);
-        let playersA = wars[roomId].teamAMembers;
-        let playersB = wars[roomId].teamBMembers;
         if (wars[roomId].teamAMembers[userId] || wars[roomId].teamBMembers[userId]) return null;
         return true;
     };
@@ -418,7 +417,7 @@ exports.setup = function (App) {
             return;
         }
         return null;
-    }
+    };
 
     exports.autoEnd = function (room) {
         let roomId = Text.toId(room);
@@ -436,9 +435,7 @@ exports.setup = function (App) {
             }
         }
         if (wars[roomId].type === 'total') {
-            for (let f in wars[roomId].byes) {
-                ++nByes;
-            }
+            ++nByes;
             if (scoreA === 0 || scoreB === 0) {
                 if (scoreA === 0) {
                     if (Text.toId(wars[roomId].teamWithByes) === Text.toId(wars[roomId].teamA)) {
@@ -476,7 +473,6 @@ exports.setup = function (App) {
         //raw of end
         let addpoints = clans.setWarResult(wars[roomId].teamA, wars[roomId].teamB, scoreA, scoreB, wars[roomId].type, wars[roomId].size);
         let htmlEndTour = '';
-        let points;
         if (scoreA > scoreB) {
             if (wars[roomId].custom === true) return exports.isCustomWar(roomId, wars[roomId].teamB, wars[roomId].teamA, scoreA, scoreB, true);
             htmlEndTour = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><font size=3><strong><font color=green>' + wars[roomId].teamA + '</font>&nbsp;&nbsp;&nbsp;&nbsp; ' + scoreA + ' &nbsp;&nbsp;&nbsp;&nbsp; - &nbsp;&nbsp;&nbsp;&nbsp; ' + scoreB + ' &nbsp;&nbsp;&nbsp;&nbsp;<font color=red>' + wars[roomId].teamB + '</font></strong></font></center><hr><br><center>¡<b>' + wars[roomId].teamA + '</b> ha obtenido la <b><font color=green>Victoria</font></b> en la <b>Guerra ' + wars[roomId].format + '</b>!</center><br><center>Prestigio ganado por <b>' + wars[roomId].teamA + '</b>: <font color=green>+<b>' + addpoints['A'] + '</b></font> | Prestigio perdido por <b>' + wars[roomId].teamB + '</b>: <font color=red><b>' + addpoints['B'] + '</b></font></center><br><hr></div><br><strong>La guerra ha terminado!</strong> Usa el comando <b>,war request</b> para solicitar otra.<br><br>';

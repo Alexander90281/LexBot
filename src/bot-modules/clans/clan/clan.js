@@ -54,35 +54,31 @@ exports.setup = function (App) {
         if (Text.toId(order) === 'puntos' || Text.toId(order) === 'rank') {
             let actualRank = -1;
             let actualclanId = null;
-            for (let j in clanIds) {
-                for (let f in clanIds) {
-                    if (clans[clanIds[f]].rating > actualRank && !returnData[clanIds[f]]) {
-                        actualRank = clans[clanIds[f]].rating;
-                        actualclanId = clanIds[f];
-                    }
+            for (let f in clanIds) {
+                if (clans[clanIds[f]].rating > actualRank && !returnData[clanIds[f]]) {
+                    actualRank = clans[clanIds[f]].rating;
+                    actualclanId = clanIds[f];
                 }
-                if (actualclanId) {
-                    returnData[actualclanId] = 1;
-                    actualclanId = null;
-                    actualRank = -1;
-                }
+            }
+            if (actualclanId) {
+                returnData[actualclanId] = 1;
+                actualclanId = null;
+                actualRank = -1;
             }
             return returnData;
         } else if (Text.toId(order) === 'members' || Text.toId(order) === 'miembros') {
             let actualMembers = -1;
             let actualclanId = null;
-            for (let j in clanIds) {
-                for (let f in clanIds) {
-                    if (exports.getMembers(clanIds[f]).length > actualMembers && !returnData[clanIds[f]]) {
-                        actualMembers = exports.getMembers(clanIds[f]).length;
-                        actualclanId = clanIds[f];
-                    }
+            for (let f in clanIds) {
+                if (exports.getMembers(clanIds[f]).length > actualMembers && !returnData[clanIds[f]]) {
+                    actualMembers = exports.getMembers(clanIds[f]).length;
+                    actualclanId = clanIds[f];
                 }
-                if (actualclanId) {
-                    returnData[actualclanId] = 1;
-                    actualclanId = null;
-                    actualMembers = -1;
-                }
+            }
+            if (actualclanId) {
+                returnData[actualclanId] = 1;
+                actualclanId = null;
+                actualMembers = -1;
             }
             return returnData;
         } else {
@@ -661,7 +657,7 @@ exports.setup = function (App) {
     };
 
     exports.resetWarLog = function () {
-        warLogClear = {};
+        let warLogClear = {};
         warLog = warLogClear;
         exports.writeWarLogData();
     };

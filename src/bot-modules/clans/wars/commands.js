@@ -1,4 +1,4 @@
-/**	
+/**
  * Commands File: War System
  * Made by: AlfaStorm
  * Original for server: Ecuacion
@@ -336,7 +336,7 @@ module.exports = {
             case 'round':
                 if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
                 let display8 = wars.viewTourStatus(roomId);
-                return this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display8, this.room);
+                this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display8, this.room);
                 break;
             case 'room':
             case 'invite':
@@ -408,7 +408,7 @@ module.exports = {
                 wars.resetWars();
                 this.restrictReply(this.byIdent.name + " ha borrado todas la guerras del Bot.");
                 let display9 = "Datos de guerras reinicido por " + this.byIdent.name + ".";
-                return this.send('/modnote ' + display9, this.room);
+                this.send('/modnote ' + display9, this.room);
                 break;
             default:
                 this.reply("No se reconoce el comando. Verifica que este bien escrito.");

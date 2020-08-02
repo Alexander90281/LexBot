@@ -958,7 +958,7 @@ module.exports = {
                 params[5] = App.bot.formats[Text.toId(params[5])].name;
             }
         }
-        if (!clan.getProfile(params[0]) || !clan.getProfile(params[1])) return this.errorReply("Alguno de los clanes no existía.");
+        if (!clanes.getProfile(params[0]) || !clanes.getProfile(params[1])) return this.errorReply("Alguno de los clanes no existía.");
         let round = params[7];
         let addpoints = clanes.setWarResult(params[0], params[1], params[2], params[3], params[4], params[6]);
         clanes.logWarData(params[0], params[1], params[2], params[3], params[4], params[5], addpoints['A'], round);
@@ -974,7 +974,7 @@ module.exports = {
         let display = "<br><center><b>Clanes & Guerras de Hispano</b></center>";
         display += "<br>&nbsp;&nbsp;<b>Comandos</b>";
         display += "<br><small>";
-        display += "&nbsp;&nbsp;Como recordatorio, los comandos deben usarse directamente desde el mensaje privado de " + Text.parseUserIdent(App.bot.getBotNick()).name + ".<br>&nbsp;&nbsp;También es importante recordar que deben obviarse los corchetes a la hora de usar los comandos."
+        display += "&nbsp;&nbsp;Como recordatorio, los comandos deben usarse directamente desde el mensaje privado de " + Text.parseUserIdent(App.bot.getBotNick()).name + ".<br>&nbsp;&nbsp;También es importante recordar que deben obviarse los corchetes a la hora de usar los comandos.";
         display += "<ul><li><details><summary><b>Comandos Generales</b> <font style='font-size: 8pt'>(click para ver información)</font></summary><br><strong>&nbsp;&nbsp;Comandos Generales para el Plugin de Clanes & Guerras</strong><br><br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "clans rank</strong> - muestra el ranking de clanes.<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "clanslb rank</strong> - muestra el ranking de clanes en el chat. (Solo Staff)<br>";
