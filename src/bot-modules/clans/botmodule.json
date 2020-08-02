@@ -4,6 +4,7 @@
   "main": "main.js",
   "commands": [
     "wars/commands.js",
+    "wars/customwar.js",
     "clan/commands.js"
   ],
   "permissions": {
