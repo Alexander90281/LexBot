@@ -60,7 +60,7 @@ function userColor(user) {
 module.exports = {
     badge: 'badges',
     badges: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         let params;
         let target = this.arg.trim();
@@ -157,7 +157,7 @@ module.exports = {
     },
 
     devgive: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner')) return this.replyAccessDenied('update');
         let target = this.arg.trim();
@@ -175,7 +175,7 @@ module.exports = {
     },
 
     devtake: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner')) return this.replyAccessDenied('update');
         let target = this.arg.trim();
@@ -194,7 +194,7 @@ module.exports = {
 
     devusers: 'devlist',
     devlist: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!Db('devs').keys().length) return this.errorReply('Parece que no hay ningún usuario(s) con status DEV.');
         let display = [];
         Db('devs').keys().forEach(devUser => {
@@ -207,7 +207,7 @@ module.exports = {
     },
 
     /*vipgive: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner')) return this.replyAccessDenied('update');
         let target = this.arg.trim();
@@ -225,7 +225,7 @@ module.exports = {
     },
 
     viptake: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner')) return this.replyAccessDenied('update');
         let target = this.arg.trim();
@@ -244,7 +244,7 @@ module.exports = {
 
     vipusers: 'viplist',
     viplist: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!Db('vips').keys().length) return this.errorReply('Parece que no hay ningún usuario(s) con status VIP.');
         let display = [];
         Db('vips').keys().forEach(vipUser => {
@@ -258,7 +258,7 @@ module.exports = {
 
     titleset: 'titlegive',
     titlegive: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) return this.replyAccessDenied('change');
         let target = this.arg.trim();
@@ -276,7 +276,7 @@ module.exports = {
     titledelete: 'titleremove',
     titletake: 'titleremove',
     titleremove: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) return this.replyAccessDenied('change');
         let target = this.arg.trim();
@@ -292,7 +292,7 @@ module.exports = {
     },
 
     fcswitchadd: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let target = this.arg.trim();
         if (!target) return this.errorReply('Uso: ' + this.token + 'fcswitchadd [friend code]');
         let fc = target;
@@ -308,7 +308,7 @@ module.exports = {
     },
 
     fcswitchdelete: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         let target = this.arg.trim();
         if (!target) {
@@ -325,7 +325,7 @@ module.exports = {
     },
 
     fcdsadd: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let target = this.arg.trim();
         if (!target) return this.errorReply('Uso: ' + this.token + 'fcdsadd [friend code]');
         let fc = target;
@@ -341,7 +341,7 @@ module.exports = {
     },
 
     fcdsremove: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         let target = this.arg.trim();
         if (!target) {
@@ -359,7 +359,7 @@ module.exports = {
 
     typeadd: "typeset",
     typeset: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let target = this.arg.toLowerCase().trim();
         if (!target) return this.errorReply('Uso: ' + this.token + 'typeset [type]');
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
@@ -376,7 +376,7 @@ module.exports = {
 
     typeremove: 'typedelete',
     typedelete: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
         if (!profile.type) return this.errorReply('No tienes un tipo de pokémon favorito establecido.');
         delete profile.type;
@@ -386,7 +386,7 @@ module.exports = {
 
     pcolorset: 'pcoloradd',
     pcoloradd: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.split(',');
@@ -403,7 +403,7 @@ module.exports = {
     pcolortake: 'pcolorremove',
     pcolordelete: 'pcolorremove',
     pcolorremove: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
@@ -421,7 +421,7 @@ module.exports = {
     bgset: 'setbg',
     setbackground: 'setbg',
     setbg: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
@@ -439,7 +439,7 @@ module.exports = {
     deletebackground: 'deletebg',
     bgdelete: 'deletebg',
     deletebg: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
@@ -455,7 +455,7 @@ module.exports = {
     musicadd: 'musicset',
     musicgive: 'musicset',
     musicset: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
@@ -474,7 +474,7 @@ module.exports = {
     musictake: 'musicdelete',
     musicremove: 'musicdelete',
     musicdelete: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
@@ -490,7 +490,7 @@ module.exports = {
 
     pokemonadd: 'pokemonset',
     pokemonset: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let target = this.arg.trim();
         if (!target) return this.errorReply('Uso: ' + this.token + 'pokemonset [Pokemon]');
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
@@ -506,7 +506,7 @@ module.exports = {
     pokemondel: 'pokemondelete',
     pokemonremove: 'pokemondelete',
     pokemondelete: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
         if (!profile.pokemon) return this.errorReply('No tienes un Pokémon favorito establecido.');
         delete profile.pokemon;
@@ -516,7 +516,7 @@ module.exports = {
 
     natureadd: 'natureset',
     natureset: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
         let target = this.arg.toLowerCase().trim();
         if (!target) return this.errorReply('Uso: ' + this.token + 'natureset [nature]');
@@ -533,7 +533,7 @@ module.exports = {
     naturetake: 'naturedelete',
     natureremove: 'naturedelete',
     naturedelete: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
         if (!profile.nature) return this.errorReply('No tienes una naturaleza establecida.');
         delete profile.nature;
@@ -543,7 +543,7 @@ module.exports = {
 
     /*genderadd: 'genderset',
     genderset: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let target = this.arg.trim();
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
         if (!target) return this.errorReply('Uso: ' + this.token + 'genderset [gender]');
@@ -558,7 +558,7 @@ module.exports = {
 
     genderremove: 'genderdelete',
     genderdelete: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
         if (!profile.gender) return this.errorReply('No tienes un género establecido.');
         delete profile.gender;
@@ -568,7 +568,7 @@ module.exports = {
 
     discordtagadd: 'discordtagset',
     discordtagset: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
         let target = this.arg.trim();
         if (!target) return this.errorReply('Uso: ' + this.token + 'discordtagset [tag]');
@@ -580,7 +580,7 @@ module.exports = {
 
     discordtagremove: 'discordtagdelete',
     discordtagdelete: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
         if (!profile.discord) return this.errorReply('No tienes un Discord tag establecido.');
         delete profile.discord;
@@ -590,7 +590,7 @@ module.exports = {
 
     avataradd: 'avatarset',
     avatarset: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         let target = this.arg.split(',');
         if (!target || target.length < 2) return this.errorReply('Uso: ' + this.token + 'avatarset [normal/custom], [avatar], [usuario]');
@@ -615,7 +615,7 @@ module.exports = {
 
     avatarremove: 'avatardelete',
     avatardelete: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         let target = this.arg.trim();
         let name;
@@ -639,7 +639,7 @@ module.exports = {
 
     usercoloradd: 'usercolorset',
     usercolorset: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.split(',');
@@ -656,7 +656,7 @@ module.exports = {
     usercolortake: 'usercolorremove',
     usercolordelete: 'usercolorremove',
     usercolorremove: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
@@ -673,7 +673,7 @@ module.exports = {
 
     //profile page command
     profile: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let target = this.arg.trim();
         target = Text.toId(target);
         if (!target) target = this.byIdent.id;
@@ -897,7 +897,7 @@ module.exports = {
         let display = "<br><center><b>Perfil & Medallas de Hispano</b></center>";
         display += "<br>&nbsp;&nbsp;<b>Comandos</b>";
         display += "<br><small>";
-        display += "&nbsp;&nbsp;Como recordatorio, los comandos deben usarse directamente desde el mensaje privado de " + Text.parseUserIdent(App.bot.getBotNick()).id + ".<br>&nbsp;&nbsp;También es importante recordar que deben obviarse los corchetes a la hora de usar los comandos."
+        display += "&nbsp;&nbsp;Como recordatorio, los comandos deben usarse directamente desde el mensaje privado de " + Text.parseUserIdent(App.bot.getBotNick()).name + ".<br>&nbsp;&nbsp;También es importante recordar que deben obviarse los corchetes a la hora de usar los comandos."
         display += "<ul><li><details><summary><b>Comandos Generales</b> <font style='font-size: 8pt'>(click para ver información)</font></summary><br><strong>&nbsp;&nbsp;Comandos Generales para el Plugin de Perfil & Medallas</strong><br><br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "profile</strong> [usuario] - muestra el perfil de un usuario.<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "profileinfo</strong> [usuario] - muestra el perfil de un usuario en el chat. (Solo Staff)<br>";
@@ -947,7 +947,7 @@ module.exports = {
         display += "<li><b>pokemon</b> añade un pokémon, debe suministrarse bien el nombre para que el bot lo reconozca.</li>";
         display += "<li><b>type</b> añade un tipo de pokémon, este debe ser suministrado al bot en inglés.</li>";
         display += "<li><b>nature</b> añade una naturaleza pokémon, esta debe ser suministrada al bot en inglés.</li>";
-        display += "<li><b>(Unregistered)</b> se muestra si es la primera vez que un usuario usa el comando. Al segundo uso del comando, " + Text.parseUserIdent(App.bot.getBotNick()).id + " reconoce inmediatamente su fecha de registro.</li><br>";
+        display += "<li><b>(Unregistered)</b> se muestra si es la primera vez que un usuario usa el comando. Al segundo uso del comando, " + Text.parseUserIdent(App.bot.getBotNick()).name + " reconoce inmediatamente su fecha de registro.</li><br>";
         display += "<b>EJEMPLOS:</b><br><br>";
         display += "<li>" + this.token + "discordtagadd Hispano#0001</li>";
         display += "<li>" + this.token + "pcolorset #6499FC</li>";

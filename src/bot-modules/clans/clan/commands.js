@@ -19,7 +19,7 @@ const COOLDOWN = 10 * 60 * 1000;
 module.exports = {
     //clans page command
     clans: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let clansTableTitle = "Liga de Clanes de Pokémon Hispano";
         let target = this.arg.toLowerCase().trim();
         //if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
@@ -88,7 +88,7 @@ module.exports = {
 
     //clan page command
     clan: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let autoClan = null;
         let memberClanProfile = null;
         let clanMember = "";
@@ -202,7 +202,7 @@ module.exports = {
     },
 
     clanmembers: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let autoclan = null;
         let target = this.arg.toLowerCase().trim();
         if (!target) autoclan = true;
@@ -246,7 +246,7 @@ module.exports = {
     },
 
     claninvite: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let permisionClan = null;
         let clanUser = clanes.findClanFromMember(this.byIdent.name);
         let target = this.arg.toLowerCase().trim();
@@ -275,7 +275,7 @@ module.exports = {
     },
 
     clanaccept: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let clanUser = clanes.findClanFromMember(this.byIdent.name);
         if (clanUser) {
             return this.restrictReply("Ya perteneces a un clan. No te puedes unirte a otro.");
@@ -296,7 +296,7 @@ module.exports = {
     },
 
     clanleave: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let clanUser = clanes.findClanFromMember(this.byIdent.name);
         if (!clanUser) {
             return this.restrictReply("No perteneces a ningún clan.");
@@ -318,7 +318,7 @@ module.exports = {
 
     clankick: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let permisionClan = null;
         let params = this.arg.split(',');
         if (!params) {
@@ -371,7 +371,7 @@ module.exports = {
     },
 
     claninvites: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let autoclan = null;
         let target = this.arg.toLowerCase().trim();
         if (!target) autoclan = true;
@@ -398,7 +398,7 @@ module.exports = {
 
     clanclearinvites: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let permisionClan = null;
         let clanUser = clanes.findClanFromMember(this.byIdent.name);
         let target = this.arg.toLowerCase().trim();
@@ -427,7 +427,7 @@ module.exports = {
     lider: 'leader',
     leader: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let target = this.arg.toLowerCase().trim();
         let targetU = Text.toId(target);
@@ -452,7 +452,7 @@ module.exports = {
     sublider: 'subleader',
     subleader: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let permisionClan = null;
         let params = this.arg.split(',');
         if (!params) {
@@ -495,7 +495,7 @@ module.exports = {
     oficial: 'officer',
     officer: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let permisionClan = null;
         let params = this.arg.split(',');
         if (!params) {
@@ -535,7 +535,7 @@ module.exports = {
 
     deauth: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let permisionClan = null;
         let params = this.arg.split(',');
         if (!params) {
@@ -591,7 +591,7 @@ module.exports = {
 
     call: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (params.length !== 2) return this.pmReply("Uso: " + this.token + "call clan, mensaje");
@@ -612,7 +612,7 @@ module.exports = {
 
     clancreate: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let target = this.arg.trim();
         if (target.length < 2) {
@@ -632,7 +632,7 @@ module.exports = {
 
     clandelete: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner')) return this.replyAccessDenied('modify');
         let target = this.arg.toLowerCase().trim();
         if (!clanes.clandelete(target)) {
@@ -648,7 +648,7 @@ module.exports = {
 
     addmember: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (params.length !== 2) return this.pmReply("Uso: " + this.token + "addmember clan, member");
@@ -668,7 +668,7 @@ module.exports = {
 
     removemember: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (params.length !== 2) return this.pmReply("Uso: " + this.token + "removemember clan, member");
@@ -685,7 +685,7 @@ module.exports = {
 
     setname: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (!params || params.length !== 2) return this.pmReply("Uso: " + this.token + "setname clan, titulo");
@@ -702,7 +702,7 @@ module.exports = {
 
     setlema: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner')) return this.replyAccessDenied('alter');
         let params = this.arg.split(',');
         if (!params || params.length !== 2) return this.pmReply("Uso: " + this.token + "setlema clan, lema");
@@ -719,7 +719,7 @@ module.exports = {
 
     setlogo: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner')) return this.replyAccessDenied('alter');
         let params = this.arg.split(',');
         if (!params || params.length !== 2) return this.pmReply("Uso: " + this.token + "setlogo clan, imagen");
@@ -736,7 +736,7 @@ module.exports = {
 
     setgxe: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (!params || params.length !== 4) return this.pmReply("Uso: " + this.token + "setgxe clan, wins, losses, ties");
@@ -754,7 +754,7 @@ module.exports = {
 
     setpoints: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (!params || params.length !== 2) return this.pmReply("Uso: " + this.token + "setpoints clan, puntos");
@@ -772,7 +772,7 @@ module.exports = {
 
     setmedal: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (!params || params.length !== 4) return this.pmReply("Uso: " + this.token + "setmedal clan, id, imagen, descripción");
@@ -793,7 +793,7 @@ module.exports = {
 
     removemedal: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (!params || params.length !== 2) return this.pmReply("Uso: " + this.token + "removemedal clan, id");
@@ -811,7 +811,7 @@ module.exports = {
 
     resetclanranking: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner')) return this.replyAccessDenied('alter');
         clanes.resetClansRank();
         clanes.writeClanData();
@@ -822,7 +822,7 @@ module.exports = {
     },
 
     clansdatahastebin: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!this.isExcepted()) return;
         let clandata = clanes.clans;
         let clans = clanes.getClansList();
@@ -847,7 +847,7 @@ module.exports = {
     },
 
     resetwarlog: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!this.isExcepted()) return;
         clanes.resetWarLog();
         this.restrictReply(this.byIdent.name + " ha reiniciado el Warlog.");
@@ -857,7 +857,7 @@ module.exports = {
 
     //warlog page command
     warlog: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let autoclan = null;
         let target = this.arg.toLowerCase().trim();
         if (!target) autoclan = true;
@@ -920,7 +920,7 @@ module.exports = {
 
     datawarlog: 'warlogdata',
     warlogdata: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let target = this.arg.toLowerCase().trim();
         if (!target) return this.restrictReply("Uso: " + this.token + "warlogdata clan");
         let warlogdata = clanes.warLog;
@@ -961,7 +961,7 @@ module.exports = {
     setwarresults: 'setwarresult',
     setwarresult: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('modify');
         let params = this.arg.split(',');
         if (!params || params.length !== 8) return this.pmReply("Uso: " + this.token + "setwarresult [clanA], [clanB], [puntuaciónA], [puntuaciónB], [total/lineups], [formato], [jugadores], [rondas]");
@@ -995,7 +995,7 @@ module.exports = {
         let display = "<br><center><b>Clanes & Guerras de Hispano</b></center>";
         display += "<br>&nbsp;&nbsp;<b>Comandos</b>";
         display += "<br><small>";
-        display += "&nbsp;&nbsp;Como recordatorio, los comandos deben usarse directamente desde el mensaje privado de " + Text.parseUserIdent(App.bot.getBotNick()).id + ".<br>&nbsp;&nbsp;También es importante recordar que deben obviarse los corchetes a la hora de usar los comandos."
+        display += "&nbsp;&nbsp;Como recordatorio, los comandos deben usarse directamente desde el mensaje privado de " + Text.parseUserIdent(App.bot.getBotNick()).name + ".<br>&nbsp;&nbsp;También es importante recordar que deben obviarse los corchetes a la hora de usar los comandos."
         display += "<ul><li><details><summary><b>Comandos Generales</b> <font style='font-size: 8pt'>(click para ver información)</font></summary><br><strong>&nbsp;&nbsp;Comandos Generales para el Plugin de Clanes & Guerras</strong><br><br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "clans rank</strong> - muestra el ranking de clanes.<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "clanslb rank</strong> - muestra el ranking de clanes en el chat. (Solo Staff)<br>";

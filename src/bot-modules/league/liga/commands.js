@@ -17,7 +17,7 @@ const COOLDOWN = 10 * 60 * 1000;
 module.exports = {
     medallist: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let disp = "<strong>~ Ligas de Hispano</strong><br><br><strong>Medallas (ID)</strong>: " + league.getAllMedals();
             this.send("/pmuhtml " + this.byIdent.name + "," + Text.parseUserIdent(App.bot.getBotNick()).id + "," + disp, Text.mainRoom(App));
@@ -28,7 +28,7 @@ module.exports = {
 
     medaldata: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let target = this.arg.toLowerCase().trim();
             if (!target) return this.pmReply("No has especificado ninguna medalla.");
@@ -45,7 +45,7 @@ module.exports = {
     newmedal: 'addmedal',
     addmedal: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let target = this.arg.trim();
             if (!target) return this.pmReply("No has especificado ninguna medalla.");
@@ -61,7 +61,7 @@ module.exports = {
 
     deletemedal: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let target = this.arg.toLowerCase().trim();
             if (!target) return this.pmReply("No has especificado ninguna medalla.");
@@ -76,7 +76,7 @@ module.exports = {
     medaledit: 'editmedal',
     editmedal: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let target = this.arg.trim();
             if (!target) return this.pmReply("No has especificado ninguna medalla.");
@@ -93,7 +93,7 @@ module.exports = {
 
     medals: 'medallas',
     medallas: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + 't.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + 't.');
         //if (!this.can('show', this.room)) return this.replyAccessDenied('show');
         let autoData = null;
         let targetUser = Text.toId(this.byIdent.name);
@@ -113,7 +113,7 @@ module.exports = {
 
     leaguemedal: 'medallaliga',
     medallaliga: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         //if (!this.can('show', this.room)) return this.replyAccessDenied('show');
         let autoData = null;
         let targetUser = Text.toId(this.byIdent.name);
@@ -135,7 +135,7 @@ module.exports = {
 
     league: 'liga',
     liga: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         //if (!this.can('show', this.room)) return this.replyAccessDenied('show');
         let target = this.arg.toLowerCase().trim();
         let leagueId = league.findLeague(target, Text.mainRoom(App));
@@ -145,7 +145,7 @@ module.exports = {
     },
 
     leaguelist: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         //if (!this.can('league', this.room)) return this.replyAccessDenied('league');
         let disp = "<strong>~ Ligas de Hispano</strong><br><br><strong>Ligas (ID)</strong>: " + league.getAllLeagues();
         this.send("/pmuhtml " + this.byIdent.name + "," + Text.parseUserIdent(App.bot.getBotNick()).id + "," + disp, Text.mainRoom(App));
@@ -153,7 +153,7 @@ module.exports = {
 
     addleague: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) return this.replyAccessDenied('league');
         let target = this.arg.trim();
         if (!target) return this.pmReply("No has especificado ninguna liga.");
@@ -166,7 +166,7 @@ module.exports = {
 
     deleteleague: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) return this.replyAccessDenied('league');
         let target = this.arg.toLowerCase().trim();
         if (!target) return this.pmReply("No has especificado ninguna liga.");
@@ -178,7 +178,7 @@ module.exports = {
     eleague: 'editleague',
     editleague: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) return this.replyAccessDenied('league');
         let target = this.arg.trim();
         if (!target) return this.pmReply("No has especificado ninguna liga.");
@@ -192,7 +192,7 @@ module.exports = {
 
     setgymleader: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let target = this.arg.trim();
             if (!target) return this.pmReply('Uso: ' + this.token + 'setgymleader [id-league], [user], [id-medal]');
@@ -210,7 +210,7 @@ module.exports = {
 
     setelite: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let target = this.arg.trim();
             if (!target) return this.pmReply('Uso: ' + this.token + 'setelite [id-league], [user], [id-medal]');
@@ -228,7 +228,7 @@ module.exports = {
 
     setchamp: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let target = this.arg.trim();
             if (!target) return this.pmReply('Uso: ' + this.token + 'setcampeon [id-league], [user], [id-medal]');
@@ -246,7 +246,7 @@ module.exports = {
 
     removeleaguemember: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let target = this.arg.trim();
             if (!target) return this.pmReply('Uso: ' + this.token + 'removegymleader [id-league], [id-medal]');
@@ -264,7 +264,7 @@ module.exports = {
     concedemedal: 'darmedalla',
     darmedalla: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let target = this.arg.trim();
         if (!target) return this.pmReply('Uso: ' + this.token + 'darmedalla [user]');
         let params = target.split(',');
@@ -296,7 +296,7 @@ module.exports = {
     takemedal: 'quitarmedalla',
     quitarmedalla: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let target = this.arg.trim();
         if (!target) return this.pmReply('Uso: ' + this.token + 'quitarmedalla [user], (id)');
         let params = target.split(',');
@@ -325,7 +325,7 @@ module.exports = {
     },
 
     removeallmedals: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.isExcepted()) return;
         let target = this.arg.trim();
         if (!target) return this.pmReply('Uso: ' + this.token + 'removeallmedals [user]');
@@ -338,7 +338,7 @@ module.exports = {
     opengym: function (App) {
         let timer = Db('cooldown').get(this.byIdent.id, {});
         if (Date.now() - timer.opengym < COOLDOWN) return this.errorReply("Solo puedes usar este comando cada 10 minutos.");
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let target = this.arg.trim();
         target = Text.toId(target);
         const userid = this.byIdent.id;
@@ -360,7 +360,7 @@ module.exports = {
     },
 
     closegym: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let target = this.arg.trim();
         target = Text.toId(target);
         const userid = this.byIdent.id;
@@ -381,7 +381,7 @@ module.exports = {
 
     forceclosegym: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let target = this.arg.trim();
             if (!target) return this.pmReply('Uso: ' + this.token + 'forceclosegym [league], [usuario]');
@@ -404,7 +404,7 @@ module.exports = {
     },
 
     opengymlist: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).id + '.');
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         //if (!this.can('show', this.room)) return this.replyAccessDenied('show');
         let leaders = [];
         for (let i in openGym) {
@@ -423,7 +423,7 @@ module.exports = {
         let display = "<br><center><b>Ligas de Hispano</b></center>";
         display += "<br>&nbsp;&nbsp;<b>Comandos</b>";
         display += "<br><small>";
-        display += "&nbsp;&nbsp;Como recordatorio, los comandos deben usarse directamente desde el mensaje privado de " + Text.parseUserIdent(App.bot.getBotNick()).id + ".<br>&nbsp;&nbsp;También es importante recordar que deben obviarse los corchetes a la hora de usar los comandos."
+        display += "&nbsp;&nbsp;Como recordatorio, los comandos deben usarse directamente desde el mensaje privado de " + Text.parseUserIdent(App.bot.getBotNick()).name + ".<br>&nbsp;&nbsp;También es importante recordar que deben obviarse los corchetes a la hora de usar los comandos."
         display += "<ul><li><details><summary><b>Comandos Generales</b> <font style='font-size: 8pt'>(click para ver información)</font></summary><br><strong>&nbsp;&nbsp;Comandos Generales para el Plugin de Ligas</strong><br><br>";
         display += "(<b>*</b>) Pueden requerir permisos de <b>Líder</b>, <b>Elite</b> o <b>Campeón</b> de Liga.<br><br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "medals</strong> [usuario] - muestra las medallas con las que cuenta un usuario.<br>";
