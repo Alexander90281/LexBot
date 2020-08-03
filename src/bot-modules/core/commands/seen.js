@@ -11,6 +11,7 @@ const Path = require('path');
 
 const Text = Tools('text');
 const Chat = Tools('chat');
+const Hastebin = Tools('hastebin');
 
 const Lang_File = Path.resolve(__dirname, 'seen.translations');
 const Max_Alts_No_Full = 7;
@@ -84,46 +85,68 @@ module.exports = {
 		}
 	},
 
-	alts: function (App) {
+    alts: function (App) {
         this.setLangFile(Lang_File);
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-		if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) return this.replyAccessDenied('alts');
-		let targetUser = Text.toId(this.arg);
-		let canFull = this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver');
-		if (!targetUser) {
-			this.pmReply(this.usage({ desc: this.usageTrans('user') }));
-		} else if (targetUser.length > 19) {
-			this.pmReply(this.mlt('inv'));
-		} else {
-			let userData = App.userdata.getLastSeen(targetUser);
-			let name = userData ? userData.name : targetUser;
-			let alts = App.userdata.getAlts(targetUser);
-			if (alts.length > Max_Alts_No_Full) {
-				let fullLink = "";
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) return this.replyAccessDenied('alts');
+        let targetUser = Text.toId(this.arg);
+        let canFull = this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver');
+        if (!targetUser) {
+            this.pmReply(this.usage({ desc: this.usageTrans('user') }));
+        } else if (targetUser.length > 19) {
+            this.pmReply(this.mlt('inv'));
+        } else {
+            let userData = App.userdata.getLastSeen(targetUser);
+            let name = userData ? userData.name : targetUser;
+            let alts = App.userdata.getAlts(targetUser);
+            if (alts.length > Max_Alts_No_Full) {
+                if (App.server.getControlPanelLink() !== '#') {
+                    let fullLink = "";
 
-				if (canFull) {
-					let key = App.data.temp.createTempFile(
-						"<html>" +
-						"<body><p>" +
-						this.mlt(17) + ' <b>' +
-						Text.escapeHTML(name) + '</b>:</p><p> ' +
-						Text.escapeHTML(alts.join(", ")) +
-						"</p></body>" +
-						"</html>"
-					);
+                    if (canFull) {
+                        let key = App.data.temp.createTempFile(
+                            "<html>" +
+                            "<body><p>" +
+                            this.mlt(17) + ' <b>' +
+                            Text.escapeHTML(name) + '</b>:</p><p> ' +
+                            Text.escapeHTML(alts.join(", ")) +
+                            "</p></body>" +
+                            "</html>"
+                        );
 
-					fullLink = this.mlt("seelist") + ": " + App.server.getControlPanelLink('/temp/' + key);
-				}
+                        fullLink = this.mlt("seelist") + ": " + App.server.getControlPanelLink('/temp/' + key);
+                    }
 
-				this.pmReply(this.mlt(17) + ' ' +
-					Chat.bold(name) + ': ' + alts.slice(0, Max_Alts_No_Full).join(', ').trim() +
-					", (" + (alts.length - Max_Alts_No_Full) + ' ' + this.mlt('more') + '). ' + fullLink);
-			} else if (alts.length > 0) {
-				this.pmReply(this.mlt(17) + ' ' +
-					Chat.bold(name) + ': ' + alts.join(', ').trim());
-			} else {
-				this.pmReply(this.mlt(18) + ' ' + Chat.italics(name) + '');
-			}
-		}
-	},
+                    this.pmReply(this.mlt(17) + ' ' +
+                        Chat.bold(name) + ': ' + alts.slice(0, Max_Alts_No_Full).join(', ').trim() +
+                        ", (" + (alts.length - Max_Alts_No_Full) + ' ' + this.mlt('more') + '). ' + fullLink);
+                } else {
+                    let fullLink = "";
+                    let text = "";
+
+                    if (canFull) {
+                        text += 'Cuentas alternas conocidas de ' + Text.escapeHTML(name) + ':\n' + Text.escapeHTML(alts.join(", "));
+
+                        Hastebin.upload(text, function (link, err) {
+                            if (err) {
+                                this.pmReply(this.mlt(17) + ' ' +
+                                    Chat.bold(name) + ': ' + alts.slice(0, Max_Alts_No_Full).join(', ').trim() +
+                                    ", (" + (alts.length - Max_Alts_No_Full) + ' ' + this.mlt('more') + '). ');
+                            } else {
+                                fullLink = this.mlt("seelist") + ": " + link;
+                                this.pmReply(this.mlt(17) + ' ' +
+                                    Chat.bold(name) + ': ' + alts.slice(0, Max_Alts_No_Full).join(', ').trim() +
+                                    ", (" + (alts.length - Max_Alts_No_Full) + ' ' + this.mlt('more') + '). ' + fullLink);
+                            }
+                        }.bind(this));
+                    }
+                }
+            } else if (alts.length > 0) {
+                this.pmReply(this.mlt(17) + ' ' +
+                    Chat.bold(name) + ': ' + alts.join(', ').trim());
+            } else {
+                this.pmReply(this.mlt(18) + ' ' + Chat.italics(name) + '');
+            }
+        }
+    },
 };
