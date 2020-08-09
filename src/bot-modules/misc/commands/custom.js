@@ -28,9 +28,9 @@ module.exports = {
                 m = m.trim();
                 let l = m.match(/\([^\(\)]+\)/g);
                 if (!l) return m.split('@')[0].trim();
-                else if (l.length == 2) return m.match(/\(.*?\)/)[0].substr(1).slice(0, -1);
-                else if (l.length == 1 && /\([MF]\)/.test(m)) return m.split(/\([MF]\)/)[0].trim();
-                else if (l.length == 1) return m.match(/\(.*?\)/)[0].substr(1).slice(0, -1);
+                else if (l.length === 2) return m.match(/\(.*?\)/)[0].substr(1).slice(0, -1);
+                else if (l.length === 1 && /\([MF]\)/.test(m)) return m.split(/\([MF]\)/)[0].trim();
+                else if (l.length === 1) return m.match(/\(.*?\)/)[0].substr(1).slice(0, -1);
                 else return m.split('@')[0].trim();
             }).map(m => m.toLowerCase().replace(/[^a-z0-9-]/g, '')).filter(m => pokedex[Text.toId(m)] || pokedex[m.split('-')[0]]).map(m => pokedex[Text.toId(m)] ? Text.toId(m) : m);
             pkmn = pkmn.map(m => `<psicon pokemon="${m}" style="veritcal-align: middle;">`).join('');
