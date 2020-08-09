@@ -17,6 +17,9 @@
     "randpoke": {
       "group": "voice"
     },
+    "showpaste": {
+      "group": "voice"
+    },
     "link": {
       "group": "mod"
     }
