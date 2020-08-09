@@ -9,6 +9,7 @@ const Text = Tools('text');
 
 module.exports = {
     showpaste: function (App) {
+        if (!this.can('showpaste', this.room)) return this.replyAccessDenied('showpaste');
         let target = this.arg.toLowerCase().trim();
         if (!target) return this.reply('You need a link.');
         let link = this.arg;
