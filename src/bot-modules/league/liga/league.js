@@ -324,6 +324,31 @@ exports.setup = function (App) {
         return true;
     };
 
+    exports.medalInfo = function (leader, medalId) {
+        if (!exports.findLeagueFromLeader(Text.toId(leader))) return null;
+        medalId = Text.toId(medalId);
+        let found = [];
+        for (let i in medal.users) {
+            if (medal.users[i][medalId] === 1) {
+                let player = App.userdata.getLastSeen(i);
+                if (!player || player === null) { player = i; } else { player = player.name; }
+                found.push(exports.nameColor(player, true));
+            }
+        }
+        return found;
+    };
+
+    exports.medalFromLeader = function (leader) {
+        leader = Text.toId(leader);
+        let leagueId = exports.findLeagueFromLeader(leader);
+        for (let j in league[leagueId].leaders) {
+            if (league[leagueId].leaders[j].user === leader) {
+                return j;
+            }
+        }
+        return null;
+    };
+
     exports.getLeagueTable = function (leagueId) {
         if (!league[leagueId]) return 'La liga especificada no está registrada en Hispano';
         let html = '', medalHTML = '';
