@@ -163,7 +163,7 @@ module.exports = {
 
     //league chat command
     ligainfo: function (App) {
-        if (!this.can('league', this.room)) return this.replyAccessDenied('league');
+        if (!this.can('leagues', this.room)) return this.replyAccessDenied('leagues');
         let target = this.arg.toLowerCase().trim();
         let leagueId = league.findLeague(target, Text.mainRoom(App));
         if (!leagueId) return this.pmReply("La liga especificada no está registrada en Hispano.");
@@ -173,7 +173,7 @@ module.exports = {
 
     leaguelist: function (App) {
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
-        //if (!this.can('league', this.room)) return this.replyAccessDenied('league');
+        //if (!this.can('leagues', this.room)) return this.replyAccessDenied('leagues');
         let disp = "<strong>~ Ligas de Hispano</strong><br><br><strong>Ligas (ID)</strong>: " + league.getAllLeagues();
         this.send("/pmuhtml " + this.byIdent.name + "," + Text.parseUserIdent(App.bot.getBotNick()).id + "," + disp, Text.mainRoom(App));
     },
