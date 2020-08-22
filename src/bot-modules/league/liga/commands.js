@@ -149,6 +149,7 @@ module.exports = {
         this.send('/pmuhtml ' + this.byIdent.name + ', ' + Text.parseUserIdent(App.bot.getBotNick()).id + ', ' + disp, Text.mainRoom(App));
     },
 
+    //league page command
     league: 'liga',
     liga: function (App) {
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
@@ -158,6 +159,16 @@ module.exports = {
         if (!leagueId) return this.pmReply("La liga especificada no está registrada en Hispano.");
         let disp = '<br>' + league.getLeagueTable(leagueId) + '';
         this.send('/sendhtmlpage ' + this.byIdent.id + ', ' + leagueId + ' League, ' + disp, Text.mainRoom(App));
+    },
+
+    //league chat command
+    ligainfo: function (App) {
+        if (!this.can('league', this.room)) return this.replyAccessDenied('league');
+        let target = this.arg.toLowerCase().trim();
+        let leagueId = league.findLeague(target, Text.mainRoom(App));
+        if (!leagueId) return this.pmReply("La liga especificada no está registrada en Hispano.");
+        let disp = '<details><summary><b>Liga ' + league.league[leagueId].name + '</b> <font style="font-size: 8pt">(Click para ver detalles)</font></summary><br>' + league.getLeagueTable(leagueId) + '</details>';
+        this.send('/addhtmlbox ' + disp, this.room);
     },
 
     leaguelist: function (App) {
