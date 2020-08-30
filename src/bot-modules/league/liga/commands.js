@@ -497,7 +497,7 @@ module.exports = {
         display += "<strong style='color: #8097ba;'>" + this.token + "leaguelist</strong> - muestra la lista de IDs de ligas registradas. .<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "leaguemedal</strong> [usuario] - muestra la medalla de la que un usuario puede hacer entrega.<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "league</strong> [liga] - muestra información general de una liga.<br>";
-        display += "<strong style='color: #8097ba;'>" + this.token + "ligainfo</strong> [liga] - muestra información general de una liga en la sala (solo staff).<br>";
+        display += "<strong style='color: #8097ba;'>" + this.token + "ligainfo</strong> [liga] - muestra información general de una liga en la sala. (solo staff)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "opengym</strong> [liga] - anuncia en la sala que tu gimnasio está aceptando desafios. (*)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "closegym</strong> [liga] - anuncia en la sala que tu gimnasio no está aceptando desafios. (*)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "givemedal</strong> [usuario] - entrega una medalla como miembro de liga. (*)<br>";
