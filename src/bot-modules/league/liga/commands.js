@@ -497,6 +497,7 @@ module.exports = {
         display += "<strong style='color: #8097ba;'>" + this.token + "leaguelist</strong> - muestra la lista de IDs de ligas registradas. .<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "leaguemedal</strong> [usuario] - muestra la medalla de la que un usuario puede hacer entrega.<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "league</strong> [liga] - muestra información general de una liga.<br>";
+        display += "<strong style='color: #8097ba;'>" + this.token + "ligainfo</strong> [liga] - muestra información general de una liga en la sala (solo staff).<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "opengym</strong> [liga] - anuncia en la sala que tu gimnasio está aceptando desafios. (*)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "closegym</strong> [liga] - anuncia en la sala que tu gimnasio no está aceptando desafios. (*)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "givemedal</strong> [usuario] - entrega una medalla como miembro de liga. (*)<br>";
@@ -514,11 +515,13 @@ module.exports = {
         display += "<strong style='color: #8097ba;'>" + this.token + "deletemedal</strong> [id-medalla] - elimina una medalla. (~, &)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "medallist</strong> -  muestra la lista de IDs de medallas registradas. (~, &)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "medaldata</strong> [id-medalla] - muestra información de una medalla. (~, &)<br>";
+        display += "<strong style='color: #8097ba;'>" + this.token + "medalinfo</strong> [miembro de liga] - muestra cuales usuarios tienen la medalla. (~, &)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "setgymleader</strong> [id-liga, usuario, id-medalla] - agrega un usuario como líder de liga. (~, &)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "setelite</strong> [id-liga, usuario, id-medalla] - agrega un usuario como alto mando de liga. (~, &)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "setchamp</strong> [id-liga, usuario, id-medalla] - agrega un usuario como campeón de liga. (~, &)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "removeleaguemember</strong> [id-liga, id-medalla] - elimina un puesto de liga. (~, &)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "removeallmedals</strong> [usuario] - retira todas las medallas de un usuario. (@, &)<br>";
+        display += "<strong style='color: #8097ba;'>" + this.token + "lastopen</strong> [miembro de liga] - muestra la ultima vez que el gimnasio fue abierto. (@, &)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "forceclosegym</strong> [miembro de liga, medalla] - cierra el gimnasio de una liga. (~, &)<br><br>";
         display += "<b>NOTAS:</b><br><br>";
         display += "<li><b>id-liga</b> es la abreviatura con la que se identifica la liga a registrar o administrar.</li>";
