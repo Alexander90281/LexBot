@@ -217,7 +217,7 @@ exports.setup = function (App) {
             html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#fff;background-color:#E53939;font-weight:bold;border-color:inherit;text-align:center;vertical-align:top;">Batallas</th>';
             html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#fff;background-color:#E53939;font-weight:bold;border-color:inherit;text-align:center;vertical-align:top;">Torneos</th></tr>';
 
-            for (let i = 0; i < 40; i++) {
+            for (let i = 0; i < top.length && i < 40; i++) {
                 if (isOdd(i + 1) === 1) {
                     html += '<tr>';
                     html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + (i + 1) + '</td>';
