@@ -26,26 +26,26 @@ class Tournament {
 		this.app.bot.sendTo(this.room, '/tournament create ' + this.format + ', ' + this.type);
 	}
 
-	startTimeout() {
-		if (!this.timeToStart) return;
-		this.signups = true;
-		let cmds = [];
-		if (this.timeToStart) {
-			cmds.push('/tournament autostart ' + (this.timeToStart / 60000));
-		}
-		if (this.autodq) {
-			cmds.push('/tournament autodq ' + this.autodq);
-		}
-		if (this.scoutProtect) {
-			cmds.push('/tournament setscouting disallow');
-		}
-		if (this.forcedTimer) {
-			cmds.push('/tournament forcetimer on');
-		}
-		if (this.app.config.modules.tourcmd.createMessage) {
-			cmds.push(this.app.config.modules.tourcmd.createMessage);
-		}
-		if (cmds.length > 0) this.app.bot.sendTo(this.room, cmds);
+    startTimeout() {
+        if (!this.timeToStart) return;
+        this.signups = true;
+        let cmds = [];
+        if (this.timeToStart) {
+            cmds.push('/tournament autostart ' + (this.timeToStart / 60000));
+        }
+        if (this.autodq) {
+            cmds.push('/tournament autodq ' + this.autodq);
+        }
+        if (this.scoutProtect) {
+            cmds.push('/tournament setscouting disallow');
+        }
+        if (this.forcedTimer) {
+            cmds.push('/tournament forcetimer on');
+        }
+        if (this.app.config.modules.tourcmd.createMessage) {
+            cmds.push(this.app.config.modules.tourcmd.createMessage);
+        }
+        if (cmds.length > 0) this.app.bot.sendTo(this.room, cmds);
         this.startTimer = setTimeout(function () {
             this.initMessage();
             this.started = true;
