@@ -198,9 +198,9 @@ module.exports = {
 			}
         }
         if (details.format === 'randombattle') {
-            discord.messageRoom('Las inscripciones de un torneo [Gen 8] Random Battle han iniciado. Únete rápido antes de que terminen https://play.pokemonshowdown.com/hispano <@&750163618217328670>', 'notif');
+            discord.messageRoom('Las inscripciones de un torneo [Gen 8] Random Battle se han abierto. Únete rápido antes de que se cierren. https://play.pokemonshowdown.com/hispano <@&750163618217328670>', 'notif');
         } else {
-            discord.messageRoom('Las inscripciones de un torneo ' + App.bot.formats[details.format].name + ' han iniciado. Únete rápido antes de que terminen https://play.pokemonshowdown.com/hispano <@&750163618217328670>', 'notif');
+            discord.messageRoom('Las inscripciones de un torneo ' + App.bot.formats[details.format].name + ' se han abierto. Únete rápido antes de que se cierren. https://play.pokemonshowdown.com/hispano <@&750163618217328670>', 'notif');
         }
 		Mod.newTour(this.room, details);
 	},

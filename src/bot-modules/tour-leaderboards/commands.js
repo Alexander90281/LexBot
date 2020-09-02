@@ -94,10 +94,12 @@ module.exports = {
         if (!Config[room]) {
             return this.errorReply(this.mlt(0) + " " + Chat.italics(room));
         }
-        let html = mod.generateTableCom(room);
+        let html = '';
         if (this.isPM) {
+            html += mod.generateTableCom(room);
             this.send('/sendhtmlpage ' + this.byIdent.id + ', Hispano Leaderboard, ' + html, Text.mainRoom(App));
         } else {
+            html += '<div align="center" style="padding:5px;" class="infobox-limited">' + mod.generateTableCom(room) + '</div>';
             this.send('/adduhtml phbot' + ',' + html, this.room);
         }
     },

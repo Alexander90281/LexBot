@@ -206,7 +206,6 @@ exports.setup = function (App) {
             let top = this.getTop(room);
             if (!top) return;
             let html = '';
-            html += '<div align="center" style="padding:5px;" class="infobox-limited">';
             html += '<center><table style="border-collapse:collapse; border-spacing:0; border-color:#aaa;"><colgroup><col style="width:40px"><col style="width:160px"><col style="width:70px"><col style="width:70px"></colgroup><tr>';
             html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#fff;background-color:#E53939;font-weight:bold;border-color:inherit;text-align:center;vertical-align:top;">Rank</th>';
             html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#fff;background-color:#E53939;font-weight:bold;border-color:inherit;text-align:center;vertical-align:top;">Nombre</th>';
@@ -245,7 +244,6 @@ exports.setup = function (App) {
 
             html += '</table>';
             html += '</center>';
-            html += '</div>';
             return html;
         }
 
