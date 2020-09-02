@@ -6,25 +6,25 @@
 const discord = require('../discord/main.js');
 
 class Tournament {
-	constructor(app, room, details) {
-		this.app = app;
-		this.format = details.format || 'randombattle';
-		this.type = details.type || 'elimination';
-		this.users = 0;
-		this.maxUsers = details.maxUsers || null;
-		this.signups = false;
-		this.started = false;
-		this.startTimer = null;
-		this.room = room || 'lobby';
-		this.timeToStart = details.timeToStart || 30 * 1000;
-		this.autodq = details.autodq || false;
-		this.scoutProtect = details.scoutProtect || false;
-		this.forcedTimer = details.forcedTimer || false;
-	}
+    constructor(app, room, details) {
+        this.app = app;
+        this.format = details.format || 'randombattle';
+        this.type = details.type || 'elimination';
+        this.users = 0;
+        this.maxUsers = details.maxUsers || null;
+        this.signups = false;
+        this.started = false;
+        this.startTimer = null;
+        this.room = room || 'lobby';
+        this.timeToStart = details.timeToStart || 30 * 1000;
+        this.autodq = details.autodq || false;
+        this.scoutProtect = details.scoutProtect || false;
+        this.forcedTimer = details.forcedTimer || false;
+    }
 
-	create() {
-		this.app.bot.sendTo(this.room, '/tournament create ' + this.format + ', ' + this.type);
-	}
+    create() {
+        this.app.bot.sendTo(this.room, '/tournament create ' + this.format + ', ' + this.type);
+    }
 
     startTimeout() {
         if (!this.timeToStart) return;
@@ -61,18 +61,18 @@ class Tournament {
         }
     }
 
-	checkUsers() {
-		if (!this.maxUsers) return;
-		if (this.maxUsers <= this.users) this.start();
-	}
+    checkUsers() {
+        if (!this.maxUsers) return;
+        if (this.maxUsers <= this.users) this.start();
+    }
 
-	start() {
-		this.app.bot.sendTo(this.room, '/tournament start');
-	}
+    start() {
+        this.app.bot.sendTo(this.room, '/tournament start');
+    }
 
-	end() {
-		this.app.bot.sendTo(this.room, '/tournament end');
-	}
+    end() {
+        this.app.bot.sendTo(this.room, '/tournament end');
+    }
 }
 
 module.exports = Tournament;
