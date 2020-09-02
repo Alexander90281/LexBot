@@ -95,7 +95,11 @@ module.exports = {
             return this.errorReply(this.mlt(0) + " " + Chat.italics(room));
         }
         let html = mod.generateTableCom(room);
-        this.send('/adduhtml phbot' + ',' + html, this.room);
+        if (this.isPM) {
+            this.send('/sendhtmlpage ' + this.byIdent.id + ', Hispano Leaderboard, ' + html, Text.mainRoom(App));
+        } else {
+            this.send('/adduhtml phbot' + ',' + html, this.room);
+        }
     },
 
 	toursrankconfig: function (App) {

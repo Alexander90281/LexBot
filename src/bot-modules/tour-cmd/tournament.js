@@ -3,6 +3,7 @@
  */
 
 'use strict';
+const discord = require('../discord/main.js');
 
 class Tournament {
 	constructor(app, room, details) {
@@ -45,7 +46,20 @@ class Tournament {
 			cmds.push(this.app.config.modules.tourcmd.createMessage);
 		}
 		if (cmds.length > 0) this.app.bot.sendTo(this.room, cmds);
-	}
+        this.startTimer = setTimeout(function () {
+            this.initMessage();
+            this.started = true;
+            this.startTimer = null;
+        }.bind(this), this.timeToStart);
+    }
+
+    initMessage() {
+        if (this.format === 'randombattle') {
+            discord.messageRoom('Ha empezado un torneo [Gen 8] Random Battle. https://play.pokemonshowdown.com/hispano <@&750163618217328670>', 'notif');
+        } else {
+            discord.messageRoom('Ha empezado un torneo ' + this.app.bot.formats[this.format].name + '. https://play.pokemonshowdown.com/hispano <@&750163618217328670>', 'notif');
+        }
+    }
 
 	checkUsers() {
 		if (!this.maxUsers) return;

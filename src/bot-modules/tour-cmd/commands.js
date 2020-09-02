@@ -10,6 +10,7 @@ const Path = require('path');
 const Text = Tools('text');
 const Chat = Tools('chat');
 const Inexact = Tools('inexact-pokemon');
+const discord = require('../discord/main.js');
 
 const Lang_File = Path.resolve(__dirname, 'commands.translations');
 const TourTypes = { "elimination": 1, "roundrobin": 1 };
@@ -195,7 +196,12 @@ module.exports = {
 					details.forcedTimer = false;
 				}
 			}
-		}
+        }
+        if (details.format === 'randombattle') {
+            discord.messageRoom('Las inscripciones de un torneo [Gen 8] Random Battle han iniciado. Únete rápido antes de que terminen https://play.pokemonshowdown.com/hispano <@&750163618217328670>', 'notif');
+        } else {
+            discord.messageRoom('Las inscripciones de un torneo ' + App.bot.formats[details.format].name + ' han iniciado. Únete rápido antes de que terminen https://play.pokemonshowdown.com/hispano <@&750163618217328670>', 'notif');
+        }
 		Mod.newTour(this.room, details);
 	},
 };

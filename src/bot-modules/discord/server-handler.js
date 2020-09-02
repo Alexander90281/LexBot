@@ -42,14 +42,16 @@ exports.setup = function (App) {
         let ok = null, error = null;
         if (context.post.edit) {
             let room = context.post.room || '';
+            let notif = context.post.notif || '';
             let token = context.post.token || '';
             let status = context.post.status || '';
             let enabled = !!context.post.enabled;
 
-            if (isNaN(room)) {
+            if (isNaN(room) || isNaN(notif)) {
                 error = "Invalid room";
             } else {
                 config.room = room;
+                config.notif = notif;
                 config.token = token;
                 config.status = status;
                 config.enabled = enabled;
@@ -68,6 +70,7 @@ exports.setup = function (App) {
         let htmlVars = {};
 
         htmlVars.room = config.room;
+        htmlVars.notif = config.notif;
         htmlVars.token = config.token;
         htmlVars.status = config.status;
         htmlVars.enabled = (config.enabled ? ' checked="checked"' : '');
