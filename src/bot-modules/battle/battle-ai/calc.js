@@ -84,6 +84,9 @@ class Pokemon {
 				}
 			}
 		}
+		if (this.template && this.template.maxHP) {
+			res.hp = Math.min(this.template.maxHP, res.hp);
+		}
 		return res;
 	}
 }
@@ -103,7 +106,7 @@ class Conditions {
 }
 
 class Damage {
-	constructor(hp, rolls) {
+	constructor(hp, rolls, hasSturdy) {
 		this.rolls = rolls || [];
 		this.hp = hp || 0;
 		this.percents = [];
@@ -112,7 +115,14 @@ class Damage {
 				this.percents.push(100);
 				continue;
 			}
-			this.percents.push(this.rolls[i] * 100 / hp);
+
+			let roll = this.rolls[i];
+
+			if (hasSturdy) {
+				roll = Math.max(0, Math.min(roll, hp - 1));
+			}
+
+			this.percents.push(roll * 100 / hp);
 		}
 	}
 
@@ -330,6 +340,12 @@ exports.calculate = function (pokeA, pokeB, move, conditionsA, conditionsB, gcon
 		}
 	}
 
+	if (move.id === "aurawheel") {
+		if (pokeA.template.species !== "Morpeko-Hangry") {
+			moveType = "Dark";
+		}
+	}
+
 	let eff;
 	let defTypes = pokeB.template.types.slice();
 	if (conditionsB.volatiles["typechange"] && conditionsB.volatiles["typechange"].length) defTypes = conditionsB.volatiles["typechange"].slice();
@@ -355,7 +371,7 @@ exports.calculate = function (pokeA, pokeB, move, conditionsA, conditionsB, gcon
 		typesMux = 1; /* Hit neutral */
 	}
 
-	if (gen >= 3 && pokeB.ability && (!pokeA.ability || !(pokeA.ability.id in { "moldbreaker": 1, "turboblaze": 1, "teravolt": 1 }))) {
+	if (gen >= 3 && pokeB.ability && !move.ignoreAbility && (!pokeA.ability || !(pokeA.ability.id in { "moldbreaker": 1, "turboblaze": 1, "teravolt": 1 }))) {
 		switch (pokeB.ability.id) {
 			case "dryskin":
 			case "stormdrain":
@@ -385,7 +401,27 @@ exports.calculate = function (pokeA, pokeB, move, conditionsA, conditionsB, gcon
 			case "bulletproof":
 				if (move.flags && move.flags['bullet']) typesMux = 0;
 				break;
+			case "soundproof":
+				if (move.flags && move.flags['sound']) typesMux = 0;
+				break;
 		}
+	}
+
+	if (pokeB.item) {
+		switch (pokeB.item.id) {
+			case "airballoon":
+				if (moveType === "Ground" && !noLevitation) inmune = true;
+				break;
+		}
+	}
+
+	if (pokeB.isGrounded() || conditionsB.volatiles['smackdown'] || gconditions['gravity']) {
+		if (gconditions["psychicterrain"] && move.priority > 0) inmune = true;
+	}
+
+	if (gen < 3 || !pokeA.ability || pokeA.supressedAbility || !(pokeA.ability.id in { 'airlock': 1, 'cloudnine': 1 })) {
+		if (gconditions.weather === "desolateland" && move.type === "Water") inmune = true;
+		if (gconditions.weather === "primordialsea" && move.type === "Fire") inmune = true;
 	}
 
 	if (inmune || typesMux === 0) return new Damage(targetHP);
@@ -472,6 +508,14 @@ exports.calculate = function (pokeA, pokeB, move, conditionsA, conditionsB, gcon
 		if (move.id === "guardianofalola") return new Damage(targetHP, [Math.floor((statsB.hp * (pokeB.hp / 2)) / 100)]);
 		if (move.damage === "level") return new Damage(targetHP, [pokeA.level]);
 		if (typeof move.damage === "number") return new Damage(targetHP, [move.damage]);
+
+		if (move.ohko) {
+			if (pokeA.level < pokeB.level) return new Damage(targetHP);
+			if (gen >= 3 && pokeB.ability && pokeB.ability.id === "sturdy") return new Damage(targetHP);
+			if (conditionsB.volatiles['dynamax']) return new Damage(targetHP);
+			return new Damage(targetHP, [targetHP]);
+		}
+
 		return new Damage(targetHP);
 	}
 
@@ -509,6 +553,9 @@ exports.calculate = function (pokeA, pokeB, move, conditionsA, conditionsB, gcon
 			break;
 		case "hyperspacefury":
 			if (pokeA.template.species !== "Hoopa-Unbound") bp = 0;
+			break;
+		case "aurawheel":
+			if (pokeA.template.species !== "Morpeko" && pokeA.template.species !== "Morpeko-Hangry") bp = 0;
 			break;
 		case "waterspout":
 		case "eruption":
@@ -574,7 +621,7 @@ exports.calculate = function (pokeA, pokeB, move, conditionsA, conditionsB, gcon
 		}
 	}
 
-	if (gen >= 3 && pokeB.ability && (!pokeA.ability || !(pokeA.ability.id in { "moldbreaker": 1, "turboblaze": 1, "teravolt": 1 }))) {
+	if (gen >= 3 && pokeB.ability && !move.ignoreAbility && (!pokeA.ability || !(pokeA.ability.id in { "moldbreaker": 1, "turboblaze": 1, "teravolt": 1 }))) {
 		switch (pokeB.ability.id) {
 			case "dryskin":
 				if (moveType === "Fire") bp = Math.floor(bp * 1.3);
@@ -617,14 +664,6 @@ exports.calculate = function (pokeA, pokeB, move, conditionsA, conditionsB, gcon
 		}
 	}
 
-	if (pokeB.item) {
-		switch (pokeB.item.id) {
-			case "airballoon":
-				if (moveType === "Ground" && !noLevitation) bp = 0;
-				break;
-		}
-	}
-
 	/******************************
 	* Modifiers
 	*******************************/
@@ -655,16 +694,25 @@ exports.calculate = function (pokeA, pokeB, move, conditionsA, conditionsB, gcon
 
 	/* Boosting */
 
-	if (conditionsA.boosts[atkStat]) {
+	let stoleBoosts = 0;
+
+	if (move.stealsBoosts) {
+		if (conditionsB.boosts[atkStat] && conditionsB.boosts[atkStat] > 0) {
+			stoleBoosts = conditionsB.boosts[atkStat];
+		}
+	}
+
+	if (conditionsA.boosts[atkStat] || stoleBoosts) {
+		let selfBoosts = conditionsA.boosts[atkStat] || 0;
 		if (!pokeB.ability || pokeB.ability.id !== "unaware") {
-			let muxOff = 1 + (0.5) * Math.abs(conditionsA.boosts[atkStat]);
-			if (conditionsA.boosts[atkStat] < 0) muxOff = 1 / muxOff;
+			let muxOff = 1 + (0.5) * Math.abs(selfBoosts + stoleBoosts);
+			if (selfBoosts + stoleBoosts < 0) muxOff = 1 / muxOff;
 			atk = Math.floor(atk * muxOff);
 		}
 	}
 
 	if (conditionsB.boosts[defStat]) {
-		if (!conditionsA.inmediate["crit"] && !move.willCrit && !move.ignoreDefensive && (!pokeA.ability || pokeA.ability.id !== "unaware")) {
+		if (!conditionsA.inmediate["crit"] && !move.willCrit && !move.ignoreDefensive && (!pokeA.ability || pokeA.ability.id !== "unaware") && !move.stealsBoosts) {
 			let muxDef = 1 + (0.5) * Math.abs(conditionsB.boosts[defStat]);
 			if (conditionsB.boosts[defStat] < 0) muxDef = 1 / muxDef;
 			def = Math.floor(def * muxDef);
@@ -722,5 +770,5 @@ exports.calculate = function (pokeA, pokeB, move, conditionsA, conditionsB, gcon
 	let dmg = (((((2 * pokeA.level / 5) + 2) * atk * bp / def) / 50) + 2) * typesMux * modifier;
 	if (bp === 0) dmg = 0;
 
-	return new Damage(targetHP, getRolls(dmg));
+	return new Damage(targetHP, getRolls(dmg), (gen >= 3 && pokeB.hp >= 100 && pokeB.ability && pokeB.ability.id === "sturdy"));
 };
