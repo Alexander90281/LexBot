@@ -28,7 +28,7 @@ module.exports = {
 
     medalinfo: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+        //if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         if (league.findLeagueFromOwner(this.byIdent.name) !== null || this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) {
             let target = this.arg.trim();
             if (!target) return this.pmReply("Uso: " + this.token + "medalinfo [leader]");
@@ -380,7 +380,8 @@ module.exports = {
         }
         if (!leaders.includes(this.byIdent.id)) return this.errorReply('No tienes la autoridad para usar este comando.');
         if (openGym !== undefined && openGym[userid]) return this.errorReply('Ya anunciaste que tu gimnasio está buscando retadores.');
-        let html = '[<b>Liga ' + leaguename.toUpperCase() + '</b>] <span class="username">' + league.nameColor(this.byIdent.name, true) + '</span> está aceptando retos de entrenadores!';
+        let html = '<div class="broadcast-green"><center><p style="font-size: 11pt;">[<b>Liga ' + leaguename.toUpperCase() + '</b>] ';
+        html += '<span class="username">' + league.nameColor(this.byIdent.name, true) + '</span> está aceptando retos de entrenadores!</p></center></div>';
         this.send('/addhtmlbox ' + html, Text.mainRoom(App));
         openGym[userid] = true;
         gymstats.stat = Date.now();
@@ -406,7 +407,8 @@ module.exports = {
         }
         if (!leaders.includes(userid)) return this.errorReply('No tienes la autoridad para usar este comando.');
         if (openGym === undefined || openGym[userid] === undefined) return this.errorReply('No tienes tu gimnasio abierto ahora mismo.');
-        let html = '[<b>Liga ' + leaguename.toUpperCase() + '</b>] <span class="username">' + league.nameColor(this.byIdent.name, true) + '</span> ya no está aceptando desafios.';
+        let html = '<div class="broadcast-red"><center><p style="font-size: 11pt;">[<b>Liga ' + leaguename.toUpperCase() + '</b>] ';
+        html += '<span class="username">' + league.nameColor(this.byIdent.name, true) + '</span> ya no está aceptando desafios.</p></center></div>';
         this.send('/addhtmlbox ' + html, Text.mainRoom(App));
         delete openGym[userid];
         gymstats.close = true;
@@ -431,7 +433,8 @@ module.exports = {
             let user = App.userdata.getLastSeen(member);
             if (!user || user === null) return this.pmReply('El usuario ' + Text.toId(member) + ' no existe o no está disponible.');
             delete openGym[member];
-            let html = '[<b>Staff</b>] El gimnasio de <span class="username">' + league.nameColor(user.name, true) + '</span> ha sido cerrado por <span class="username">' + league.nameColor(this.byIdent.name, true) + '</span>.';
+            let html = '<div class="broadcast-red"><center><p style="font-size: 11pt;">[<b>Staff</b>] El gimnasio de <span class="username">' + league.nameColor(user.name, true) + '</span> ha sido cerrado por ';
+            html += '<span class="username">' + league.nameColor(this.byIdent.name, true) + '</span>.</p></center></div>';
             this.send('/addhtmlbox ' + html, Text.mainRoom(App));
             gymstats.close = true;
             Db('leaguestat').set(this.byIdent.id, gymstats);
