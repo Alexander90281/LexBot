@@ -142,7 +142,7 @@ module.exports = {
         let html = '<br><center><strong>Medallas de ' + league.nameColor(userT) + ' en Hispano</strong></center><center>';
         html += league.getMedalRaw(userT);
         html += '</center>';
-        this.send('/addhtmlbox ' + html, Text.mainRoom(App));
+        this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html, Text.mainRoom(App));
     },
 
     leaguemedal: 'medallaliga',
