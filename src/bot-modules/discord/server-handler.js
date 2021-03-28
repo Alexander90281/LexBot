@@ -12,6 +12,7 @@ const Template = Tools('html-template');
 
 const mainTemplate = new Template(Path.resolve(__dirname, 'template.html'));
 const mainRoom = new Template(Path.resolve(__dirname, 'mainroom.html'));
+const Site = new Template(Path.resolve(__dirname, 'site.html'));
 
 exports.setup = function (App) {
     /* Permissions */
@@ -30,6 +31,7 @@ exports.setup = function (App) {
         let submenu = new SubMenu("Discord&nbsp;Bot", parts, context, [
             { id: 'discord', title: 'Discord Settings', url: '/discord/', handler: discord },
             { id: 'mainroom', title: 'Mainroom', url: '/discord/mainroom/', handler: mainroom },
+            { id: 'site', title: 'Main Site', url: '/discord/site/', handler: site },
         ], 'discord');
 
         return submenu.run();
@@ -105,5 +107,30 @@ exports.setup = function (App) {
 
         html += mainRoom.make(htmlVars);
         context.endWithWebPage(html, { title: "Mainroom - Showdown ChatBot" });
+    }
+
+    function site(context, html) {
+        const config = App.config.modules.discord;
+        let ok = null, error = null;
+        if (context.post.edit) {
+            let site = context.post.site || '';
+
+            config.site = Text.toId(site);
+
+            App.saveConfig();
+            App.logServerAction(context.user.id, "Edit sites configuration");
+
+            ok = "Sites configuration saved";
+        }
+
+        let htmlVars = {};
+
+        htmlVars.site = config.site;
+
+        htmlVars.request_result = (ok ? 'ok-msg' : (error ? 'error-msg' : ''));
+        htmlVars.request_msg = (ok ? ok : (error || ""));
+
+        html += Site.make(htmlVars);
+        context.endWithWebPage(html, { title: "Sites - Showdown ChatBot" });
     }
 };

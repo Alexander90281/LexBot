@@ -17,6 +17,7 @@ exports.setup = function (App) {
             status: '',
             enabled: false,
             mainroom: '',
+            site: '',
         };
     }
 
