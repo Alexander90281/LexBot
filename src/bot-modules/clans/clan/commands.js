@@ -614,7 +614,7 @@ module.exports = {
     clandelete: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
-        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner') || !this.isExcepted()) return this.replyAccessDenied('modify');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner') && !this.isExcepted()) return this.replyAccessDenied('modify');
         let target = this.arg.toLowerCase().trim();
         if (!clanes.clandelete(target)) {
             this.pmReply("No se pudo eliminar el clan. Es posible que no exista.");
@@ -684,7 +684,7 @@ module.exports = {
     setlema: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
-        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner') || !this.isExcepted()) return this.replyAccessDenied('alter');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner') && !this.isExcepted()) return this.replyAccessDenied('alter');
         let params = this.arg.split(',');
         if (!params || params.length !== 2) return this.pmReply("Uso: " + this.token + "setlema clan, lema");
         params[1] = params[1].trim();
@@ -701,7 +701,7 @@ module.exports = {
     setlogo: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
-        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner') || !this.isExcepted()) return this.replyAccessDenied('alter');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner') && !this.isExcepted()) return this.replyAccessDenied('alter');
         let params = this.arg.split(',');
         if (!params || params.length !== 2) return this.pmReply("Uso: " + this.token + "setlogo clan, imagen");
         params[1] = params[1].trim();
@@ -793,7 +793,7 @@ module.exports = {
     resetclanranking: function (App) {
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
-        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner') || !this.isExcepted()) return this.replyAccessDenied('alter');
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'owner') && !this.isExcepted()) return this.replyAccessDenied('alter');
         clanes.resetClansRank();
         clanes.writeClanData();
         App.logCommandAction(this);
