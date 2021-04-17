@@ -5,6 +5,7 @@
 'use strict';
 
 const Path = require('path');
+const Text = Tools('text');
 
 exports.setup = function (App) {
 	if (!App.config.modules.battle) {
@@ -26,6 +27,8 @@ exports.setup = function (App) {
 
 	const BattleModule = {};
 
+	BattleModule.challengeExceptions = {};
+
 	const BattleBot = BattleModule.BattleBot = require(Path.resolve(__dirname, 'battle-ai', 'index.js')).setup(App);
 	const TeamBuilder = BattleModule.TeamBuilder = require(Path.resolve(__dirname, 'teambuilder.js')).setup(App);
 	const ChallManager = BattleModule.ChallManager = require(Path.resolve(__dirname, 'challenges.js')).setup(App);
@@ -42,6 +45,10 @@ exports.setup = function (App) {
 		BattleBot.init();
 		TourManager.clearData();
 		ChallManager.clean();
+	});
+
+	App.bot.on('pm', (by, msg) => {
+		ChallManager.parsePM(Text.toId(by), msg);
 	});
 
 	App.bot.on('line', (room, line, spl, isIntro) => {
