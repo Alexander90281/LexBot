@@ -970,6 +970,12 @@ module.exports = {
         this.send('/modnote ' + display, Text.mainRoom(App));
     },
 
+    randomlist: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+        let display = '<center><img src="https://cdn.discordapp.com/attachments/714292756943601704/842157190701645864/0001-1178100575_20210511_192419_0000.png" height="425" width="601"></center>';
+        this.send('/sendhtmlpage ' + this.byIdent.id + ', Random List, ' + display, Text.mainRoom(App));
+    },
+
     clanshelp: function (App) {
         let display = "<br><center><b>Clanes & Guerras de Hispano</b></center>";
         display += "<br>&nbsp;&nbsp;<b>Comandos</b>";
