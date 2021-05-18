@@ -371,7 +371,7 @@ exports.calculate = function (pokeA, pokeB, move, conditionsA, conditionsB, gcon
 		typesMux = 1; /* Hit neutral */
 	}
 
-	if (gen >= 3 && pokeB.ability && !move.ignoreAbility && (!pokeA.ability || !(pokeA.ability.id in { "moldbreaker": 1, "turboblaze": 1, "teravolt": 1 }))) {
+	if (gen >= 3 && pokeB.ability && !gconditions["neutralizinggas"] && !move.ignoreAbility && (!pokeA.ability || !(pokeA.ability.id in { "moldbreaker": 1, "turboblaze": 1, "teravolt": 1 }))) {
 		switch (pokeB.ability.id) {
 			case "dryskin":
 			case "stormdrain":
@@ -419,7 +419,7 @@ exports.calculate = function (pokeA, pokeB, move, conditionsA, conditionsB, gcon
 		if (gconditions["psychicterrain"] && move.priority > 0) inmune = true;
 	}
 
-	if (gen < 3 || !pokeA.ability || pokeA.supressedAbility || !(pokeA.ability.id in { 'airlock': 1, 'cloudnine': 1 })) {
+	if (gen < 3 || gconditions["neutralizinggas"] || !pokeA.ability || pokeA.supressedAbility || !(pokeA.ability.id in { 'airlock': 1, 'cloudnine': 1 })) {
 		if (gconditions.weather === "desolateland" && move.type === "Water") inmune = true;
 		if (gconditions.weather === "primordialsea" && move.type === "Fire") inmune = true;
 	}
@@ -495,6 +495,13 @@ exports.calculate = function (pokeA, pokeB, move, conditionsA, conditionsB, gcon
 			bp = (Math.floor(25 * statsB.spe / statsA.spe) || 1);
 			if (bp > 150) bp = 150;
 			break;
+		case "beatup":
+			if (conditionsA.inmediate["beatup_bp"]) {
+				bp = conditionsA.inmediate["beatup_bp"];
+			} else {
+				bp = 5;
+			}
+			break;
 		case "snore":
 			if (pokeA.status !== 'slp') bp = 0;
 			break;
@@ -511,7 +518,7 @@ exports.calculate = function (pokeA, pokeB, move, conditionsA, conditionsB, gcon
 
 		if (move.ohko) {
 			if (pokeA.level < pokeB.level) return new Damage(targetHP);
-			if (gen >= 3 && pokeB.ability && pokeB.ability.id === "sturdy") return new Damage(targetHP);
+			if (gen >= 3 && !gconditions["neutralizinggas"] && pokeB.ability && pokeB.ability.id === "sturdy" && !move.ignoreAbility && (!pokeA.ability || !(pokeA.ability.id in { "moldbreaker": 1, "turboblaze": 1, "teravolt": 1 }))) return new Damage(targetHP);
 			if (conditionsB.volatiles['dynamax']) return new Damage(targetHP);
 			return new Damage(targetHP, [targetHP]);
 		}
@@ -559,6 +566,7 @@ exports.calculate = function (pokeA, pokeB, move, conditionsA, conditionsB, gcon
 			break;
 		case "waterspout":
 		case "eruption":
+		case "dragonenergy":
 			bp *= pokeA.hp / 100;
 			break;
 	}
@@ -621,7 +629,7 @@ exports.calculate = function (pokeA, pokeB, move, conditionsA, conditionsB, gcon
 		}
 	}
 
-	if (gen >= 3 && pokeB.ability && !move.ignoreAbility && (!pokeA.ability || !(pokeA.ability.id in { "moldbreaker": 1, "turboblaze": 1, "teravolt": 1 }))) {
+	if (gen >= 3 && pokeB.ability && !gconditions["neutralizinggas"] && !move.ignoreAbility && (!pokeA.ability || !(pokeA.ability.id in { "moldbreaker": 1, "turboblaze": 1, "teravolt": 1 }))) {
 		switch (pokeB.ability.id) {
 			case "dryskin":
 				if (moveType === "Fire") bp = Math.floor(bp * 1.3);
@@ -649,7 +657,7 @@ exports.calculate = function (pokeA, pokeB, move, conditionsA, conditionsB, gcon
 		}
 	}
 
-	if (move.id in {skyattack: 1, skullbash: 1, razorwind: 1, meteorbeam: 1, iceburn: 1, freezeshock: 1} && (!pokeA.item || pokeA.item.id !== "powerherb")) {
+	if (move.id in { skyattack: 1, skullbash: 1, razorwind: 1, meteorbeam: 1, iceburn: 1, freezeshock: 1 } && (!pokeA.item || pokeA.item.id !== "powerherb")) {
 		bp = Math.floor(bp / 2);
 	}
 
@@ -679,7 +687,7 @@ exports.calculate = function (pokeA, pokeB, move, conditionsA, conditionsB, gcon
 	}
 
 	/* Weather */
-	if (gen < 3 || !pokeA.ability || pokeA.supressedAbility || !(pokeA.ability.id in { 'airlock': 1, 'cloudnine': 1 })) {
+	if (gen < 3 || gconditions["neutralizinggas"] || !pokeA.ability || pokeA.supressedAbility || !(pokeA.ability.id in { 'airlock': 1, 'cloudnine': 1 })) {
 		if (move.type === "Water" && (gconditions.weather === "primordialsea" || gconditions.weather === "raindance")) modifier *= 2;
 
 		if (move.type === "Fire" && (gconditions.weather === "desolateland" || gconditions.weather === "sunnyday")) modifier *= 2;
@@ -704,7 +712,7 @@ exports.calculate = function (pokeA, pokeB, move, conditionsA, conditionsB, gcon
 
 	if (conditionsA.boosts[atkStat] || stoleBoosts) {
 		let selfBoosts = conditionsA.boosts[atkStat] || 0;
-		if (!pokeB.ability || pokeB.ability.id !== "unaware") {
+		if (!pokeB.ability || gconditions["neutralizinggas"] || pokeB.ability.id !== "unaware" || move.ignoreAbility || (pokeA.ability && (pokeA.ability.id in { "moldbreaker": 1, "turboblaze": 1, "teravolt": 1 }))) {
 			let muxOff = 1 + (0.5) * Math.abs(selfBoosts + stoleBoosts);
 			if (selfBoosts + stoleBoosts < 0) muxOff = 1 / muxOff;
 			atk = Math.floor(atk * muxOff);
@@ -759,8 +767,8 @@ exports.calculate = function (pokeA, pokeB, move, conditionsA, conditionsB, gcon
 		if (gconditions["mistyterrain"] && moveType === "Dragon") bp = Math.floor(bp * 0.5);
 	}
 
-	if (gconditions["gametype"] === "doubles" || gconditions["gametype"] === "triples") {
-		if (move.target === "allAdjacentFoes") modifier *= 0.75;
+	if (gconditions["gametype"] in { "doubles": 1, "triples": 1, "multi": 1, "freeforall": 1 }) {
+		if (move.target in { "allAdjacentFoes": 1, "all": 1 }) modifier *= 0.75;
 	}
 
 	/******************************
@@ -770,5 +778,5 @@ exports.calculate = function (pokeA, pokeB, move, conditionsA, conditionsB, gcon
 	let dmg = (((((2 * pokeA.level / 5) + 2) * atk * bp / def) / 50) + 2) * typesMux * modifier;
 	if (bp === 0) dmg = 0;
 
-	return new Damage(targetHP, getRolls(dmg), (gen >= 3 && pokeB.hp >= 100 && pokeB.ability && pokeB.ability.id === "sturdy"));
+	return new Damage(targetHP, getRolls(dmg), (gen >= 3 && pokeB.hp >= 100 && !gconditions["neutralizinggas"] && !move.ignoreAbility && (!pokeA.ability || !(pokeA.ability.id in { "moldbreaker": 1, "turboblaze": 1, "teravolt": 1 })) && pokeB.ability && pokeB.ability.id === "sturdy"));
 };
