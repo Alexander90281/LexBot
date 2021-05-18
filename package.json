@@ -23,6 +23,7 @@
     "moment": "^2.27.0",
     "origindb": "^2.6.1",
     "probe-image-size": "7.1.0",
+    "request": "^2.88.2",
     "sockjs-client": "1.5.1",
     "websocket": "1.0.34"
   },
