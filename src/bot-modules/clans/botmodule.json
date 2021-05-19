@@ -8,7 +8,7 @@
     "clan/commands.js"
   ],
   "permissions": {
-	"alter": {"group": "owner"},
+	"alter": {"group": "mod"},
 	"modify": {"group": "mod"},
 	"war": {"group": "driver"},
 	"broadcast": {"group": "voice"}
