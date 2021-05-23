@@ -98,8 +98,11 @@ exports.setup = function (App) {
 		}
 
 		if (botCanWall) {
-			App.bot.sendTo(room, "/wall " + App.multilang.mlt(Lang_File, getLanguage(room), 'winner', { winners: text }));
-		} else {
+            App.bot.sendTo(room, "/wall " + App.multilang.mlt(Lang_File, getLanguage(room), 'winner', { winners: text }));
+            let Tour = App.modules.tourleaderboards.system;
+            let html = '<div align="center" style="padding:5px;" class="infobox-limited">' + Tour.generateTableCom(room, App) + '</div>';
+            App.bot.sendTo(room, '/addhtmlbox ' + html);
+        } else {
 			App.bot.sendTo(room, App.multilang.mlt(Lang_File, getLanguage(room), 'winner', { winners: text }));
 		}
 	}
@@ -153,7 +156,7 @@ exports.setup = function (App) {
 						if (tourData[room] && Text.toId(tourData[room].generator) === "singleelimination") {
 							let data = tourData[room];
 							let p1C = false, p2C = false;
-							if (data && data.bracketData && data.bracketData.rootNode && data.bracketData.rootNode.children) {
+							if (data.bracketData.rootNode.children) {
 								for (let f = 0; f < data.bracketData.rootNode.children.length; f++) {
 									let team = Text.toId(data.bracketData.rootNode.children[f].team || "");
 									if (p1 === team) {
