@@ -145,7 +145,7 @@ module.exports = {
         }
         if (Object.keys(Db('pokepaste').object()).length === 0) return this.errorReply('La base de datos no encontre ningun equipo.');
         html += '</div></div>';
-        this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html, Text.mainRoom(App));
+        this.send('/addhtmlbox ' + html, Text.mainRoom(App));
     },
 
     teamslist: function (App) {
