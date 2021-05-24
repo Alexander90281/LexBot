@@ -121,7 +121,7 @@ module.exports = {
     },
 
     teams: async function (App) {
-        if (!this.can('showpaste', this.room)) return this.replyAccessDenied('showpaste');
+        if (!this.can('showpaste', this.room) && !this.isPM) return this.replyAccessDenied('showpaste');
         let pokedex = App.data.getPokedex();
         let target = this.arg.toLowerCase().trim();
         if (!target) return this.errorReply('Uso: ' + this.token + 'teams [tier]');
@@ -145,18 +145,38 @@ module.exports = {
         }
         if (Object.keys(Db('pokepaste').object()).length === 0) return this.errorReply('La base de datos no encontre ningun equipo.');
         html += '</div></div>';
-        this.send('/addhtmlbox ' + html, Text.mainRoom(App));
+        if (this.isPM) {
+            this.send('/sendhtmlpage ' + this.byIdent.id + ', Teams List, ' + '<center>' + html + '</center>', Text.mainRoom(App));
+        } else {
+            this.send('/addhtmlbox ' + html, Text.mainRoom(App));
+        }
     },
 
-    teamslist: function (App) {
+    teamslist: async function (App) {
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let roomData = App.bot.rooms[Text.mainRoom(App)];
         if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'driver')) return this.replyAccessDenied('showpaste');
-        let stor = Object.keys(Db('pokepaste').object());
-        let html = '';
-        if (stor.length === 0) html += 'IDs de Equipos: La base de datos esta vacia';
-        if (stor.length === 1) html += 'IDs de Equipos: ' + stor[0];
-        if (stor.length > 1) html += 'IDs de Equipos: ' + stor.slice(0).join(", ");
+        let len = Object.keys(Db('pokepaste').object());
+        let names = [];
+        for (let i = 0; i < Object.keys(Db('pokepaste').object()).length; i++) {
+            let num = Db('pokepaste').object();
+            let stor = Object.keys(num);
+            let data = num[stor[i]];
+            let title = await titleCode(data.link);
+            names.push(title);
+        }
+        let html = '<details><summary><b><u>IDs de Equipos:</u></b></summary><br>';
+        if (len.length === 0) html += 'La base de datos esta vacia';
+        if (len.length === 1) html += len[0] + ': ' + names[0];
+        let fin = [];
+        if (len.length > 1) {
+            html += '<ul>';
+            for (let j = 0; j < names.length; j++) {
+                fin.push('<li>' + len[j] + ': ' + names[j] + '</li>');
+                html += fin[j];
+            }
+            html += '</ul></details>';
+        }
         this.send('/pminfobox ' + this.byIdent.id + ',' + html, Text.mainRoom(App));
     },
 
@@ -168,7 +188,7 @@ module.exports = {
         display += "&nbsp;&nbsp;<strong style='color: #8097ba;'>" + this.token + "addteam</strong> [id], [tier], [link] - agrega un equipo a la lista de equipos. (%, @, y #)<br>";
         display += "&nbsp;&nbsp;<strong style='color: #8097ba;'>" + this.token + "removeteam</strong> [id] - elimina un equipo de la lista de equipos. (%, @, y #)<br>";
         display += "&nbsp;&nbsp;<strong style='color: #8097ba;'>" + this.token + "teamslist</strong> - muestra la lista de IDs de equipos. (%, @, y #)<br>";
-        display += "&nbsp;&nbsp;<strong style='color: #8097ba;'>" + this.token + "teams</strong> [tier] - muestra la lista de equipos en la sala. (+, %, @, y #)<br>";
+        display += "&nbsp;&nbsp;<strong style='color: #8097ba;'>" + this.token + "teams</strong> [tier] - muestra la lista de equipos en la sala y en mensaje privado. (+, %, @, y #)<br>";
         display += "&nbsp;&nbsp;<strong style='color: #8097ba;'>" + this.token + "teamshelp</strong> - muestra los comandos usados para equipos.<br>";
         display += '</small><br>';
         display += "&nbsp;&nbsp;<b>Créditos</b>";
