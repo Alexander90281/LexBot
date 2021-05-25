@@ -5,8 +5,13 @@
 'use strict';
 
 const Text = Tools('text');
+const color = Tools('util');
 const Path = require('path');
 const FileSystem = require('fs');
+
+function nameColor(name, bold) {
+    return (bold ? "<b>" : "") + "<font color=" + color.hashColor(name) + ">" + Text.escapeHTML(name) + "</font>" + (bold ? "</b>" : "");
+}
 
 exports.setup = function (App) {
     App.bot.on('userchat', (room, time, by, msg) => {
@@ -35,7 +40,7 @@ exports.setup = function (App) {
                     else return m.split('@')[0].trim();
                 }).map(m => m.toLowerCase().replace(/[^a-z0-9-]/g, '')).filter(m => pokedex[Text.toId(m)] || pokedex[m.split('-')[0]]).map(m => pokedex[Text.toId(m)] ? Text.toId(m) : m);
                 pkmn = pkmn.map(m => `<psicon pokemon="${m}" style="veritcal-align: middle;">`).join('');
-                let display = 'Equipo de ' + name + ' (Author: ' + obj.author + ')<details><summary><strong></strong> <small>(Haz click para exportar)</small><br><div style="display: inline ; width: 100%"><div style="text-align: center ; background-color: rgba(102 , 136 , 170 , 0.4) ; margin: 5px ; padding: 2px ; border: 1px solid #68a ; border-radius: 4px ; width: 264px ; height: 50px"><center><strong>' + obj.title + '</strong></center>' + pkmn + '</div></div></summary><br><hr><br>' + obj.paste.replace(/\n/g, '<br>') + '<hr></details>';
+                let display = '<b>Equipo de</b> ' + nameColor(name, true) + (!obj.author ? '' : ' (Author: ' + obj.author + ')') + '<details><summary><strong></strong> <small>(Haz click para exportar)</small><br><div style="display: inline ; width: 100%"><div style="text-align: center ; background-color: rgba(102 , 136 , 170 , 0.4) ; margin: 5px ; padding: 2px ; border: 1px solid #68a ; border-radius: 4px ; width: 264px ; height: 50px"><center><strong>' + obj.title + '</strong></center>' + pkmn + '</div></div></summary><br><hr><br>' + obj.paste.replace(/\n/g, '<br>') + '<hr></details>';
                 App.bot.sendTo(room, '/addhtmlbox ' + display);
             });
         }
