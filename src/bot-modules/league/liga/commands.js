@@ -506,12 +506,6 @@ module.exports = {
         }
     },
 
-    retospisos: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
-        let disp = '<center><br><img src="https://i.imgur.com/m2ULj8i.png" height="400" width="550"></center>';
-        this.send('/sendhtmlpage ' + this.byIdent.id + ', Reto Pisos, ' + disp, Text.mainRoom(App));
-    },
-
     leaguehelp: function (App) {
         let display = "<br><center><b>Ligas de Hispano</b></center>";
         display += "<br>&nbsp;&nbsp;<b>Comandos</b>";
