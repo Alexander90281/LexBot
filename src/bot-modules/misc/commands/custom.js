@@ -6,6 +6,7 @@
 'use strict';
 
 const Text = Tools('text');
+const Weather = require('weather-js');
 const moment = require('moment');
 const request = require('request');
 const Db = require('origindb')('config/db');
@@ -65,6 +66,26 @@ async function titleCode(link) {
         );
     });
     return title;
+}
+
+async function WeatherInfo(location, unit) {
+    let Deg = unit.toUpperCase();
+    const info = await new Promise((resolve, reject) => {
+        Weather.find(
+            { search: location, degreeType: Deg },
+            function (err, result) {
+                if (err) {
+                    return reject(err);
+                }
+                let val = JSON.stringify(result[0], null, 2);
+                val = JSON.parse(val);
+                let data = [];
+                data.push(val.location.name, val.current.imageUrl, val.current.skytext, val.current.temperature, val.current.humidity, val.current.winddisplay, val.current.date, val.current.observationtime, val.current.feelslike, val.location.degreetype);
+                const info = data;
+                resolve(info);
+            });
+    });
+    return info;
 }
 
 module.exports = {
@@ -228,5 +249,18 @@ module.exports = {
             let display = '<details><summary><strong>' + obj.title + '</strong> <small>(Haz click para exportar)</small><br><div style="display: inline ; width: 100%"><div style="text-align: center ; background-color: rgba(102 , 136 , 170 , 0.4) ; margin: 5px ; padding: 2px ; border: 1px solid #68a ; border-radius: 4px ; width: 264px ; height: 50px"><center><strong>Team Preview</strong></center>' + pkmn + '</div></div></summary><br><hr><br>' + obj.paste.replace(/\n/g, '<br>') + '<hr></details>';
             this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display, this.room);
         });
+    },
+
+    weather: async function (App) {
+        if (!this.can('showpaste', this.room)) return this.replyAccessDenied('showpaste');
+        let target = this.arg.split(',');
+        if (!target || target.length < 2) return this.errorReply('Uso: ' + this.token + 'weather [ciudad], [C/F]');
+        let unit = Text.toId(target[1]);
+        if (unit != 'c' && unit != 'f') return this.errorReply('Unidad no valida.');
+        let value = await WeatherInfo(target[0], unit);
+        let disp = '<div class="infobox"><table width="100%"><tr><td style="text-shadow: 1px 1px 1px #CCC; padding: 3px 8px; background: rgba(170, 165, 215, 0.5); box-shadow: 2px 2px 5px rgba(170, 165, 215, 0.8); border: 1px solid rgba(170, 165, 215, 1); border-radius: 5px; color: #2D2B40; text-align: center; font-size: 15pt;"><b>Pronostico de ' + value[0] + '</b></td><td rowspan="6">';
+        disp += '<img src="' + value[1] + '" height="45" width="55" title="' + value[2] + '" style="float: right; border-radius: 10px; box-shadow: 4px 4px 3px rgba(0, 0, 0, 0.5), 1px 1px 2px rgba(255, 255, 255, 0.5) inset;" /></td></tr><tr><td style="text-shadow: 1px 1px 1px #CCC; padding: 3px 8px;">Actualizado: ' + value[6] + ' a las ' + value[7] + '</td></tr><td style="text-shadow: 1px 1px 1px #CCC; padding: 3px 8px;"><b>Temperatura: </b>' + value[3] + '°' + value[9] + ' (Se siente como: ' + value[8] + '°' + value[9] + ')</td></tr><tr>';
+        disp += '<td style="text-shadow: 1px 1px 1px #CCC; padding: 3px 8px;"><b>Humedad relativa: </b>' + value[4] + '%</td></tr><tr><tr><td style="text-shadow: 1px 1px 1px #CCC; padding: 3px 8px;"><b>Velocidad del viento: </b>' + value[5] + '</td></tr></table></div>';
+        this.send('/adduhtml ' + this.byIdent.id + ',' + disp, this.room);
     },
 };
