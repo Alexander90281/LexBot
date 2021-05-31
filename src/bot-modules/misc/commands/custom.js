@@ -143,7 +143,6 @@ module.exports = {
 
     teams: async function (App) {
         if (!this.can('showpaste', this.room) && !this.isPM) return this.replyAccessDenied('showpaste');
-        let pokedex = App.data.getPokedex();
         let target = this.arg.toLowerCase().trim();
         if (!target) return this.errorReply('Uso: ' + this.token + 'teams [tier]');
         if (App.bot.formats[Text.toId(target)] === undefined) {
@@ -256,7 +255,7 @@ module.exports = {
         let target = this.arg.split(',');
         if (!target || target.length < 2) return this.errorReply('Uso: ' + this.token + 'weather [ciudad], [C/F]');
         let unit = Text.toId(target[1]);
-        if (unit != 'c' && unit != 'f') return this.errorReply('Unidad no valida.');
+        if (unit !== 'c' && unit !== 'f') return this.errorReply('Unidad no valida.');
         let value = await WeatherInfo(target[0], unit);
         let disp = '<div class="infobox"><table width="100%"><tr><td style="text-shadow: 1px 1px 1px #CCC; padding: 3px 8px; background: rgba(170, 165, 215, 0.5); box-shadow: 2px 2px 5px rgba(170, 165, 215, 0.8); border: 1px solid rgba(170, 165, 215, 1); border-radius: 5px; color: #2D2B40; text-align: center; font-size: 15pt;"><b>Pronostico de ' + value[0] + '</b></td><td rowspan="6">';
         disp += '<img src="' + value[1] + '" height="45" width="55" title="' + value[2] + '" style="float: right; border-radius: 10px; box-shadow: 4px 4px 3px rgba(0, 0, 0, 0.5), 1px 1px 2px rgba(255, 255, 255, 0.5) inset;" /></td></tr><tr><td style="text-shadow: 1px 1px 1px #CCC; padding: 3px 8px;">Actualizado: ' + value[6] + ' a las ' + value[7] + '</td></tr><td style="text-shadow: 1px 1px 1px #CCC; padding: 3px 8px;"><b>Temperatura: </b>' + value[3] + '°' + value[9] + ' (Se siente como: ' + value[8] + '°' + value[9] + ')</td></tr><tr>';
