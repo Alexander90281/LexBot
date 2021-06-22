@@ -205,6 +205,13 @@ exports.setup = function (App) {
         exports.writeMedalData();
     };
 
+    exports.resetAllMedals = function () {
+        for (let i = 0; i < Object.keys(medal.users).length; i++) {
+            exports.resetMedals(Object.keys(medal.users)[i]);
+        }
+        exports.writeMedalData();
+    };
+
     exports.getAllLeagues = function () {
         let list = '';
         for (let i in league) {

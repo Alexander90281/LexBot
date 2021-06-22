@@ -379,6 +379,16 @@ module.exports = {
         this.send('/modnote ' + display, Text.mainRoom(App));
     },
 
+    resetallmedals: function (App) {
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+        if (league.findLeagueFromOwner(this.byIdent.name) === null && this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return;
+        league.resetAllMedals();
+        this.restrictReply('Has reiniciado todas las medallas de la liga.');
+        let display = "Las medallas de la liga se han reiniciado, por " + this.byIdent.name + ".";
+        this.send('/modnote ' + display, Text.mainRoom(App));
+    },
+
     opengym: function (App) {
         let timer = Db('cooldown').get(this.byIdent.id, {});
         let gymstats = Db('leaguestat').get(this.byIdent.id, {});
