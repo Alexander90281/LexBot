@@ -592,7 +592,7 @@ module.exports = {
             case 'help':
                 let display = '<div>';
                 display += '<p><b>' + this.token + 'hispanops apply</b><i>, [pokémon 1], [pokémon 2], [pokémon 3]... [pokémon 9]</i> - Envía tu solicitud a la liga.</p>';
-                display += '<p><b>' + this.token + 'hispanops pokemons</b> i>, [usuario]</i> - Visualiza la lista de pokémons de un usuario aplicando a la liga.</p>';
+                display += '<p><b>' + this.token + 'hispanops pokemons</b><i>, [usuario]</i> - Visualiza la lista de pokémons de un usuario aplicando a la liga.</p>';
                 display += '<p><b>' + this.token + 'hispanops replace</b><i>, [pokémon 1], [pokémon 2]</i> - Reemplaza [pokémon 1] por [pokémon 2] en la solicitud a la liga.</p>';
                 display += '</div>';
                 this.send('/sendhtmlpage ' + this.byIdent.id + ', Hispanops Help, ' + display, Text.mainRoom(App));
@@ -605,7 +605,7 @@ module.exports = {
                 display1 += '<p><b>' + this.token + 'hispanops requests remove</b><i>, [user]</i> - Elimina a un usuario de la base de datos de la liga.</p>';
                 display1 += '<p><b>' + this.token + 'hispanops lock</b><i>, [user], [pokemon]</i> - Bloquea al pokémon de un retador.</p>';
                 display1 += '<p><b>' + this.token + 'hispanops unlock</b><i>, [user], [pokemon]</i> - Desbloquea al pokémon de un retador.</p>';
-                display1 += '<p><b>' + this.token + 'hispanops randlock</b><i>, [user]</i> - Bloquea aleatoriamente 4 pokemons de un retador.</p>';
+                display1 += '<p><b>' + this.token + 'hispanops randlock</b><i>, [user]</i> - Bloquea aleatoriamente 3 pokemons de un retador.</p>';
                 display1 += '</div>';
                 this.send('/sendhtmlpage ' + this.byIdent.id + ', Hispanops Admin, ' + display1, Text.mainRoom(App));
                 break;
@@ -670,7 +670,9 @@ module.exports = {
                     return poke;
                 });
                 pokeIdList.forEach(poke => {
-                    if (league.hispanops[targetUser].locked.includes(poke)) {
+                    let locked = league.hispanops[targetUser].locked;
+                    for (let u = 0; u < locked.length; u++) locked[u] = Text.toId(locked[u]);
+                    if (locked.includes(poke)) {
                         list += `<div style="display: inline; text-align: center; margin: auto;"><img src="${url + poke + '.png'}" style="padding: 2px; border: 2px solid red; border-radius: 5px;" title="${poke}" width="96" height="96"></div> `;
                     } else {
                         list += `<div style="display: inline; text-align: center; margin: auto;"><img src="${url + poke + '.png'}" style="padding: 2px; border: 2px solid green; border-radius: 5px;" title="${poke}" width="96" height="96"></div> `;
@@ -688,7 +690,7 @@ module.exports = {
             case 'lock':
                 let roomData = App.bot.rooms[Text.mainRoom(App)];
                 if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
-                if (this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
+                if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
                 params.shift();
                 let targets1 = params;
                 for (let u in targets1) targets1[u] = targets1[u].trim();
@@ -701,7 +703,7 @@ module.exports = {
 
                 if (league.hispanops[userid1] === undefined) return this.errorReply('El usuario no está registrado para la liga.');
 
-                if (league.hispanops[userid1].locked.length === 4) return this.errorReply('No puedes bloquear más de 4 pokemons.');
+                if (league.hispanops[userid1].locked.length === 3) return this.errorReply('No puedes bloquear más de 3 pokemons.');
                 if (league.hispanops[userid1].locked.includes(pokemon)) return this.errorReply('El pokémon ya estaba bloqueado.');
                 if (!league.hispanops[userid1].pokemons.includes(pokemon)) return this.errorReply('No puedes bloquear a un pokémon que no esté en tu lista.');
                 league.hispanops[userid1].locked.push(pokemon);
@@ -715,7 +717,7 @@ module.exports = {
             case 'randlock':
                 let roomData1 = App.bot.rooms[Text.mainRoom(App)];
                 if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
-                if (this.parser.equalOrHigherGroup({ group: roomData1.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
+                if (!this.parser.equalOrHigherGroup({ group: roomData1.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
                 params.shift();
                 let target2 = Text.toId(params);
                 if (!target2 || target2 === '') return this.errorReply('Especifica un usuario.');
@@ -725,10 +727,10 @@ module.exports = {
                 const pokemons2 = targetUser2.pokemons;
                 let len = targetUser2.locked.length;
 
-                if (len === 4) return this.errorReply(`'${targetUser2.name}' ya tiene 4 pokemons bloqueados.`);
+                if (len === 3) return this.errorReply(`'${targetUser2.name}' ya tiene 3 pokemons bloqueados.`);
 
                 let random;
-                for (let i = len; i < 4; i++) {
+                for (let i = len; i < 3; i++) {
                     random = Math.trunc(Math.random() * pokemons2.length);
                     if (!targetUser2.locked.includes(pokemons2[random])) {
                         targetUser2.locked.push(pokemons2[random]);
@@ -738,7 +740,7 @@ module.exports = {
                 }
 
                 league.writeHispanoData();
-                league.logHispanops(`${this.byIdent.name} bloqueó aleatoriamente 4 pokemons de ${targetUser2.name}`);
+                league.logHispanops(`${this.byIdent.name} bloqueó aleatoriamente 3 pokemons de ${targetUser2.name}`);
 
                 let mes2 = 'Se bloquearon aleatoriamente pokemons de ' + league.nameColor(targetUser2.name, true) + '.';
                 this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + mes2, Text.mainRoom(App));
@@ -747,7 +749,7 @@ module.exports = {
             case 'unlock':
                 let roomData2 = App.bot.rooms[Text.mainRoom(App)];
                 if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
-                if (this.parser.equalOrHigherGroup({ group: roomData2.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
+                if (!this.parser.equalOrHigherGroup({ group: roomData2.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
                 params.shift();
                 let targets3 = params;
                 for (let u in targets3) targets3[u] = targets3[u].trim();
@@ -786,7 +788,7 @@ module.exports = {
                     case 'view':
                         let roomData3 = App.bot.rooms[Text.mainRoom(App)];
                         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
-                        if (this.parser.equalOrHigherGroup({ group: roomData3.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
+                        if (!this.parser.equalOrHigherGroup({ group: roomData3.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
                         if (Object.keys(league.hispanops).length < 1) return this.errorReply('No hay solicitudes pendientes.');
 
                         let requests = '<center><table border="1">';
@@ -809,7 +811,7 @@ module.exports = {
                     case 'accept':
                         let roomData4 = App.bot.rooms[Text.mainRoom(App)];
                         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
-                        if (this.parser.equalOrHigherGroup({ group: roomData4.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
+                        if (!this.parser.equalOrHigherGroup({ group: roomData4.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
                         params.splice(0, 2);
                         let target3 = Text.toId(params);
                         if (!target3 || target3 === '') return this.errorReply('Especifica un usuario para aceptarlo.');
@@ -827,7 +829,7 @@ module.exports = {
                     case 'reject':
                         let roomData5 = App.bot.rooms[Text.mainRoom(App)];
                         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
-                        if (this.parser.equalOrHigherGroup({ group: roomData5.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
+                        if (!this.parser.equalOrHigherGroup({ group: roomData5.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
                         params.splice(0, 2);
                         let target4 = Text.toId(params);
                         if (!target4 || target4 === '') return this.errorReply('Especifica un usuario para rechazarlo.');
@@ -846,7 +848,7 @@ module.exports = {
                     case 'remove':
                         let roomData6 = App.bot.rooms[Text.mainRoom(App)];
                         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
-                        if (this.parser.equalOrHigherGroup({ group: roomData6.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
+                        if (!this.parser.equalOrHigherGroup({ group: roomData6.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
                         params.splice(0, 2);
                         let target5 = Text.toId(params);
                         if (!target5 || target5 === '') return this.errorReply('Especifica un usuario.');
