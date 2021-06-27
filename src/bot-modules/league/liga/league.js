@@ -12,6 +12,7 @@ const color = Tools('util');
 
 const LeagueDataFile = 'config/leaguesdata.json';
 const MedalDataFile = 'config/medalsdata.json';
+const hispanopsApply = 'config/hispanopsapply.json';
 
 if (!FileSystem.existsSync(LeagueDataFile)) {
     FileSystem.writeFileSync(LeagueDataFile, '{}');
@@ -21,11 +22,17 @@ if (!FileSystem.existsSync(MedalDataFile)) {
     FileSystem.writeFileSync(MedalDataFile, '{"data": {}, "users": {}}');
 }
 
+if (!FileSystem.existsSync(hispanopsApply)) {
+    FileSystem.writeFileSync(hispanopsApply, '{}');
+}
+
 let league = JSON.parse(FileSystem.readFileSync(LeagueDataFile).toString());
 let medal = JSON.parse(FileSystem.readFileSync(MedalDataFile).toString());
+let hispanops = JSON.parse(FileSystem.readFileSync(hispanopsApply).toString());
 
 exports.league = league;
 exports.medal = medal;
+exports.hispanops = hispanops;
 
 exports.setup = function (App) {
     exports.writeLeagueData = function () {
@@ -36,8 +43,21 @@ exports.setup = function (App) {
         FileSystem.writeFileSync(MedalDataFile, JSON.stringify(medal));
     };
 
+    exports.writeHispanoData = function () {
+        FileSystem.writeFileSync(hispanopsApply, JSON.stringify(hispanops));
+    };
+
     exports.nameColor = function (name, bold) {
         return (bold ? "<b>" : "") + "<font color=" + color.hashColor(name) + ">" + Text.escapeHTML(name) + "</font>" + (bold ? "</b>" : "");
+    };
+
+    exports.logHispanops = function (message) {
+        if (!message) return null;
+        FileSystem.writeFile("logs/hispanopsleague.log", `[${new Date().toUTCString()}] ${message}\n`, function (err) {
+            if (err) {
+                return null;
+            }
+        });
     };
 
     exports.getAllMedals = function () {

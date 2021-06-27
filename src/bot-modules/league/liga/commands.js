@@ -7,6 +7,7 @@
 'use strict';
 
 const Text = Tools('text');
+const Pkmn = Tools('inexact-pokemon');
 const league = require('./league.js');
 
 let openGym = Object.create(null);
@@ -575,5 +576,272 @@ module.exports = {
         display += "<li><b><font color=#b24a58>Neon</font></b> – Contribuidor (github)</li></ul>";
         display += "</small><br>";
         this.send('/sendhtmlpage ' + this.byIdent.id + ', League Help, ' + display, Text.mainRoom(App));
+    },
+
+    hispanops: 'hispanop',
+    hispanop: function (App) {
+        let params;
+        let target = this.arg.toLowerCase().trim();
+        if (!target) {
+            params = ['help'];
+        } else {
+            params = target.split(',');
+        }
+
+        switch (Text.toId(params[0])) {
+            case 'help':
+                let display = '<div>';
+                display += '<p><b>' + this.token + 'hispanops apply</b><i>, [pokémon 1], [pokémon 2], [pokémon 3]... [pokémon 10]</i> - Envía tu solicitud a la liga.</p>';
+                display += '<p><b>' + this.token + 'hispanops pokemons</b> <i>, [usuario]</i> - Visualiza la lista de pokémons de un usuario aplicando a la liga.</p>';
+                display += '</div>';
+                this.send('/sendhtmlpage ' + this.byIdent.id + ', Hispanops Help, ' + display, Text.mainRoom(App));
+                break;
+            case 'admin':
+                let display1 = '<div>';
+                display1 += '<p><b>' + this.token + 'hispanops requests</b> - Visualiza las solicitudes para la liga.</p>';
+                display1 += '<p><b>' + this.token + 'hispanops requests accept</b><i>, [user]</i> - Acepta a un candidato en la liga.</p>';
+                display1 += '<p><b>' + this.token + 'hispanops requests reject</b><i>, [user]</i> - Rechaza a un candidato para la liga.</p>';
+                display1 += '<p><b>' + this.token + 'hispanops requests remove</b><i>, [user]</i> - Elimina a un usuario de la base de datos de la liga.</p>';
+                display1 += '<p><b>' + this.token + 'hispanops lock</b><i>, [user], [pokemon]</i> - Bloquea al pokémon de un retador.</p>';
+                display1 += '<p><b>' + this.token + 'hispanops unlock</b><i>, [user], [pokemon]</i> - Desbloquea al pokémon de un retador.</p>';
+                display1 += '<p><b>' + this.token + 'hispanops randlock</b><i>, [user]</i> - Bloquea aleatoriamente 4 pokemons de un retador.</p>';
+                display1 += '</div>';
+                this.send('/sendhtmlpage ' + this.byIdent.id + ', Hispanops Admin, ' + display1, Text.mainRoom(App));
+                break;
+            case 'apply':
+                if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+                const userid = this.byIdent.id;
+                if (league.hispanops[userid] !== undefined) return this.errorReply('Ya enviaste tu solicitud o ya fuiste aceptado dentro de la liga.');
+                params.shift();
+                let targets = params;
+                for (let u in targets) {
+                    targets[u] = Text.toId(targets[u].trim());
+                    if (targets[u] === '') return this.errorReply('No puedes ingresar un pokémon sin definir. Rellena el pokemon faltante.');
+                    let pkmn = Pkmn.safeResolve(App, targets[u], { pokemon: 1, others: 0 });
+                    if (pkmn === null) return this.errorReply(targets[u] + ' no es un Pokémon. Comprueba tu ortografía?');
+                    let pokedex = App.data.getPokedex();
+                    if (pokedex[targets[u]] === undefined) return this.errorReply('El Pokémon "' + targets[u] + '" esta escrito incorrectamente.');
+                    if (targets.includes(pokedex[targets[u]].name)) return this.errorReply('Repetiste algún pokémon o ingresaste uno inexistente.');
+                    targets[u] = pokedex[targets[u]].name;
+                }
+
+                const pokemons = targets;
+                if (pokemons.length < 10) return this.errorReply('Debes ingresar 10 pokemons que usarás en el reto de la liga Hispanops. Uso: ' + this.token + 'hispanops apply, [pokemon 1], [pokemon 2]... , [pokemon 10]');
+                if (pokemons.length > 10) return this.errorReply('No puedes ingresar más de 10 pokemons.');
+
+                league.hispanops[userid] = {
+                    id: userid,
+                    name: this.byIdent.name,
+                    pokemons: pokemons,
+                    locked: [], // guarda los pokemons bloqueados para la liga
+                    status: false // el usuario está o no aprobado para la liga
+                };
+
+                league.writeHispanoData();
+                this.restrictReply('Acabas de enviar correctamente tu solicitud para la liga Hispanops.');
+                break;
+            case 'pokes':
+            case 'pokemons':
+                params.shift();
+                let targetUser = Text.toId(params);
+                if (!targetUser || targetUser === '') targetUser = this.byIdent.id;
+
+                if (league.hispanops[targetUser] === undefined) return this.errorReply('El usuario no está registrado para la liga.');
+
+                const pokemons1 = league.hispanops[targetUser].pokemons;
+                let url = `https://play.pokemonshowdown.com/sprites/gen5/`;
+                let list = `<center><h2>Pokemons de ${league.nameColor(league.hispanops[targetUser].name, true)}</h2>`;
+                const pokeList = pokemons1.map(p => p);
+                const pokeIdList = pokeList.map(vp => {
+                    let poke;
+                    if (vp === 'Kommo-o') {
+                        poke = 'kommoo';
+                    } else {
+                        if (vp.includes('-')) {
+                            let $ = vp.split('-');
+                            poke = Text.toId($[0]) + '-' + Text.toId($[1]);
+                        } else {
+                            poke = Text.toId(vp);
+                        }
+                    }
+
+                    return poke;
+                });
+                pokeIdList.forEach(poke => {
+                    if (league.hispanops[targetUser].locked.includes(poke)) {
+                        list += `<div style="display: inline; text-align: center; margin: auto;"><img src="${url + poke + '.png'}" style="padding: 2px; border: 2px solid red; border-radius: 5px;" title="${poke}" width="96" height="96"></div> `;
+                    } else {
+                        list += `<div style="display: inline; text-align: center; margin: auto;"><img src="${url + poke + '.png'}" style="padding: 2px; border: 2px solid green; border-radius: 5px;" title="${poke}" width="96" height="96"></div> `;
+                    }
+                });
+                list += '</center>';
+
+                this.send('/sendhtmlpage ' + this.byIdent.id + ', Hispanops Pokemons, ' + list, Text.mainRoom(App));
+                break;
+            case 'lockpoke':
+            case 'lock':
+                if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.isExcepted()) return this.errorReply('Acceso denegado.');
+                params.shift();
+                let targets1 = params;
+                for (let u in targets1) targets1[u] = targets1[u].trim();
+                if (targets1.length < 2) return this.errorReply('Completa todos los campos. Uso: ' + this.token + 'hispanops lock, [usuario], [pokemon]');
+                if (!targets1[0] || targets1[0] === '') return this.errorReply('Especifica un usuario.');
+                if (!targets1[1] || targets1[1] === '') return this.errorReply('Especifica un pokemon.');
+                const userid1 = Text.toId(targets1[0]);
+                let pokedex1 = App.data.getPokedex();
+                const pokemon = pokedex1[targets1[1]].name;
+
+                if (league.hispanops[userid1] === undefined) return this.errorReply('El usuario no está registrado para la liga.');
+
+                if (league.hispanops[userid1].locked.length === 4) return this.errorReply('No puedes bloquear más de 4 pokemons.');
+                if (league.hispanops[userid1].locked.includes(pokemon)) return this.errorReply('El pokémon ya estaba bloqueado.');
+                if (!league.hispanops[userid1].pokemons.includes(pokemon)) return this.errorReply('No puedes bloquear a un pokémon que no esté en tu lista.');
+                league.hispanops[userid1].locked.push(pokemon);
+
+                league.writeHispanoData();
+                league.logHispanops(`${this.byIdent.name} bloqueó a ${pokemon} de la lista de pokemons disponibles para ${league.hispanops[userid1].name}`);
+
+                let mes = 'Bloqueaste a <b>' + pokemon + '</b> de la lista de pokemons de ' + league.nameColor(league.hispanops[userid1].name, true) + '.';
+                this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + mes, Text.mainRoom(App));
+                break;
+            case 'randlock':
+                if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.isExcepted()) return this.errorReply('Acceso denegado.');
+                params.shift();
+                let target2 = Text.toId(params);
+                if (!target2 || target2 === '') return this.errorReply('Especifica un usuario.');
+                if (league.hispanops[target2] === undefined) return this.errorReply('El usuario no tiene una solicitud para la liga.');
+
+                const targetUser2 = league.hispanops[target2];
+                const pokemons2 = targetUser2.pokemons;
+                let len = targetUser2.locked.length;
+
+                if (len === 4) return this.errorReply(`'${targetUser2.name}' ya tiene 4 pokemons bloqueados.`);
+
+                let random;
+                for (let i = len; i < 4; i++) {
+                    random = Math.trunc(Math.random() * pokemons2.length);
+                    if (!targetUser2.locked.includes(pokemons2[random])) {
+                        targetUser2.locked.push(pokemons2[random]);
+                    } else {
+                        i -= 1;
+                    }
+                }
+
+                league.writeHispanoData();
+                league.logHispanops(`${this.byIdent.name} bloqueó aleatoriamente 4 pokemons de ${targetUser2.name}`);
+
+                let mes2 = 'Se bloquearon aleatoriamente pokemons de ' + league.nameColor(targetUser2.name, true) + '.';
+                this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + mes2, Text.mainRoom(App));
+                break;
+            case 'unlockpoke':
+            case 'unlock':
+                if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.isExcepted()) return this.errorReply('Acceso denegado.');
+                params.shift();
+                let targets3 = params;
+                for (let u in targets3) targets3[u] = targets3[u].trim();
+                if (targets3.length < 2) return this.errorReply('Completa todos los campos. Uso: ' + this.token + 'hispanops unlock, [usuario], [pokemon]');
+                if (!targets3[0] || targets3[0] === '') return this.errorReply('Especifica un usuario.');
+                if (!targets3[1] || targets3[1] === '') return this.errorReply('Especifica un pokemon.');
+                const userid3 = Text.toId(targets3[0]);
+                let pokedex2 = App.data.getPokedex();
+                const pokemon3 = pokedex2[targets3[1]].name;
+
+                if (league.hispanops[userid3] === undefined) return this.errorReply('El usuario no está registrado para la liga.');
+
+                if (league.hispanops[userid3].locked.length === 0) return this.errorReply('No hay pokemons para desbloquear.');
+                if (!league.hispanops[userid3].locked.includes(pokemon3)) return this.errorReply('El pokémon no estaba bloqueado.');
+                let i = league.hispanops[userid3].locked.indexOf(pokemon3);
+                league.hispanops[userid3].locked.splice(i, 1);
+
+                league.writeHispanoData();
+
+                let mes3 = 'Desbloqueaste a <b>' + pokemon3 + '</b> de la lista de pokemons de ' + league.nameColor(league.hispanops[userid3].name, true) + '.';
+                this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + mes3, Text.mainRoom(App));
+                break;
+            case 'memberlist':
+            case 'members':
+            case 'trainers':
+                let display2 = '<b>Retadores de la liga</b>: ';
+                for (let u in league.hispanops) {
+                    display2 += `${league.nameColor(league.hispanops[u].name, true)} `;
+                }
+
+                this.send('/pmuhtml ' + this.byIdent.id + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, Text.mainRoom(App));
+                break;
+            case 'requests':
+                switch (Text.toId(params[1])) {
+                    case 'view':
+                        if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.isExcepted()) return this.errorReply('Acceso denegado.');
+                        if (Object.keys(league.hispanops).length < 1) return this.errorReply('No hay solicitudes pendientes.');
+
+                        let requests = '<center><table border="1">';
+                        requests += '<thead><tr><th style="padding: 2px;">User</th> <th style="padding: 2px;">Pokemons</th><th style="padding: 2px;">Response</th></tr></thead>';
+                        for (let apply in league.hispanops) {
+                            let req = league.hispanops[apply];
+                            if (req.status) continue;
+                            requests += '<tr>';
+                            requests += '<td style="padding: 4px;">' + league.nameColor(req.name, true) + '</td>';
+                            requests += '<td style="padding: 4px;"><button name="send" value="/msg ' + Text.parseUserIdent(App.bot.getBotNick()).id + ', ' + this.token + 'hispanops pokemons, ' + req.id + '" class="button">View list</button></td>';
+                            requests += '<td style="padding: 4px;">';
+                            requests += '<button name="send" value="/msg ' + Text.parseUserIdent(App.bot.getBotNick()).id + ', ' + this.token + 'hispanops requests, accept, ' + req.id + '" class="button" style="color: green; border-radius: 5px 0 0 5px;">Accept</button>';
+                            requests += '<button name="send" value="/msg ' + Text.parseUserIdent(App.bot.getBotNick()).id + ', ' + this.token + 'hispanops requests, reject, ' + req.id + '" class="button" style="color: red; border-radius: 0 5px 5px 0; border-left: none;">Reject</button></td>';
+                            requests += '</tr>';
+                        }
+                        requests += '</table></center>';
+
+                        this.send('/sendhtmlpage ' + this.byIdent.id + ', Hispanops View, ' + requests, Text.mainRoom(App));
+                        break;
+                    case 'accept':
+                        if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.isExcepted()) return this.errorReply('Acceso denegado.');
+                        params.splice(0, 2);
+                        let target3 = Text.toId(params);
+                        if (!target3 || target3 === '') return this.errorReply('Especifica un usuario para aceptarlo.');
+                        if (league.hispanops[target3] === undefined) return this.errorReply('El usuario no tiene una solicitud para la liga.');
+                        if (league.hispanops[target3].status) return this.errorReply('El usuario ya está aceptado en la liga.');
+
+                        league.hispanops[target3].status = true;
+                        league.writeHispanoData();
+                        league.logHispanops(`${this.byIdent.name} aceptó la solicitud de ${league.hispanops[target3].name}`);
+                        let disp = `Aceptaste a ${league.nameColor(league.hispanops[target3].name, true)} en la liga.`;
+                        this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
+                        let disp1 = `<strong>~ Administración de Hispanops</strong><br><br>¡Felicidades! Fuiste aceptado para la liga Hispanops.`;
+                        this.send('/pmuhtml ' + target3 + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp1, Text.mainRoom(App));
+                        break;
+                    case 'reject':
+                        if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.isExcepted()) return this.errorReply('Acceso denegado.');
+                        params.splice(0, 2);
+                        let target4 = Text.toId(params);
+                        if (!target4 || target4 === '') return this.errorReply('Especifica un usuario para rechazarlo.');
+                        if (league.hispanops[target4] === undefined) return this.errorReply('El usuario no tiene una solicitud para la liga.');
+                        if (league.hispanops[target4].status) return this.errorReply('No puedes rechazar a un usuario que ya está aceptado en la liga.');
+
+                        league.logHispanops(`${this.byIdent.name} rechazó la solicitud de ${league.hispanops[target4].name}`);
+                        let disp2 = `Rechazaste la inscripción de ${league.nameColor(league.hispanops[target4].name, true)} para la liga.`;
+                        this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp2, Text.mainRoom(App));
+                        delete league.hispanops[target4];
+                        league.writeHispanoData();
+                        let disp3 = `<strong>~ Administración de Hispanops</strong><br><br>Fuiste rechazado para la liga Hispanops. Contacta con su owner para obtener más información.`;
+                        this.send('/pmuhtml ' + target4 + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp3, Text.mainRoom(App));
+                        break;
+                    case 'delete':
+                    case 'remove':
+                        if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.isExcepted()) return this.errorReply('No tienes permiso para usar este comando.');
+                        params.splice(0, 2);
+                        let target5 = Text.toId(params);
+                        if (!target5 || target5 === '') return this.errorReply('Especifica un usuario.');
+                        if (league.hispanops[target5] === undefined) return this.errorReply('El usuario no tiene una solicitud para la liga.');
+                        league.logHispanops(`${this.byIdent.name} eliminó a ${league.hispanops[target5].name} de la base de datos de la liga`);
+                        let disp4 = `Eliminaste de la base de datos al retador ${league.nameColor(league.hispanops[target5].name, true)}.`;
+                        this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp4, Text.mainRoom(App));
+                        delete league.hispanops[target5];
+                        league.writeHispanoData();
+                        break;
+                    default:
+                        this.restrictReply('No se reconoce el comando. Verifica que este bien escrito. Usa: ' + this.token + 'hispanops admin');
+                }
+                break;
+            default:
+                this.restrictReply('No se reconoce el comando. Verifica que este bien escrito. Usa: ' + this.token + 'hispanops admin o ' + this.token + 'hispanops help');
+        }
     },
 };
