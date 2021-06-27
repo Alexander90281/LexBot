@@ -877,7 +877,7 @@ module.exports = {
                 let pkmn = Pkmn.safeResolve(App, targets4[1], { pokemon: 1, others: 0 });
                 if (pkmn === null) return this.errorReply(targets4[1] + ' no es un Pokémon. Comprueba tu ortografía?');
                 let mons = league.hispanops[userid4].pokemons;
-                let num = mons.indexOf(targets4[0].replace(/^\w/, (c) => c.toUpperCase()));
+                let num = mons.indexOf(targets4[0].replace(/^\w/, c => c.toUpperCase()));
                 if (mons.includes(pokedex[targets4[1]].name)) return this.errorReply('Repetiste algún pokémon o ingresaste uno inexistente.');
                 mons[num] = pokedex[targets4[1]].name;
                 league.writeHispanoData();
