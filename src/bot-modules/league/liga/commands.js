@@ -1,4 +1,4 @@
-/**
+/*
  * Commands File: League System
  * Made by: AlfaStorm
  * Original for server: Ecuacion
@@ -591,8 +591,9 @@ module.exports = {
         switch (Text.toId(params[0])) {
             case 'help':
                 let display = '<div>';
-                display += '<p><b>' + this.token + 'hispanops apply</b><i>, [pokémon 1], [pokémon 2], [pokémon 3]... [pokémon 10]</i> - Envía tu solicitud a la liga.</p>';
-                display += '<p><b>' + this.token + 'hispanops pokemons</b> <i>, [usuario]</i> - Visualiza la lista de pokémons de un usuario aplicando a la liga.</p>';
+                display += '<p><b>' + this.token + 'hispanops apply</b><i>, [pokémon 1], [pokémon 2], [pokémon 3]... [pokémon 9]</i> - Envía tu solicitud a la liga.</p>';
+                display += '<p><b>' + this.token + 'hispanops pokemons</b> i>, [usuario]</i> - Visualiza la lista de pokémons de un usuario aplicando a la liga.</p>';
+                display += '<p><b>' + this.token + 'hispanops replace</b><i>, [pokémon 1], [pokémon 2]</i> - Reemplaza [pokémon 1] por [pokémon 2] en la solicitud a la liga.</p>';
                 display += '</div>';
                 this.send('/sendhtmlpage ' + this.byIdent.id + ', Hispanops Help, ' + display, Text.mainRoom(App));
                 break;
@@ -626,8 +627,8 @@ module.exports = {
                 }
 
                 const pokemons = targets;
-                if (pokemons.length < 10) return this.errorReply('Debes ingresar 10 pokemons que usarás en el reto de la liga Hispanops. Uso: ' + this.token + 'hispanops apply, [pokemon 1], [pokemon 2]... , [pokemon 10]');
-                if (pokemons.length > 10) return this.errorReply('No puedes ingresar más de 10 pokemons.');
+                if (pokemons.length < 9) return this.errorReply('Debes ingresar 9 pokemons que usarás en el reto de la liga Hispanops. Uso: ' + this.token + 'hispanops apply, [pokemon 1], [pokemon 2]... , [pokemon 9]');
+                if (pokemons.length > 9) return this.errorReply('No puedes ingresar más de 9 pokemons.');
 
                 league.hispanops[userid] = {
                     id: userid,
@@ -642,6 +643,7 @@ module.exports = {
                 break;
             case 'pokes':
             case 'pokemons':
+                if (!this.can('show', this.room) && !this.isPM) return this.replyAccessDenied('show');
                 params.shift();
                 let targetUser = Text.toId(params);
                 if (!targetUser || targetUser === '') targetUser = this.byIdent.id;
@@ -676,11 +678,17 @@ module.exports = {
                 });
                 list += '</center>';
 
-                this.send('/sendhtmlpage ' + this.byIdent.id + ', Hispanops Pokemons, ' + list, Text.mainRoom(App));
+                if (this.isPM) {
+                    this.send('/sendhtmlpage ' + this.byIdent.id + ', Hispanops Pokemons, ' + list, Text.mainRoom(App));
+                } else {
+                    this.send('/addhtmlbox ' + list, Text.mainRoom(App));
+                }
                 break;
             case 'lockpoke':
             case 'lock':
-                if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.isExcepted()) return this.errorReply('Acceso denegado.');
+                let roomData = App.bot.rooms[Text.mainRoom(App)];
+                if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+                if (this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
                 params.shift();
                 let targets1 = params;
                 for (let u in targets1) targets1[u] = targets1[u].trim();
@@ -705,7 +713,9 @@ module.exports = {
                 this.send('/pmuhtml ' + this.byIdent.name + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + mes, Text.mainRoom(App));
                 break;
             case 'randlock':
-                if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.isExcepted()) return this.errorReply('Acceso denegado.');
+                let roomData1 = App.bot.rooms[Text.mainRoom(App)];
+                if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+                if (this.parser.equalOrHigherGroup({ group: roomData1.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
                 params.shift();
                 let target2 = Text.toId(params);
                 if (!target2 || target2 === '') return this.errorReply('Especifica un usuario.');
@@ -735,7 +745,9 @@ module.exports = {
                 break;
             case 'unlockpoke':
             case 'unlock':
-                if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.isExcepted()) return this.errorReply('Acceso denegado.');
+                let roomData2 = App.bot.rooms[Text.mainRoom(App)];
+                if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+                if (this.parser.equalOrHigherGroup({ group: roomData2.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
                 params.shift();
                 let targets3 = params;
                 for (let u in targets3) targets3[u] = targets3[u].trim();
@@ -761,6 +773,7 @@ module.exports = {
             case 'memberlist':
             case 'members':
             case 'trainers':
+                if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
                 let display2 = '<b>Retadores de la liga</b>: ';
                 for (let u in league.hispanops) {
                     display2 += `${league.nameColor(league.hispanops[u].name, true)} `;
@@ -771,7 +784,9 @@ module.exports = {
             case 'requests':
                 switch (Text.toId(params[1])) {
                     case 'view':
-                        if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.isExcepted()) return this.errorReply('Acceso denegado.');
+                        let roomData3 = App.bot.rooms[Text.mainRoom(App)];
+                        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+                        if (this.parser.equalOrHigherGroup({ group: roomData3.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
                         if (Object.keys(league.hispanops).length < 1) return this.errorReply('No hay solicitudes pendientes.');
 
                         let requests = '<center><table border="1">';
@@ -792,7 +807,9 @@ module.exports = {
                         this.send('/sendhtmlpage ' + this.byIdent.id + ', Hispanops View, ' + requests, Text.mainRoom(App));
                         break;
                     case 'accept':
-                        if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.isExcepted()) return this.errorReply('Acceso denegado.');
+                        let roomData4 = App.bot.rooms[Text.mainRoom(App)];
+                        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+                        if (this.parser.equalOrHigherGroup({ group: roomData4.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
                         params.splice(0, 2);
                         let target3 = Text.toId(params);
                         if (!target3 || target3 === '') return this.errorReply('Especifica un usuario para aceptarlo.');
@@ -808,7 +825,9 @@ module.exports = {
                         this.send('/pmuhtml ' + target3 + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp1, Text.mainRoom(App));
                         break;
                     case 'reject':
-                        if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.isExcepted()) return this.errorReply('Acceso denegado.');
+                        let roomData5 = App.bot.rooms[Text.mainRoom(App)];
+                        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+                        if (this.parser.equalOrHigherGroup({ group: roomData5.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
                         params.splice(0, 2);
                         let target4 = Text.toId(params);
                         if (!target4 || target4 === '') return this.errorReply('Especifica un usuario para rechazarlo.');
@@ -825,7 +844,9 @@ module.exports = {
                         break;
                     case 'delete':
                     case 'remove':
-                        if (league.findLeagueFromOwner(this.byIdent.name) === null && !this.isExcepted()) return this.errorReply('No tienes permiso para usar este comando.');
+                        let roomData6 = App.bot.rooms[Text.mainRoom(App)];
+                        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+                        if (this.parser.equalOrHigherGroup({ group: roomData6.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
                         params.splice(0, 2);
                         let target5 = Text.toId(params);
                         if (!target5 || target5 === '') return this.errorReply('Especifica un usuario.');
@@ -839,6 +860,28 @@ module.exports = {
                     default:
                         this.restrictReply('No se reconoce el comando. Verifica que este bien escrito. Usa: ' + this.token + 'hispanops admin');
                 }
+                break;
+            case 'replace':
+                let pokedex = App.data.getPokedex();
+                if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+                params.shift();
+                if (params.length === 0) return this.errorReply('Uso: ' + this.token + 'hispanops replace, [pokemon 1], [pokemon 2]');
+                const userid4 = this.byIdent.id;
+                if (league.hispanops[userid4] === undefined) return this.errorReply('No tienes solicitud para la liga.');
+                let targets4 = params;
+                targets4[0] = Text.toId(targets4[0].trim());
+                targets4[1] = Text.toId(targets4[1].trim());
+                if (pokedex[targets4[1]] === undefined) return this.errorReply('El Pokémon "' + targets4[1] + '" esta escrito incorrectamente.');
+                if (pokedex[targets4[0]] === undefined) return this.errorReply('El Pokémon "' + targets4[0] + '" esta escrito incorrectamente.');
+                if (targets4[0] === '' || targets4[1] === '') return this.errorReply('No puedes ingresar un pokémon sin definir. Rellena el pokemon faltante.');
+                let pkmn = Pkmn.safeResolve(App, targets4[1], { pokemon: 1, others: 0 });
+                if (pkmn === null) return this.errorReply(targets4[1] + ' no es un Pokémon. Comprueba tu ortografía?');
+                let mons = league.hispanops[userid4].pokemons;
+                let num = mons.indexOf(targets4[0].replace(/^\w/, (c) => c.toUpperCase()));
+                if (mons.includes(pokedex[targets4[1]].name)) return this.errorReply('Repetiste algún pokémon o ingresaste uno inexistente.');
+                mons[num] = pokedex[targets4[1]].name;
+                league.writeHispanoData();
+                this.restrictReply('Has reemplazado el pokemon "' + pokedex[targets4[0]].name + '" por "' + pokedex[targets4[1]].name + '".');
                 break;
             default:
                 this.restrictReply('No se reconoce el comando. Verifica que este bien escrito. Usa: ' + this.token + 'hispanops admin o ' + this.token + 'hispanops help');
