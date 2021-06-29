@@ -593,7 +593,6 @@ module.exports = {
                 let display = '<div>';
                 display += '<p><b>' + this.token + 'hispanops apply</b><i>, [pokémon 1], [pokémon 2], [pokémon 3]... [pokémon 9]</i> - Envía tu solicitud a la liga.</p>';
                 display += '<p><b>' + this.token + 'hispanops pokemons</b><i>, [usuario]</i> - Visualiza la lista de pokémons de un usuario aplicando a la liga.</p>';
-                display += '<p><b>' + this.token + 'hispanops replace</b><i>, [pokémon 1], [pokémon 2]</i> - Reemplaza [pokémon 1] por [pokémon 2] en la solicitud a la liga.</p>';
                 display += '</div>';
                 this.send('/sendhtmlpage ' + this.byIdent.id + ', Hispanops Help, ' + display, Text.mainRoom(App));
                 break;
@@ -606,6 +605,7 @@ module.exports = {
                 display1 += '<p><b>' + this.token + 'hispanops lock</b><i>, [user], [pokemon]</i> - Bloquea al pokémon de un retador.</p>';
                 display1 += '<p><b>' + this.token + 'hispanops unlock</b><i>, [user], [pokemon]</i> - Desbloquea al pokémon de un retador.</p>';
                 display1 += '<p><b>' + this.token + 'hispanops randlock</b><i>, [user]</i> - Bloquea aleatoriamente 3 pokemons de un retador.</p>';
+                display1 += '<p><b>' + this.token + 'hispanops replace</b><i>, [user], [pokémon 1], [pokémon 2]</i> - Reemplaza [pokémon 1] por [pokémon 2] en la solicitud a la liga.</p>';
                 display1 += '</div>';
                 this.send('/sendhtmlpage ' + this.byIdent.id + ', Hispanops Admin, ' + display1, Text.mainRoom(App));
                 break;
@@ -671,7 +671,7 @@ module.exports = {
                 });
                 pokeIdList.forEach(poke => {
                     let locked = league.hispanops[targetUser].locked;
-                    for (let u = 0; u < locked.length; u++) locked[u] = Text.toId(locked[u]);
+                    for (let u = 0; u < locked.length; u++) locked[u] = locked[u].toLowerCase();
                     if (locked.includes(poke)) {
                         list += `<div style="display: inline; text-align: center; margin: auto;"><img src="${url + poke + '.png'}" style="padding: 2px; border: 2px solid red; border-radius: 5px;" title="${poke}" width="96" height="96"></div> `;
                     } else {
@@ -697,9 +697,13 @@ module.exports = {
                 if (targets1.length < 2) return this.errorReply('Completa todos los campos. Uso: ' + this.token + 'hispanops lock, [usuario], [pokemon]');
                 if (!targets1[0] || targets1[0] === '') return this.errorReply('Especifica un usuario.');
                 if (!targets1[1] || targets1[1] === '') return this.errorReply('Especifica un pokemon.');
-                const userid1 = Text.toId(targets1[0]);
+                let pkmn1 = Pkmn.safeResolve(App, targets1[1], { pokemon: 1, others: 0 });
+                if (pkmn1 === null) return this.errorReply(targets1[1] + ' no es un Pokémon. Comprueba tu ortografía?');
                 let pokedex1 = App.data.getPokedex();
-                const pokemon = pokedex1[targets1[1]].name;
+                if (pokedex1[targets1[1]] === undefined) return this.errorReply('El Pokémon "' + targets1[1] + '" esta escrito incorrectamente.');
+                const userid1 = Text.toId(targets1[0]);
+                let poken = Text.toId(targets1[1]);
+                const pokemon = pokedex1[poken].name;
 
                 if (league.hispanops[userid1] === undefined) return this.errorReply('El usuario no está registrado para la liga.');
 
@@ -756,9 +760,13 @@ module.exports = {
                 if (targets3.length < 2) return this.errorReply('Completa todos los campos. Uso: ' + this.token + 'hispanops unlock, [usuario], [pokemon]');
                 if (!targets3[0] || targets3[0] === '') return this.errorReply('Especifica un usuario.');
                 if (!targets3[1] || targets3[1] === '') return this.errorReply('Especifica un pokemon.');
-                const userid3 = Text.toId(targets3[0]);
+                let pkmn2 = Pkmn.safeResolve(App, targets3[1], { pokemon: 1, others: 0 });
+                if (pkmn2 === null) return this.errorReply(targets3[1] + ' no es un Pokémon. Comprueba tu ortografía?');
                 let pokedex2 = App.data.getPokedex();
-                const pokemon3 = pokedex2[targets3[1]].name;
+                if (pokedex2[targets3[1]] === undefined) return this.errorReply('El Pokémon "' + targets3[1] + '" esta escrito incorrectamente.');
+                const userid3 = Text.toId(targets3[0]);
+                let pokeun = Text.toId(targets3[1]);
+                const pokemon3 = pokedex2[pokeun].name;
 
                 if (league.hispanops[userid3] === undefined) return this.errorReply('El usuario no está registrado para la liga.');
 
@@ -816,6 +824,7 @@ module.exports = {
                         let target3 = Text.toId(params);
                         if (!target3 || target3 === '') return this.errorReply('Especifica un usuario para aceptarlo.');
                         if (league.hispanops[target3] === undefined) return this.errorReply('El usuario no tiene una solicitud para la liga.');
+                        if (league.hispanops[target3].locked.length === 0) return this.errorReply('El usuario no tiene pokemons bloqueados.');
                         if (league.hispanops[target3].status) return this.errorReply('El usuario ya está aceptado en la liga.');
 
                         league.hispanops[target3].status = true;
@@ -864,26 +873,34 @@ module.exports = {
                 }
                 break;
             case 'replace':
-                let pokedex4 = App.data.getPokedex();
+                let roomData5 = App.bot.rooms[Text.mainRoom(App)];
                 if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+                if (!this.parser.equalOrHigherGroup({ group: roomData5.users[this.byIdent.id] }, 'mod')) return this.errorReply('Acceso denegado.');
+                let pokedex4 = App.data.getPokedex();
                 params.shift();
-                if (params.length === 0) return this.errorReply('Uso: ' + this.token + 'hispanops replace, [pokemon 1], [pokemon 2]');
-                const userid4 = this.byIdent.id;
-                if (league.hispanops[userid4] === undefined) return this.errorReply('No tienes solicitud para la liga.');
+                if (params.length === 0) return this.errorReply('Uso: ' + this.token + 'hispanops replace, [user], [pokemon 1], [pokemon 2]');
                 let targets4 = params;
-                targets4[0] = Text.toId(targets4[0].trim());
+                const userid4 = Text.toId(targets4[0]);
+                if (league.hispanops[userid4] === undefined) return this.errorReply('El usuario no tiene solicitud para la liga.');
                 targets4[1] = Text.toId(targets4[1].trim());
+                targets4[2] = Text.toId(targets4[2].trim());
                 if (pokedex4[targets4[1]] === undefined) return this.errorReply('El Pokémon "' + targets4[1] + '" esta escrito incorrectamente.');
-                if (pokedex4[targets4[0]] === undefined) return this.errorReply('El Pokémon "' + targets4[0] + '" esta escrito incorrectamente.');
-                if (targets4[0] === '' || targets4[1] === '') return this.errorReply('No puedes ingresar un pokémon sin definir. Rellena el pokemon faltante.');
-                let pkmn = Pkmn.safeResolve(App, targets4[1], { pokemon: 1, others: 0 });
-                if (pkmn === null) return this.errorReply(targets4[1] + ' no es un Pokémon. Comprueba tu ortografía?');
+                if (pokedex4[targets4[2]] === undefined) return this.errorReply('El Pokémon "' + targets4[0] + '" esta escrito incorrectamente.');
+                if (targets4[1] === '' || targets4[2] === '') return this.errorReply('No puedes ingresar un pokémon sin definir. Rellena el pokemon faltante.');
+                let pkmn = Pkmn.safeResolve(App, targets4[2], { pokemon: 1, others: 0 });
+                if (pkmn === null) return this.errorReply(targets4[2] + ' no es un Pokémon. Comprueba tu ortografía?');
                 let mons = league.hispanops[userid4].pokemons;
-                let num = mons.indexOf(targets4[0].replace(/^\w/, c => c.toUpperCase()));
-                if (mons.includes(pokedex4[targets4[1]].name)) return this.errorReply('Repetiste algún pokémon o ingresaste uno inexistente.');
-                mons[num] = pokedex4[targets4[1]].name;
+                let num = mons.indexOf(targets4[1].replace(/^\w/, c => c.toUpperCase()));
+                if (mons.includes(pokedex4[targets4[2]].name)) return this.errorReply('Repetiste algún pokémon o ingresaste uno inexistente.');
+                mons[num] = pokedex4[targets4[2]].name;
                 league.writeHispanoData();
-                this.restrictReply('Has reemplazado el pokemon "' + pokedex4[targets4[0]].name + '" por "' + pokedex4[targets4[1]].name + '".');
+                let userT = App.userdata.getLastSeen(userid4);
+                if (userT) {
+                    userT = userT.name;
+                } else {
+                    userT = userid4;
+                }
+                this.restrictReply('Has reemplazado el pokemon "' + pokedex4[targets4[1]].name + '" por "' + pokedex4[targets4[2]].name + '" en la solicitud de ' + userT + '.');
                 break;
             default:
                 this.restrictReply('No se reconoce el comando. Verifica que este bien escrito. Usa: ' + this.token + 'hispanops admin o ' + this.token + 'hispanops help');
