@@ -606,6 +606,7 @@ module.exports = {
                 display1 += '<p><b>' + this.token + 'hispanops unlock</b><i>, [user], [pokemon]</i> - Desbloquea al pokémon de un retador.</p>';
                 display1 += '<p><b>' + this.token + 'hispanops randlock</b><i>, [user]</i> - Bloquea aleatoriamente 3 pokemons de un retador.</p>';
                 display1 += '<p><b>' + this.token + 'hispanops replace</b><i>, [user], [pokémon 1], [pokémon 2]</i> - Reemplaza [pokémon 1] por [pokémon 2] en la solicitud a la liga.</p>';
+                display1 += '<p><b>' + this.token + 'hispanops members</b> - Muestra la lista de todos los que tienen solicitud en la liga.</p>';
                 display1 += '</div>';
                 this.send('/sendhtmlpage ' + this.byIdent.id + ', Hispanops Admin, ' + display1, Text.mainRoom(App));
                 break;
