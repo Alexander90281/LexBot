@@ -599,10 +599,10 @@ module.exports = {
                 break;
             case 'admin':
                 let display1 = '<div>';
-                display1 += '<p><b>' + this.token + 'hispanops requests</b> - Visualiza las solicitudes para la liga.</p>';
-                display1 += '<p><b>' + this.token + 'hispanops requests accept</b><i>, [user]</i> - Acepta a un candidato en la liga.</p>';
-                display1 += '<p><b>' + this.token + 'hispanops requests reject</b><i>, [user]</i> - Rechaza a un candidato para la liga.</p>';
-                display1 += '<p><b>' + this.token + 'hispanops requests remove</b><i>, [user]</i> - Elimina a un usuario de la base de datos de la liga.</p>';
+                display1 += '<p><b>' + this.token + 'hispanops requests, view</b> - Visualiza las solicitudes para la liga.</p>';
+                display1 += '<p><b>' + this.token + 'hispanops requests, accept</b><i>, [user]</i> - Acepta a un candidato en la liga.</p>';
+                display1 += '<p><b>' + this.token + 'hispanops requests, reject</b><i>, [user]</i> - Rechaza a un candidato para la liga.</p>';
+                display1 += '<p><b>' + this.token + 'hispanops requests, remove</b><i>, [user]</i> - Elimina a un usuario de la base de datos de la liga.</p>';
                 display1 += '<p><b>' + this.token + 'hispanops lock</b><i>, [user], [pokemon]</i> - Bloquea al pokémon de un retador.</p>';
                 display1 += '<p><b>' + this.token + 'hispanops unlock</b><i>, [user], [pokemon]</i> - Desbloquea al pokémon de un retador.</p>';
                 display1 += '<p><b>' + this.token + 'hispanops randlock</b><i>, [user]</i> - Bloquea aleatoriamente 3 pokemons de un retador.</p>';
@@ -683,7 +683,7 @@ module.exports = {
                 if (this.isPM) {
                     this.send('/sendhtmlpage ' + this.byIdent.id + ', Hispanops Pokemons, ' + list, Text.mainRoom(App));
                 } else {
-                    this.send('/addhtmlbox ' + list, Text.mainRoom(App));
+                    this.send('/adduhtml ' + 'Hispano Pokemon, ' + list, Text.mainRoom(App));
                 }
                 break;
             case 'lockpoke':
@@ -864,7 +864,7 @@ module.exports = {
                 }
                 break;
             case 'replace':
-                let pokedex = App.data.getPokedex();
+                let pokedex4 = App.data.getPokedex();
                 if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
                 params.shift();
                 if (params.length === 0) return this.errorReply('Uso: ' + this.token + 'hispanops replace, [pokemon 1], [pokemon 2]');
@@ -873,17 +873,17 @@ module.exports = {
                 let targets4 = params;
                 targets4[0] = Text.toId(targets4[0].trim());
                 targets4[1] = Text.toId(targets4[1].trim());
-                if (pokedex[targets4[1]] === undefined) return this.errorReply('El Pokémon "' + targets4[1] + '" esta escrito incorrectamente.');
-                if (pokedex[targets4[0]] === undefined) return this.errorReply('El Pokémon "' + targets4[0] + '" esta escrito incorrectamente.');
+                if (pokedex4[targets4[1]] === undefined) return this.errorReply('El Pokémon "' + targets4[1] + '" esta escrito incorrectamente.');
+                if (pokedex4[targets4[0]] === undefined) return this.errorReply('El Pokémon "' + targets4[0] + '" esta escrito incorrectamente.');
                 if (targets4[0] === '' || targets4[1] === '') return this.errorReply('No puedes ingresar un pokémon sin definir. Rellena el pokemon faltante.');
                 let pkmn = Pkmn.safeResolve(App, targets4[1], { pokemon: 1, others: 0 });
                 if (pkmn === null) return this.errorReply(targets4[1] + ' no es un Pokémon. Comprueba tu ortografía?');
                 let mons = league.hispanops[userid4].pokemons;
                 let num = mons.indexOf(targets4[0].replace(/^\w/, c => c.toUpperCase()));
-                if (mons.includes(pokedex[targets4[1]].name)) return this.errorReply('Repetiste algún pokémon o ingresaste uno inexistente.');
-                mons[num] = pokedex[targets4[1]].name;
+                if (mons.includes(pokedex4[targets4[1]].name)) return this.errorReply('Repetiste algún pokémon o ingresaste uno inexistente.');
+                mons[num] = pokedex4[targets4[1]].name;
                 league.writeHispanoData();
-                this.restrictReply('Has reemplazado el pokemon "' + pokedex[targets4[0]].name + '" por "' + pokedex[targets4[1]].name + '".');
+                this.restrictReply('Has reemplazado el pokemon "' + pokedex4[targets4[0]].name + '" por "' + pokedex4[targets4[1]].name + '".');
                 break;
             default:
                 this.restrictReply('No se reconoce el comando. Verifica que este bien escrito. Usa: ' + this.token + 'hispanops admin o ' + this.token + 'hispanops help');
