@@ -764,7 +764,7 @@ module.exports = {
                 let pkmn2 = Pkmn.safeResolve(App, targets3[1], { pokemon: 1, others: 0 });
                 if (pkmn2 === null) return this.errorReply(targets3[1] + ' no es un Pokémon. Comprueba tu ortografía?');
                 let pokedex2 = App.data.getPokedex();
-                if (pokedex2[targets3[1]] === undefined) return this.errorReply('El Pokémon "' + targets3[1] + '" esta escrito incorrectamente.');
+                if (pokedex2[Text.toId(targets3[1])] === undefined) return this.errorReply('El Pokémon "' + targets3[1] + '" esta escrito incorrectamente.');
                 const userid3 = Text.toId(targets3[0]);
                 let pokeun = Text.toId(targets3[1]);
                 const pokemon3 = pokedex2[pokeun].name;
