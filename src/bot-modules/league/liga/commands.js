@@ -671,7 +671,7 @@ module.exports = {
                     return poke;
                 });
                 pokeIdList.forEach(poke => {
-                    let locked = league.hispanops[targetUser].locked;
+                    let locked = league.hispanops[targetUser].locked.slice();
                     for (let u = 0; u < locked.length; u++) locked[u] = locked[u].toLowerCase();
                     if (locked.includes(poke)) {
                         list += `<div style="display: inline; text-align: center; margin: auto;"><img src="${url + poke + '.png'}" style="padding: 2px; border: 2px solid red; border-radius: 5px;" title="${poke}" width="96" height="96"></div> `;
