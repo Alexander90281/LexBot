@@ -168,7 +168,7 @@ module.exports = {
         if (this.isPM) {
             this.send('/sendhtmlpage ' + this.byIdent.id + ', Teams List, ' + '<center>' + html + '</center>', Text.mainRoom(App));
         } else {
-            this.send('/addhtmlbox ' + html, Text.mainRoom(App));
+            this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html, Text.mainRoom(App));
         }
     },
 
