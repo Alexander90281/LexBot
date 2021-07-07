@@ -5,6 +5,7 @@
 'use strict';
 
 const Top_Table_Length = 100;
+const Player_Number = [];
 
 const Path = require('path');
 const FileSystem = require('fs');
@@ -252,6 +253,7 @@ exports.setup = function (App) {
 			if (!config) return;
 			if (config.onlyOfficial && !this.isOfficial[room]) return;
 			let results = getResults(data);
+			if (Text.toId(Player_Number) < 6) return;
 			if (!results) return;
 			if (!this.data[room]) this.data[room] = {};
 			for (let i = 0; i < results.players.length; i++) {
@@ -296,6 +298,7 @@ exports.setup = function (App) {
 		if (generator === "singleelimination") {
 			let res = {};
 			let parsedTree = parseTourTree(data.bracketData.rootNode);
+			Player_Number.push(Object.keys(parsedTree).length);
 			res.players = Object.keys(parsedTree);
 			res.general = {};
 			for (let i in parsedTree) {
