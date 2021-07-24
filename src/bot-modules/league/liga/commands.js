@@ -659,6 +659,10 @@ module.exports = {
                     let poke;
                     if (vp === 'Kommo-o') {
                         poke = 'kommoo';
+                    } else if (vp === 'Porygon-Z') {
+                        poke = 'porygonz';
+                    } else if (vp === 'Urshifu-Rapid-Strike') {
+                        poke = 'urshifu-rapidstrike';
                     } else {
                         if (vp.includes('-')) {
                             let $ = vp.split('-');
