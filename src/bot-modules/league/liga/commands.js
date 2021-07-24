@@ -409,8 +409,8 @@ module.exports = {
         if (!leaders.includes(this.byIdent.id)) return this.errorReply('No tienes la autoridad para usar este comando.');
         if (openGym !== undefined && openGym[userid]) return this.errorReply('Ya anunciaste que tu gimnasio está buscando retadores.');
         let html = '<div style="border: 1px solid rgb(22 , 27 , 27) ; border-radius: 5px ; padding-left: 50px ; padding-right: 50px ; padding-top: 7px ; padding-bottom: 7px ; background: linear-gradient(to top , rgba(224 , 41 , 110 , 0.8) 0% , rgba(224 , 41 , 110 , 0.8) 5% , rgba(224 , 41 , 110 , 0.6) 45% , rgba(156 , 7 , 87 , 0.5) 50% , rgba(156 , 7 , 87 , 0.8) 90%) ; font-size: 10pt"><center><br><p style="font-size: 11pt">[<b>Liga ' + leaguename.toUpperCase() + '</b>] ';
-        html += '<span class="username">' + league.nameColor(this.byIdent.name, true) + '</span> está aceptando retos de entrenadores!</p><br></center></div>';
-        this.send('/addhtmlbox ' + html, Text.mainRoom(App));
+        html += '<span class="username">' + this.byIdent.name + '</span> está aceptando retos de entrenadores!</p><br></center></div>';
+        this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html, Text.mainRoom(App));
         openGym[userid] = true;
         gymstats.stat = Date.now();
         gymstats.close = null;
@@ -436,8 +436,8 @@ module.exports = {
         if (!leaders.includes(userid)) return this.errorReply('No tienes la autoridad para usar este comando.');
         if (openGym === undefined || openGym[userid] === undefined) return this.errorReply('No tienes tu gimnasio abierto ahora mismo.');
         let html = '<div style="border: 1px solid rgb(22 , 27 , 27) ; border-radius: 5px ; padding-left: 50px ; padding-right: 50px ; padding-top: 7px ; padding-bottom: 7px ; background: linear-gradient(to top , rgba(224 , 41 , 110 , 0.8) 0% , rgba(224 , 41 , 110 , 0.8) 5% , rgba(224 , 41 , 110 , 0.6) 45% , rgba(156 , 7 , 87 , 0.5) 50% , rgba(156 , 7 , 87 , 0.8) 90%) ; font-size: 10pt"><center><br><p style="font-size: 11pt">[<b>Liga ' + leaguename.toUpperCase() + '</b>] ';
-        html += '<span class="username">' + league.nameColor(this.byIdent.name, true) + '</span> ya no está aceptando desafios.</p><br></center></div>';
-        this.send('/addhtmlbox ' + html, Text.mainRoom(App));
+        html += '<span class="username">' + this.byIdent.name + '</span> ya no está aceptando desafios.</p><br></center></div>';
+        this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html, Text.mainRoom(App));
         delete openGym[userid];
         gymstats.close = true;
         Db('leaguestat').set(this.byIdent.id, gymstats);
@@ -461,9 +461,9 @@ module.exports = {
             let user = App.userdata.getLastSeen(member);
             if (!user || user === null) return this.pmReply('El usuario ' + Text.toId(member) + ' no existe o no está disponible.');
             delete openGym[member];
-            let html = '<div style="border: 1px solid rgb(22 , 27 , 27) ; border-radius: 5px ; padding-left: 50px ; padding-right: 50px ; padding-top: 7px ; padding-bottom: 7px ; background: linear-gradient(to top , rgba(224 , 41 , 110 , 0.8) 0% , rgba(224 , 41 , 110 , 0.8) 5% , rgba(224 , 41 , 110 , 0.6) 45% , rgba(156 , 7 , 87 , 0.5) 50% , rgba(156 , 7 , 87 , 0.8) 90%) ; font-size: 10pt"><center><br><p style="font-size: 11pt">[<b>Staff</b>] El gimnasio de <span class="username">' + league.nameColor(user.name, true) + '</span> ha sido cerrado por ';
-            html += '<span class="username">' + league.nameColor(this.byIdent.name, true) + '</span>.</p><br></center></div>';
-            this.send('/addhtmlbox ' + html, Text.mainRoom(App));
+            let html = '<div style="border: 1px solid rgb(22 , 27 , 27) ; border-radius: 5px ; padding-left: 50px ; padding-right: 50px ; padding-top: 7px ; padding-bottom: 7px ; background: linear-gradient(to top , rgba(224 , 41 , 110 , 0.8) 0% , rgba(224 , 41 , 110 , 0.8) 5% , rgba(224 , 41 , 110 , 0.6) 45% , rgba(156 , 7 , 87 , 0.5) 50% , rgba(156 , 7 , 87 , 0.8) 90%) ; font-size: 10pt"><center><br><p style="font-size: 11pt">[<b>Staff</b>] El gimnasio de <span class="username">' + user.name + '</span> ha sido cerrado por ';
+            html += '<span class="username">' + this.byIdent.name + '</span>.</p><br></center></div>';
+            this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html, Text.mainRoom(App));
             gymstats.close = true;
             Db('leaguestat').set(this.byIdent.id, gymstats);
         } else {
