@@ -6,7 +6,7 @@
 
 const Top_Table_Length = 100;
 const Player_Number = [];
-const Valid_Formats = ['[Gen 8] OU', '[Gen 8] Ubers', '[Gen 8] UU', '[Gen 8] LC', '[Gen 8] Doubles OU', '[Gen 8] VGC 2021 Series 10', '[Gen 7] OU', '[Gen 7] Ubers', '[Gen 7] UU', '[Gen 6] OU', '[Gen 5] OU', '[Gen 4] OU', '[Gen 3] OU'];
+const Valid_Formats = ['[Gen 8] OU', '[Gen 8] Ubers', '[Gen 8] UU', '[Gen 8] LC', '[Gen 8] Doubles OU', '[Gen 8] VGC 2021 Series 10', '[Gen 8] National Dex', '[Gen 7] OU', '[Gen 7] Ubers', '[Gen 7] UU', '[Gen 6] OU', '[Gen 5] OU', '[Gen 4] OU', '[Gen 3] OU'];
 
 const Path = require('path');
 const FileSystem = require('fs');
