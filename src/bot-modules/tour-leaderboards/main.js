@@ -6,6 +6,7 @@
 
 const Top_Table_Length = 100;
 const Player_Number = [];
+const Valid_Formats = ['[Gen 8] OU', '[Gen 8] Ubers', '[Gen 8] UU', '[Gen 8] LC', '[Gen 8] Doubles OU', '[Gen 8] VGC 2021 Series 10', '[Gen 7] OU', '[Gen 7] Ubers', '[Gen 7] UU', '[Gen 6] OU', '[Gen 5] OU', '[Gen 4] OU', '[Gen 3] OU'];
 
 const Path = require('path');
 const FileSystem = require('fs');
@@ -249,11 +250,14 @@ exports.setup = function (App) {
         }
 
 		parseTourResults(room, data) {
+			if (data.format === undefined) return;
+			let tier = App.bot.formats[data.format].name;
 			let config = App.config.modules.tourleaderboards[room];
 			if (!config) return;
 			if (config.onlyOfficial && !this.isOfficial[room]) return;
+			if (!Valid_Formats.includes(tier)) return App.bot.sendTo(room, 'Este torneo fue de un formato que no cuenta para el leaderboard.');
 			let results = getResults(data);
-			if (Text.toId(Player_Number) < 6) return;
+			if (Text.toId(Player_Number) < 8) return App.bot.sendTo(room, 'Este torneo fue de menos de 8 jugadores, no contará para el leaderboard.');
 			if (!results) return;
 			if (!this.data[room]) this.data[room] = {};
 			for (let i = 0; i < results.players.length; i++) {
