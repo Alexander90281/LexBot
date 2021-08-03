@@ -5,7 +5,6 @@
 'use strict';
 
 const Top_Table_Length = 100;
-const Player_Number = [];
 const Valid_Formats = ['[Gen 8] OU', '[Gen 8] Ubers', '[Gen 8] UU', '[Gen 8] LC', '[Gen 8] Doubles OU', '[Gen 8] VGC 2021 Series 10', '[Gen 8] National Dex', '[Gen 7] OU', '[Gen 7] Ubers', '[Gen 7] UU', '[Gen 6] OU', '[Gen 5] OU', '[Gen 4] OU', '[Gen 3] OU'];
 
 const Path = require('path');
@@ -257,7 +256,9 @@ exports.setup = function (App) {
 			if (config.onlyOfficial && !this.isOfficial[room]) return;
 			if (!Valid_Formats.includes(tier)) return App.bot.sendTo(room, 'Este torneo fue de un formato que no cuenta para el leaderboard.');
 			let results = getResults(data);
-			if (Text.toId(Player_Number) < 8) return App.bot.sendTo(room, 'Este torneo fue de menos de 8 jugadores, no contará para el leaderboard.');
+			let number = parseTourTree(data.bracketData.rootNode);
+			let playing = Object.keys(number).length;
+			if (Text.toId(playing) < 8) return App.bot.sendTo(room, 'Este torneo fue de menos de 8 jugadores, no contará para el leaderboard.');
 			if (!results) return;
 			if (!this.data[room]) this.data[room] = {};
 			for (let i = 0; i < results.players.length; i++) {
@@ -289,6 +290,9 @@ exports.setup = function (App) {
 			}
 			this.db.write();
 			this.generateTable(room);
+			let Tour = App.modules.tourleaderboards.system;
+			let html = '<div align="center" style="padding:5px;" class="infobox-limited">' + Tour.generateTableCom(room) + '</div>';
+			App.bot.sendTo(room, '/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html);
 		}
 	}
 
@@ -302,7 +306,6 @@ exports.setup = function (App) {
 		if (generator === "singleelimination") {
 			let res = {};
 			let parsedTree = parseTourTree(data.bracketData.rootNode);
-			Player_Number.push(Object.keys(parsedTree).length);
 			res.players = Object.keys(parsedTree);
 			res.general = {};
 			for (let i in parsedTree) {

@@ -97,12 +97,9 @@ exports.setup = function (App) {
 			}
 		}
 
-        if (botCanWall) {
-            App.bot.sendTo(room, "/wall " + App.multilang.mlt(Lang_File, getLanguage(room), 'winner', { winners: text }));
-            let Tour = App.modules.tourleaderboards.system;
-            let html = '<div align="center" style="padding:5px;" class="infobox-limited">' + Tour.generateTableCom(room) + '</div>';
-            App.bot.sendTo(room, '/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html);
-        } else {
+		if (botCanWall) {
+			App.bot.sendTo(room, "/wall " + App.multilang.mlt(Lang_File, getLanguage(room), 'winner', { winners: text }));
+		} else {
             App.bot.sendTo(room, App.multilang.mlt(Lang_File, getLanguage(room), 'winner', { winners: text }));
         }
 	}
