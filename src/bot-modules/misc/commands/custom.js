@@ -9,6 +9,7 @@ const Text = Tools('text');
 const Weather = require('weather-js');
 const moment = require('moment');
 const request = require('request');
+const discord = require('../../discord/main.js');
 const Db = require('origindb')('config/db');
 
 async function pokemonCode(link, App) {
@@ -261,5 +262,13 @@ module.exports = {
         disp += '<img src="' + value[1] + '" height="45" width="55" title="' + value[2] + '" style="float: right; border-radius: 10px; box-shadow: 4px 4px 3px rgba(0, 0, 0, 0.5), 1px 1px 2px rgba(255, 255, 255, 0.5) inset;" /></td></tr><tr><td style="text-shadow: 1px 1px 1px #CCC; padding: 3px 8px;">Actualizado: ' + value[6] + ' a las ' + value[7] + '</td></tr><td style="text-shadow: 1px 1px 1px #CCC; padding: 3px 8px;"><b>Temperatura: </b>' + value[3] + '°' + value[9] + ' (Se siente como: ' + value[8] + '°' + value[9] + ')</td></tr><tr>';
         disp += '<td style="text-shadow: 1px 1px 1px #CCC; padding: 3px 8px;"><b>Humedad relativa: </b>' + value[4] + '%</td></tr><tr><tr><td style="text-shadow: 1px 1px 1px #CCC; padding: 3px 8px;"><b>Velocidad del viento: </b>' + value[5] + '</td></tr></table></div>';
         this.send('/adduhtml ' + this.byIdent.id + ',' + disp, this.room);
+    },
+
+    pmdiscord: async function (App) {
+        if (!this.isExcepted()) return;
+        let target = this.arg;
+        if (!target) return this.errorReply('Uso: ' + this.token + 'pmdiscord [mensaje]');
+        discord.messageRoom(target, 'staff');
+        this.pmReply('Mensaje enviado al canal de staff.');
     },
 };

@@ -13,6 +13,7 @@ exports.setup = function (App) {
         App.config.modules.discord = {
             room: '',
             notif: '',
+            staff: '',
             token: '',
             status: '',
             enabled: false,
@@ -44,6 +45,7 @@ exports.setup = function (App) {
         let channel = [];
         if (location === 'room') channel.push(config.room.toString());
         if (location === 'notif') channel.push(config.notif.toString());
+        if (location === 'staff') channel.push(config.staff.toString());
         client.channels.cache.get(channel[0]).send(message);
     };
 
