@@ -258,7 +258,7 @@ exports.setup = function (App) {
 			let results = getResults(data);
 			let number = parseTourTree(data.bracketData.rootNode);
 			let playing = Object.keys(number).length;
-			if (Text.toId(playing) < 8) return App.bot.sendTo(room, 'Este torneo fue de menos de 8 jugadores, no contará para el leaderboard.');
+			if (Text.toId(playing) < 6) return App.bot.sendTo(room, 'Este torneo fue de menos de 6 jugadores, no contará para el leaderboard.');
 			if (!results) return;
 			if (!this.data[room]) this.data[room] = {};
 			for (let i = 0; i < results.players.length; i++) {
