@@ -20,6 +20,7 @@
     "busboy": "0.3.1",
     "cheerio": "1.0.0-rc.9",
     "discord.js": "^12.2.0",
+    "forever": "^4.0.3",
     "moment": "^2.27.0",
     "origindb": "^2.6.1",
     "probe-image-size": "7.1.0",
