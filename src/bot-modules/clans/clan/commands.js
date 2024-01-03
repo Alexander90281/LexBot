@@ -13,7 +13,7 @@ const clanes = require('./clan.js');
 const wars = require('../wars/war.js');
 
 const Db = require('origindb')('config/db');
-const COOLDOWN = 10 * 60 * 1000;
+const COOLDOWN = 3 * 60 * 1000;
 
 module.exports = {
     //clans page command
