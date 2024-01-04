@@ -52,7 +52,7 @@ module.exports = {
     //clans chat command
     clanslb: function (App) {
         let timer = Db('cooldown').get(this.byIdent.id, {});
-        if (Date.now() - timer.clansranking < COOLDOWN) return this.errorReply("Solo puedes usar este comando cada 10 minutos.");
+        if (Date.now() - timer.clansranking < COOLDOWN) return this.errorReply("Solo puedes usar este comando cada 3 minutos.");
         let clansTableTitle = "Liga de Clanes de Pokémon Hispano";
         let target = this.arg.toLowerCase().trim();
         if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
@@ -138,7 +138,7 @@ module.exports = {
     //clan chat command
     claninfo: function (App) {
         let timer = Db('cooldown').get(this.byIdent.id, {});
-        if (Date.now() - timer.claninfo < COOLDOWN) return this.errorReply("Solo puedes usar este comando cada 10 minutos.");
+        if (Date.now() - timer.claninfo < COOLDOWN) return this.errorReply("Solo puedes usar este comando cada 3 minutos.");
         let autoClan = null;
         let memberClanProfile = null;
         let clanMember = "";
@@ -869,7 +869,7 @@ module.exports = {
     //warlog chat command
     clanwarlog: function (App) {
         let timer = Db('cooldown').get(this.byIdent.id, {});
-        if (Date.now() - timer.clanwarlog < COOLDOWN) return this.errorReply("Solo puedes usar este comando cada 10 minutos.");
+        if (Date.now() - timer.clanwarlog < COOLDOWN) return this.errorReply("Solo puedes usar este comando cada 3 minutos.");
         let autoclan = null;
         let target = this.arg.toLowerCase().trim();
         if (!target) autoclan = true;
