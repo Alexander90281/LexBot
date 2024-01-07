@@ -12,7 +12,7 @@ const request = require('request');
 const discord = require('../../discord/main.js');
 const Db = require('origindb')('config/db');
 
-async function pokemonCode(link, App) {
+/*async function pokemonCode(link, App) {
     let pokedex = App.data.getPokedex();
     const pkmns = await new Promise((resolve, reject) => {
         request(
@@ -45,7 +45,7 @@ async function pokemonCode(link, App) {
         );
     });
     return pkmns;
-}
+}*/
 
 async function titleCode(link) {
     const title = await new Promise((resolve, reject) => {
