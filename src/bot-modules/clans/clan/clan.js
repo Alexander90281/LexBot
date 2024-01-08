@@ -52,18 +52,16 @@ exports.setup = function (App) {
         let clansList = Object.keys(clans).sort().join(",");
         clanIds = clansList.split(',');
         if (Text.toId(order) === 'puntos' || Text.toId(order) === 'rank') {
-            let actualRank = -1;
-            let actualclanId = null;
-            for (let f in clanIds) {
-                if (clans[clanIds[f]].rating > actualRank && !returnData[clanIds[f]]) {
-                    actualRank = clans[clanIds[f]].rating;
-                    actualclanId = clanIds[f];
-                }
-            }
-            if (actualclanId) {
-                returnData[actualclanId] = 1;
-                actualclanId = null;
-                actualRank = -1;
+            let ol = [];
+            ol.push(clans);
+            ol.sort(function (a, b) {
+                b.rating - a.rating;
+            });
+            let some = {};
+            let clanz = Object.keys(ol[0]).join(",");
+            some = clanz.split(',');
+            for (let p in some) {
+                returnData[some[p]] = 1;
             }
             return returnData;
         } else if (Text.toId(order) === 'members' || Text.toId(order) === 'miembros') {
