@@ -14,7 +14,7 @@ function nameColor(name, bold) {
 }
 
 exports.setup = function (App) {
-    /*App.bot.on('userchat', (room, time, by, msg) => {
+    App.bot.on('userchat', (room, time, by, msg) => {
         if (!App.bot.rooms[room] || App.bot.rooms[room].type !== 'chat') return;
         let name = Text.parseUserIdent(by).name;
         let pokedex = App.data.getPokedex();
@@ -44,7 +44,7 @@ exports.setup = function (App) {
                 App.bot.sendTo(room, '/addhtmlbox ' + display);
             });
         }
-    });*/
+    });
 
     const LeagueModule = {};
 
