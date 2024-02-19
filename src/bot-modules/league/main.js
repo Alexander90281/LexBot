@@ -28,6 +28,10 @@ exports.setup = function (App) {
                 } catch (e) {
                     return this.reply('Invalid paste.');
                 }
+                let me = obj.paste.split(/(?:^|\r?\n\r?\n)([^\r\n]*?)\r?\n/g).length;
+                me = me - 1;
+                me = me / 2;
+                if (me > 6) return App.bot.sendTo(room, 'Tu team no puede mostrarse, tiene mas de 6 pokemon.');
                 let pkmn = obj.paste.match(/(?:^|\r?\n\r?\n)([^\r\n]*?)\r?\n/g);
                 if (!pkmn) return;
                 pkmn = pkmn.map(m => {
