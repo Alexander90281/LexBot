@@ -137,7 +137,7 @@ class Bot {
 	 * @returns {String} The login server url
 	 */
 	getLoginUrl() {
-		return Util.format("https://%s/action.php",
+		return Util.format("https://%s/~~%s/action.php",
 			this.loginUrl.loginServer, this.loginUrl.serverId);
 	}
 
