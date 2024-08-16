@@ -151,7 +151,7 @@ class Bot {
 	 */
 	getConnectionUrl() {
 		return Util.format("%s://%s:%d/showdown/%d/%s/websocket",
-			this.secure ? "wss" : "wss",
+			this.secure ? "wss" : "ws",
 			this.server,
 			this.port,
 			~~(Math.random() * 900) + 100,
@@ -162,7 +162,7 @@ class Bot {
 	 * @returns {String} The login server url
 	 */
 	getLoginUrl() {
-		return Util.format("https://%s/action.php",
+		return Util.format("https://%s/~~%s/action.php",
 			this.loginUrl.loginServer, this.loginUrl.serverId);
 	}
 
