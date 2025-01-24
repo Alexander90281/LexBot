@@ -1028,6 +1028,7 @@ module.exports = {
         display += "<strong style='color: #8097ba;'>" + this.token + "cwar new</strong>, [standard/total, tier, players, teamA, teamB, room/groupchat] - crea una guerra personalizada. (~)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "war members</strong>, [clan] - invita miembros de un clan a la sala de guerra. (~)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "war dq</strong>, [jugador] - descalifica a un usuario de la guerra. (~)<br>";
+        display += "<strong style='color: #8097ba;'>" + this.token + "war gw</strong>, [jugador] - otorga la victoria a un usuario en su matchup actual. (~)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "war replace</strong>, [jugador 1, jugador 2] - reemplaza un usuario de la guerra. (~)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "war invalidate</strong>, [jugador] - invalida el resultado de un jugador en una guerra en curso. (~)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "war size</strong>, [jugadores] - establece la cantidad de jugadores de una guerra. (~)<br>";
