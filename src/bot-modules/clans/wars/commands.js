@@ -74,7 +74,7 @@ module.exports = {
                             let display2 = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><br><hr><center><font size="3"><b>¡Ha iniciado una Guerra entre <font color="#048000">' + Text.escapeHTML(dataClanA.compname) + '</font> y <font color="#048000">' + Text.escapeHTML(dataClanB.compname) + '</font>!</b></font><br><br><font color="#048000" size="3"><b>' + Text.escapeHTML(params[4]) + '</b></font>&nbsp;&nbsp;&nbsp;&nbsp;<img width="100" height="100" src="' + encodeURI(dataClanA.logo) + '">&nbsp;&nbsp;&nbsp;&nbsp;<font style="font-family: &quot;times&quot; , serif" size="4">vs</font>&nbsp;&nbsp;&nbsp;&nbsp;<img width="100" height="100" src="' + encodeURI(dataClanB.logo) + '">&nbsp;&nbsp;&nbsp;&nbsp;<font color="#048000" size="3"><b>' + Text.escapeHTML(params[5]) + '</b></font><br><br><br></center><center><b><font color="#048000">Host:</font></b> ' + this.byIdent.name + '<b> | <font color="#048000">Formato:</font></b> ' + format + '<b> | <font color="#048000">Modo:</font></b> Standard<b> | <font color="#048000">Jugadores:</font></b> ' + size + ' vs ' + size + '</center><br><br><center>';
                             display2 += '<font style="font-family: &quot;times&quot; , serif" size="3">Para unirte, escribe <code>' + this.token + 'war join</code> en la sala. Para mas información sobre las guerras <code>' + this.token + 'clanshelp</code> y para las reglas usa <code>' + this.token + 'warrules</code></font></center><hr><br></div>';
                             this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + display2, roomName);
-                            let announ1 = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><font size="4" color="green"><b> ¡Ha iniciado una Guerra entre ' + Text.escapeHTML(params[4]) + ' y ' + Text.escapeHTML(params[5]) + '!</b></font><br><br><b>Si deseas ver esta guerra o unirte a la sala de la guerra usa el comando:</b> <code>,war room, ' + Text.escapeHTML(params[4]) + 'vs' + Text.escapeHTML(params[5]) + '</code><br><b><font color="blueviolet">Jugadores por clan:</font></b> ' + size + '<br><font color="blue"><b>FORMATO:</b></font> ' + format + '<hr></div>';
+                            let announ1 = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><font size="4" color="green"><b> ¡Ha iniciado una Guerra entre ' + Text.escapeHTML(params[4]) + ' y ' + Text.escapeHTML(params[5]) + '!</b></font><br><br><b>Si deseas ver esta guerra o unirte a la sala de la guerra usa el comando:</b> <code>' + this.token + 'war room, ' + Text.escapeHTML(params[4]) + 'vs' + Text.escapeHTML(params[5]) + '</code><br><b><font color="blueviolet">Jugadores por clan:</font></b> ' + size + '<br><font color="blue"><b>FORMATO:</b></font> ' + format + '<hr></div>';
                             this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + announ1, this.room);
                             discord.messageRoom('Una Guerra Standard entre ' + params[4] + " y " + params[5] + ' de tier ' + format + ' ha comenzado. https://play.pokemonshowdown.com/groupchat-hispano-' + Text.toId(params[4]) + 'vs' + Text.toId(params[5]) + ' <@&750163618217328670>', 'notif');
                             break;
@@ -177,7 +177,7 @@ module.exports = {
                 if (!tourData) return this.reply("No había ninguna guerra en esta sala.");
                 let display1 = this.byIdent.name + " ha cancelado la guerra entre " + Text.toId(tourData.teamA) + " y " + Text.toId(tourData.teamB) + ".";
                 this.send("/modnote " + display1, this.room);
-                let display2 = '<div class="broadcast-red"><strong>' + this.byIdent.name + ' ha cancelado la Guerra entre ' + tourData.teamA + ' y ' + tourData.teamB + '!</strong><br>Usa el comando <b>.war request</b> para solicitar otra guerra.</div><br>';
+                let display2 = '<div class="broadcast-red"><strong>' + this.byIdent.name + ' ha cancelado la Guerra entre ' + tourData.teamA + ' y ' + tourData.teamB + '!</strong><br>Usa el comando <b>' + this.token + 'war request</b> para solicitar otra guerra.</div><br>';
                 this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, this.room);
                 if (wars.warRoomType(roomId) === 'groupchat') this.send('/deletegroupchat', this.room);
                 wars.endTeamTour(roomId);
@@ -295,6 +295,25 @@ module.exports = {
                 this.send("/addhtmlbox " + display5, this.room);
                 let view3 = wars.viewTourStatus(roomId);
                 this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + view3, this.room);
+                if (wars.isRoundEnded(roomId)) {
+                    wars.autoEnd(roomId);
+                    wars.writeWarData();
+                }
+                break;
+            case 'givevictory':
+            case 'givewin':
+            case 'gw':
+                if (params.length < 2) return this.reply("Uso: " + this.token + "war gw, [user]");
+                if (!this.can('war', this.room)) return null;
+                let tourDataGW = wars.getTourData(roomId);
+                if (!tourDataGW) return this.reply("No hay una guerra en curso en esta sala.");
+                if (!wars.gwTeamTour(roomId, params[1], 'cmd')) return this.reply("No se pudo dar la victoria al usuario.");
+                let userWinner = App.userdata.getLastSeen(params[1]);
+                if (userWinner) userWinner = userWinner.name; else userWinner = Text.toId(params[1]);
+                let display10 = `<b>${clan.nameColor(this.byIdent.name)}</b> le ha consedido la victoria a <b>${clan.nameColor(userWinner)}</b>.`;
+                this.send("/addhtmlbox " + display10, this.room);
+                let view6 = wars.viewTourStatus(roomId);
+                this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + view6, this.room);
                 if (wars.isRoundEnded(roomId)) {
                     wars.autoEnd(roomId);
                     wars.writeWarData();
