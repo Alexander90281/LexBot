@@ -24,7 +24,7 @@ const Pokemon = Calc.Pokemon;
 const Conditions = Calc.Conditions;
 
 exports.setup = function (Data) {
-	const BattleModule = {};
+	const BattleModule = Object.create(null);
 	BattleModule.id = "ingame-nostatus";
 
 	BattleModule.gametypes = ["singles", "doubles", "triples"];
@@ -101,8 +101,8 @@ exports.setup = function (Data) {
 		if (Text.toId(battle.tier || "").indexOf("challengecup") >= 0) pokeA.happiness = 100;
 		let conditionsA = new Conditions({
 			side: battle.self.side,
-			volatiles: {},
-			boosts: {},
+			volatiles: Object.create(null),
+			boosts: Object.create(null),
 		});
 		for (let i = 0; i < p.moves.length; i++) {
 			let move = Data.getMove(p.moves[i], battle.gen);
@@ -122,6 +122,9 @@ exports.setup = function (Data) {
 				});
 				pokeB.hp = targets[j].hp;
 				pokeB.status = targets[j].status;
+				pokeB.tera = targets[j].tera;
+				pokeB.timesHit = targets[j].timesHit;
+				pokeB.supressedAbility = targets[j].supressedAbility;
 				if (targets[j].item === "&unknown") {
 					pokeB.item = null;
 				} else {
@@ -155,6 +158,52 @@ exports.setup = function (Data) {
 
 	/* Move Decisions */
 
+	function moveIsRedirectedImmune(battle, move, pokeA, conditionsA) {
+		let targets = battle.foe.active;
+
+		for (let i = 0; i < targets.length; i++) {
+			if (!targets[i]) continue;
+			if (targets[i].fainted) continue;
+
+			let conditionsB = new Conditions({
+				side: battle.foe.side,
+				volatiles: targets[i].volatiles,
+				boosts: targets[i].boosts,
+			});
+			let pokeB = new Pokemon(targets[i].template, {
+				level: targets[i].level,
+				gender: targets[i].gender,
+				shiny: targets[i].shiny,
+				evs: { hp: 192, def: 124, spd: 124 },
+			});
+			pokeB.hp = targets[i].hp;
+			pokeB.status = targets[i].status;
+			pokeB.tera = targets[i].tera;
+			pokeB.timesHit = targets[i].timesHit;
+			pokeB.supressedAbility = targets[i].supressedAbility;
+			if (targets[i].item === "&unknown") {
+				pokeB.item = null;
+			} else {
+				pokeB.item = targets[i].item;
+			}
+			if (!targets[i].supressedAbility && !battle.conditions["neutralizinggas"]) {
+				if (targets[i].ability === "&unknown") {
+					pokeB.ability = pokeB.template.abilities ? Data.getAbility(pokeB.template.abilities[0]) : null;
+				} else {
+					pokeB.ability = targets[i].ability;
+				}
+			}
+
+			let dmg = Calc.calculate(pokeA, pokeB, move, conditionsA, conditionsB, battle.conditions, battle.gen);
+
+			if (dmg.isRedirected) {
+				return true; // Move gets redirected
+			}
+		}
+
+		return false;
+	}
+
 	function evaluateMoveDecision(battle, desEnv, des, act) {
 		let final = 0;
 		let p = battle.request.side.pokemon[act];
@@ -170,6 +219,7 @@ exports.setup = function (Data) {
 			let dmove = Data.getMove(des.move);
 			dmove.basePower = Data.getMaxPower(move.basePower || 0, Text.toId(dmove.name), move.isMax);
 			dmove.category = move.category;
+			dmove.isMaxModified = true;
 			move = dmove;
 		}
 
@@ -185,23 +235,28 @@ exports.setup = function (Data) {
 			if (!des.ultra) return 0; // Ultra burst always
 		}
 
-		if (move.id === "fakeout") {
+		if (move.id in { "fakeout": 1, "firstimpression": 1 }) {
 			if (!(battle.self.active[act].helpers.sw === battle.turn || battle.self.active[act].helpers.sw === battle.turn - 1)) {
 				return 0; // Fake out only works for first turn
 			}
 		}
 
-		let pokeA = battle.getCalcRequestPokemon(act, true);
+		let pokeA = battle.getCalcRequestPokemon(act, true, !!des.terastallize);
 		if (Text.toId(battle.tier || "").indexOf("challengecup") >= 0) pokeA.happiness = 100; // Random
 		let conditionsA = new Conditions({
 			side: battle.self.side,
 			volatiles: battle.self.active[act].volatiles,
 			boosts: battle.self.active[act].boosts,
+			inmediate: { beatup_bp: battle.getBeatupBasePower(), last_respects_bp: battle.getLastRespectsBasePower() }
 		});
 
 		let targets = [];
 		if (typeof des.target === "number") {
 			targets = [battle.foe.active[des.target]];
+
+			if (moveIsRedirectedImmune(battle, move, pokeA, conditionsA)) {
+				return 0; // Move gets redirected (lightning rod or storm drain), so it does nothing
+			}
 		} else {
 			targets = battle.foe.active;
 		}
@@ -232,6 +287,9 @@ exports.setup = function (Data) {
 			});
 			pokeB.hp = targets[i].hp;
 			pokeB.status = targets[i].status;
+			pokeB.tera = targets[i].tera;
+			pokeB.timesHit = targets[i].timesHit;
+			pokeB.supressedAbility = targets[i].supressedAbility;
 			if (targets[i].item === "&unknown") {
 				pokeB.item = null;
 			} else {
@@ -243,6 +301,10 @@ exports.setup = function (Data) {
 				} else {
 					pokeB.ability = targets[i].ability;
 				}
+			}
+			if (pokeB.ability && pokeB.ability.id === "commander" && conditionsB.volatiles["activeability"] && battle.foe.active.filter(p => p.species === "Dondozo" && !p.fainted).length > 0) {
+				// If commanding, the move will always miss
+				continue;
 			}
 			let dmg = Calc.calculate(pokeA, pokeB, move, conditionsA, conditionsB, battle.conditions, battle.gen);
 			dmg = dmg.getMax();

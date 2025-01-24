@@ -19,7 +19,7 @@ exports.toId = function (str) {
  * @param {String} str
  * @returns {String} room id
  */
-exports.toRoomid = function (str) {
+exports.toRoomid = exports.toRoomId = function (str) {
 	if (!str) return '';
 	return ('' + str).replace(/[^a-zA-Z0-9-]+/g, '').toLowerCase();
 };
@@ -29,7 +29,7 @@ exports.toRoomid = function (str) {
  * @param {String} str
  * @returns {String} command id
  */
-exports.toCmdid = function (str) {
+exports.toCmdid = exports.toCmdId = function (str) {
 	if (!str) return '';
 	return ('' + str).replace(/[^_a-zA-Z0-9-]+/g, '').toLowerCase();
 };
@@ -55,7 +55,7 @@ exports.toFormatStandard = function (str) {
 	if ((/^gen[0-9]+.*/i).test(str)) {
 		return str;
 	} else {
-		return "gen8" + str;
+		return "gen9" + str;
 	}
 };
 
@@ -75,7 +75,7 @@ exports.trim = function (str) {
  * @returns {String}
  */
 exports.escapeHTML = function (str) {
-	if (!str) return '';
+	if (str === undefined || str === null) return '';
 	return ('' + str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;').replace(/\//g, '&#x2f;');
 };
 
@@ -214,10 +214,18 @@ exports.mainRoom = function (App) {
  */
 exports.parseUserIdent = function (ident) {
 	ident = '' + ident;
+	let away = false;
+
+	if (ident.endsWith("@!")) {
+		away = true;
+		ident = ident.substr(0, ident.length - 2);
+	}
+
 	return {
 		ident: ident,
 		id: exports.toId(ident),
 		group: ident.charAt(0),
 		name: ident.substr(1),
+		away: away,
 	};
 };

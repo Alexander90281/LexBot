@@ -15,19 +15,20 @@ exports.setup = function (App) {
 			winmsg: ['GG', 'g_g'],
 			losemsg: ['gg', 'wp'],
 			ladderBattles: 1,
-			joinTours: {},
+			joinTours: Object.create(null),
 			ignoreAbandonedbattles: false,
+			turnTimerOn: true,
 			maxTurns: 0,
 		};
 	}
 
 	if (!App.config.modules.battle.battlemods) {
-		App.config.modules.battle.battlemods = {};
+		App.config.modules.battle.battlemods = Object.create(null);
 	}
 
-	const BattleModule = {};
+	const BattleModule = Object.create(null);
 
-	BattleModule.challengeExceptions = {};
+	BattleModule.challengeExceptions = Object.create(null);
 
 	const BattleBot = BattleModule.BattleBot = require(Path.resolve(__dirname, 'battle-ai', 'index.js')).setup(App);
 	const TeamBuilder = BattleModule.TeamBuilder = require(Path.resolve(__dirname, 'teambuilder.js')).setup(App);
@@ -51,6 +52,10 @@ exports.setup = function (App) {
 		ChallManager.parsePM(Text.toId(by), msg);
 	});
 
+	App.bot.on('pmsent', (by, msg) => {
+		ChallManager.parsePMSent(Text.toId(by), msg);
+	});
+
 	App.bot.on('line', (room, line, spl, isIntro) => {
 		switch (spl[0]) {
 			case 'popup':
@@ -59,8 +64,10 @@ exports.setup = function (App) {
 					TourManager.reportRejection();
 				}
 				break;
-			case 'updatechallenges':
-				ChallManager.parse(room, line, isIntro, spl);
+			case 'raw':
+				if ((spl[1] + "").startsWith('<div class="infobox infobox-limited">This tournament includes:')) {
+					TourManager.handleTourWithCustomRules(room);
+				}
 				break;
 			case 'tournament':
 				TourManager.parse(room, line, isIntro, spl);

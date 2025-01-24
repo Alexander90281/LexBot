@@ -1,7 +1,7 @@
 /**
  * Pokemon Showdown Bot Users Data Manager
  * Showdown ChatBot is distributed under the terms of the MIT License
- * (https://github.com/asanrom/Showdown-ChatBot/blob/master/LICENSE)
+ * (https://github.com/AgustinSRG/Showdown-ChatBot/blob/master/LICENSE)
  *
  * This tool stores Pokemon Showdown users data like
  * names, last actions and alts
@@ -22,7 +22,7 @@ class UserDataManager {
 		checkDir(this.path);
 
 		this.cache = new BufferCache(50);
-		this.writeBuffer = {};
+		this.writeBuffer = Object.create(null);
 		this.writeTimer = setInterval(this.write.bind(this), (60 * 1000));
 
 		this.altsdb = App.dam.getDataBase('alts.json');
@@ -89,7 +89,7 @@ class UserDataManager {
 		for (let line of data) {
 			if (line.substr(0, id.length + 1) === (id + ",")) {
 				try {
-					let userData = JSON.parse(line.substr(id.length + 1));
+					let userData = JSON.parseNoPrototype(line.substr(id.length + 1));
 					this.cache.cache(id, userData);
 					return this.applyBuffer(id, userData);
 				} catch (err) {
@@ -98,14 +98,14 @@ class UserDataManager {
 			}
 		}
 		if (this.writeBuffer[id]) {
-			return this.applyBuffer(id, {name: id, lastSeen: {}});
+			return this.applyBuffer(id, {name: id, lastSeen: Object.create(null)});
 		} else {
 			return null;
 		}
 	}
 
 	applyBuffer(id, data) {
-		let newData = {};
+		let newData = Object.create(null);
 		for (let k in data) {
 			newData[k] = data[k];
 		}
@@ -153,7 +153,7 @@ class UserDataManager {
 			index = data.length - 1;
 		} else if (!name) {
 			try {
-				let obj = JSON.parse(data[index].substr(id.length + 1));
+				let obj = JSON.parseNoPrototype(data[index].substr(id.length + 1));
 				name = obj.name;
 			} catch (err) {}
 		}

@@ -16,9 +16,9 @@ const Lang_File = Path.resolve(__dirname, 'mod.translations');
 class ModeratorBot {
 	constructor(app, path) {
 		this.app = app;
-		this.chatLog = {};
-		this.chatData = {};
-		this.filters = {};
+		this.chatLog = Object.create(null);
+		this.chatData = Object.create(null);
+		this.filters = Object.create(null);
 
 		let dir = FileSystem.readdirSync(path);
 		for (let i = 0; i < dir.length; i++) {
@@ -166,7 +166,7 @@ class ModeratorBot {
 
 
 		/* User Data */
-		if (!this.chatData[room]) this.chatData[room] = {};
+		if (!this.chatData[room]) this.chatData[room] = Object.create(null);
 
 		if (!this.chatData[room][user]) {
 			this.chatData[room][user] = {times:[], lastMsgs: ['', '', ''], points:0, lastAction:0};
@@ -212,20 +212,18 @@ class ModeratorBot {
 
 		let muteregexp = /^(.+) was muted by (.+) for 7 minutes\.(\s\(.*\))?$/g;
 		let hourmuteRegExp = /^(.+) was muted by (.+) for 1 hour\.(\s\(.*\))?$/g;
-		let banRegExp = /^(.+) was banned from (.+) by (.+)\.(\s\(.*\))?$/g;
 
 		let muteRes = muteregexp.exec(raw);
 		let hmRes = hourmuteRegExp.exec(raw);
-		let banRes = banRegExp.exec(raw);
 
-		let res = muteRes || hmRes || banRes;
+		let res = muteRes || hmRes;
 
 		if (res) {
 			let user = Text.toId(res[1]);
 			if (user) {
 				if (this.modEnabled('cleartext', room)) {
 					this.app.bot.sendTo(room, '/cleartext ' + user);
-				} else if (!banRes) {
+				} else {
 					this.app.bot.sendTo(room, '/hidetext ' + user);
 				}
 			}

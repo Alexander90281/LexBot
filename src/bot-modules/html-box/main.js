@@ -10,10 +10,10 @@ exports.setup = function (App) {
 			this.db = App.dam.getDataBase('html-cmd.json');
 			this.data = this.db.data;
 			if (!this.data.commands) {
-				this.data.commands = {};
+				this.data.commands = Object.create(null);
 			}
 			if (!this.data.aliases) {
-				this.data.aliases = {};
+				this.data.aliases = Object.create(null);
 			}
 		}
 	}
@@ -32,7 +32,17 @@ exports.setup = function (App) {
 			context.cmd = 'htmlcmd';
 			App.parser.exec(context);
 			App.parser.monitor.count(context.byIdent.id);
+			return true;
 		}
+	});
+
+	App.parser.addCommandKeysProvider('htmlbox', () => {
+		const Mod = App.modules.htmlbox.system;
+		let cmds = Object.keys(Mod.data.commands);
+		let aliases = Object.keys(Mod.data.aliases).filter(function (a) {
+			return !!Mod.data.commands[Mod.data.aliases[a]];
+		});
+		return cmds.concat(aliases);
 	});
 
 	return new HtmlBoxModule();

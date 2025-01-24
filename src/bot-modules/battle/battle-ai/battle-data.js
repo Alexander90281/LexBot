@@ -10,7 +10,7 @@ const Text = Tools('text');
 const BAT_DATA_DIR = Path.resolve(__dirname, '..', 'data');
 
 exports.setup = function (App) {
-	const BattleDataManager = {};
+	const BattleDataManager = Object.create(null);
 
 	BattleDataManager.getEffect = function (effect, gen) {
 		if (!effect || typeof effect === 'string') {
@@ -24,7 +24,7 @@ exports.setup = function (App) {
 			}
 
 			let id = Text.toId(name);
-			effect = {};
+			effect = Object.create(null);
 
 			let pMove = BattleDataManager.getMove(id, gen);
 			let pAbility = BattleDataManager.getAbility(id, gen);
@@ -63,15 +63,15 @@ exports.setup = function (App) {
 	};
 
 	BattleDataManager.getPokemon = BattleDataManager.getTemplate = function (poke, gen) {
-		if (!gen || gen > 8 || gen < 1) gen = 8;
+		if (!gen || gen > 9 || gen < 1) gen = 9;
 		poke = Text.toId(poke || "");
-		let pokemon = {};
+		let pokemon = Object.create(null);
 		let temp;
 		try {
 			temp = App.data.getPokedex()[poke];
 			for (let i in temp) pokemon[i] = temp[i];
 		} catch (e) { }
-		for (let i = 7; i >= gen; i--) {
+		for (let i = 8; i >= gen; i--) {
 			try {
 				temp = require(Path.resolve(BAT_DATA_DIR, "gen" + i, "pokedex.js")).BattlePokedex[poke];
 				if (!temp) continue;
@@ -127,8 +127,8 @@ exports.setup = function (App) {
 		}
 	};
 
-	BattleDataManager.getMaxPower = function (basePower, maxMove, isAlaredyMax) {
-		if (isAlaredyMax) return 1;
+	BattleDataManager.getMaxPower = function (basePower, maxMove, isAlreadyMax) {
+		if (isAlreadyMax) return 0;
 		if (maxMove in { maxknuckle: 1, maxooze: 1 }) {
 			if (basePower >= 150) {
 				return 100;
@@ -165,18 +165,18 @@ exports.setup = function (App) {
 	};
 
 	BattleDataManager.getMove = function (move, gen) {
-		if (!gen || gen > 8 || gen < 1) gen = 8;
+		if (!gen || gen > 9 || gen < 1) gen = 9;
 		move = Text.toId(move || "");
 		if (move.indexOf("hiddenpower") === 0) {
 			move = move.replace(/[0-9]/g, "");
 		}
-		let moveData = {};
+		let moveData = Object.create(null);
 		let temp;
 		try {
 			temp = App.data.getMoves()[move];
 			for (let i in temp) moveData[i] = temp[i];
 		} catch (e) { }
-		for (let i = 7; i >= gen; i--) {
+		for (let i = 8; i >= gen; i--) {
 			try {
 				temp = require(Path.resolve(BAT_DATA_DIR, "gen" + i, "moves.js")).BattleMovedex[move];
 				if (!temp) continue;
@@ -216,15 +216,15 @@ exports.setup = function (App) {
 	};
 
 	BattleDataManager.getItem = function (item, gen) {
-		if (!gen || gen > 8 || gen < 1) gen = 8;
+		if (!gen || gen > 9 || gen < 1) gen = 9;
 		item = Text.toId(item || "");
-		let itemData = {};
+		let itemData = Object.create(null);
 		let temp;
 		try {
 			temp = App.data.getItems()[item];
 			for (let i in temp) itemData[i] = temp[i];
 		} catch (e) { }
-		for (let i = 7; i >= gen; i--) {
+		for (let i = 8; i >= gen; i--) {
 			try {
 				temp = require(Path.resolve(BAT_DATA_DIR, "gen" + i, "items.js")).BattleItems[item];
 				if (!temp) continue;
@@ -257,15 +257,15 @@ exports.setup = function (App) {
 	};
 
 	BattleDataManager.getAbility = function (ab, gen) {
-		if (!gen || gen > 8 || gen < 1) gen = 8;
+		if (!gen || gen > 9 || gen < 1) gen = 9;
 		ab = Text.toId(ab || "");
-		let ability = {};
+		let ability = Object.create(null);
 		let temp;
 		try {
 			temp = App.data.getAbilities()[ab];
 			for (let i in temp) ability[i] = temp[i];
 		} catch (e) { }
-		for (let i = 7; i >= gen; i--) {
+		for (let i = 8; i >= gen; i--) {
 			try {
 				temp = require(Path.resolve(BAT_DATA_DIR, "gen" + i, "abilities.js")).BattleAbilities[ab];
 				if (!temp) continue;
@@ -305,7 +305,7 @@ exports.setup = function (App) {
 			this.id = this.template.id;
 			this.pp = Math.floor(this.template.pp * 1.60);
 			this.disabled = false;
-			this.helpers = {};
+			this.helpers = Object.create(null);
 		}
 
 		restorePP(pp) {
@@ -346,25 +346,34 @@ exports.setup = function (App) {
 
 			this.moves = [];
 
+			this.tera = "";
+
+			this.timesHit = 0;
+
 			this.active = false;
 			this.slot = -1;
 
 			this.hp = 100;
 			this.fainted = false;
 			this.status = false;
-			this.volatiles = {};
-			this.boosts = {};
+			this.volatiles = Object.create(null);
+			this.boosts = Object.create(null);
 
 			this.passing = false;
+			this.passingSubstitute = false;
 			this.prepared = null;
 
-			this.helpers = {};
+			this.helpers = Object.create(null);
 
 			for (let i in properties) {
 				if (typeof this[i] === "undefined" || typeof this[i] === "function") continue;
 				if (i === "template") continue;
 				this[i] = properties[i];
 			}
+		}
+
+		hasSameDetails(name, details) {
+			return this.name === name && details.species === this.species && details.level === this.level && details.shiny === this.shiny && details.gender === this.gender;
 		}
 
 		addVolatile(volatile) {
@@ -495,7 +504,7 @@ exports.setup = function (App) {
 			this.userid = Text.toId(name || "");
 			this.avatar = avatar || 0;
 			this.active = [];
-			this.side = {};
+			this.side = Object.create(null);
 			this.pokemon = [];
 			this.teamPv = [];
 		}
@@ -528,7 +537,7 @@ exports.setup = function (App) {
 	BattleDataManager.Player = Player;
 
 	BattleDataManager.getFormatsData = function (gen) {
-		if (!gen || gen > 8 || gen < 1) gen = 8;
+		if (!gen || gen > 9 || gen < 1) gen = 9;
 		try {
 			return require(Path.resolve(BAT_DATA_DIR, "gen" + gen, "formats-data.js")).BattleFormatsData;
 		} catch (e) {

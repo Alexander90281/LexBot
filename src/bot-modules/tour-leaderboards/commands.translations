@@ -9,7 +9,7 @@ $in = in
 
 $0 = Leaderboards are not enabled for room
 $1 = Invalid username
-$2 = Ranking of
+$2 = Ranking (Historical) of
 $3 = Points
 $4 = Tours Won
 $5 = Finalist
@@ -18,6 +18,7 @@ $7 = Total
 $8 = tours played
 $9 = battles won
 $ratio = Ratio
+$user = User
 
 $10 = Leaderboards for room
 $11 = are empty
@@ -39,6 +40,17 @@ $22 = per won battle
 $23 = Only official tours are rated
 $24 = The battle/tour ratio is used in order to calculate the score
 
+$25 = Tournament leaderboards
+
+$26 = Tours played
+$27 = Battles won
+
+$28 = Last reset
+$29 = Full table
+
+$30 = Successfully reset leaderboards data for room
+$31 = Data backup
+
 %spanish
 
 $nochat = Este comando solo está disponible para las salas de chat
@@ -46,7 +58,7 @@ $in = en
 
 $0 = El sistema de clasificaciones de torneos no está activado en la sala
 $1 = Nombre de usuario no válido
-$2 = Ranking de
+$2 = Ranking histórico de
 $3 = Puntos
 $4 = Torneos ganados
 $5 = Finalista
@@ -55,6 +67,7 @@ $7 = Total
 $8 = torneos jugados
 $9 = batallas ganadas
 $ratio = Ratio
+$user = Usuario
 
 $10 = Las clasificaciones de torneos para la sala
 $11 = están vacías
@@ -75,3 +88,15 @@ $21 = para los semi-finalistas
 $22 = por batalla ganada
 $23 = Solo cuentan los torneos oficiales
 $24 = El ratio batallas/torneo es usado para calcular los puntos
+
+$25 = Puntuaciones en torneos
+
+$26 = Torneos jugados
+$27 = Batallas ganadas
+
+$28 = Último reinicio
+
+$29 = Tabla completa
+
+$30 = Las tablas de puntuaciones se han reiniciado para la sala
+$31 = Copia de seguridad

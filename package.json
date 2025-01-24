@@ -1,10 +1,10 @@
 {
   "name": "showdown-chatbot",
-  "version": "2.5.0",
+  "version": "2.13.0",
   "author": {
     "name": "Agustin San Roman",
     "email": "agustinsanromanguzman@gmail.com",
-    "url": "https://github.com/asanrom"
+    "url": "https://github.com/AgustinSRG"
   },
   "scripts": {
     "start": "node run-forever",
@@ -14,18 +14,19 @@
   "main": "showdown-chatbot",
   "bin": "showdown-chatbot",
   "engines": {
-    "node": "> 12.0.0"
+    "node": "> 18.0.0"
   },
   "dependencies": {
-    "busboy": "0.3.1",
+    "busboy": "^1.6.0",
     "cheerio": "1.0.0-rc.9",
     "discord.js": "^12.2.0",
-    "forever": "^4.0.3",
+    "forever": "^1.0.1",
+    "json5": "2.2.3",
     "moment": "^2.27.0",
-    "origindb": "^2.6.1",
+    "origindb": "^2.5.2",
     "probe-image-size": "7.1.0",
     "request": "^2.88.2",
-    "sockjs-client": "1.5.1",
+    "sockjs-client": "1.6.1",
     "weather-js": "2.0.0",
     "websocket": "1.0.34"
   },
@@ -34,14 +35,14 @@
     "mysql": "2.18.1"
   },
   "description": "Bot for Pokemon Showdown",
-  "homepage": "https://github.com/asanrom/Showdown-ChatBot",
+  "homepage": "https://github.com/AgustinSRG/Showdown-ChatBot",
   "repository": {
     "type": "git",
-    "url": "https://github.com/asanrom/Showdown-ChatBot.git"
+    "url": "https://github.com/AgustinSRG/Showdown-ChatBot.git"
   },
   "private": true,
   "license": "MIT",
   "devDependencies": {
-    "eslint": "7.26.0"
+    "eslint": "8.57.0"
   }
 }

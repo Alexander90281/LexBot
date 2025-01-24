@@ -1,7 +1,7 @@
 /**
  * Command Parser for Showdown ChatBot
  * Showdown ChatBot is distributed under the terms of the MIT License
- * (https://github.com/asanrom/Showdown-ChatBot/blob/master/LICENSE)
+ * (https://github.com/AgustinSRG/Showdown-ChatBot/blob/master/LICENSE)
  *
  * This file handles with bot commands, the main
  * ineteraction system between the bot and
@@ -15,6 +15,7 @@ const Flood_Interval = 45 * 1000;
 const Help_Msg_Interval = 2 * 60 * 1000;
 const Command_Wait_Interval = 1500;
 const Command_Reply_Wait_Interval = 10 * 1000;
+const Flood_Ban_Duration = 60 * 60 * 1000;
 
 const Util = require('util');
 const Path = require('path');
@@ -39,46 +40,48 @@ class CommandParser {
 		/* Initial values */
 		this.app = app;
 		this.bot = app.bot;
-		this.commands = {};
+		this.commands = Object.create(null);
 		this.triggers = {
-			before: {},
-			after: {},
+			before: Object.create(null),
+			after: Object.create(null),
 		};
-		this.lastHelpCommand = {};
-		this.lastPrivateCommand = {};
-		this.lastReplyCommand = {};
+		this.commandKeysProviders = Object.create(null);
+		this.lastHelpCommand = Object.create(null);
+		this.lastPrivateCommand = Object.create(null);
+		this.lastReplyCommand = Object.create(null);
 
 		/* Configuration DataBase */
 		this.db = app.dam.getDataBase('cmd-parser.json');
 		this.data = this.db.data;
-		if (!this.data.aliases) this.data.aliases = {}; /* Command Aliases */
-		if (!this.data.exceptions) this.data.exceptions = {}; /* Excepted users */
+		if (!this.data.aliases) this.data.aliases = Object.create(null); /* Command Aliases */
+		if (!this.data.exceptions) this.data.exceptions = Object.create(null); /* Excepted users */
 		if (!this.data.canExceptions) this.data.canExceptions = []; /* Permission exceptions */
-		if (!this.data.permissions) this.data.permissions = {}; /* Permission configuration */
-		if (!this.data.roompermissions) this.data.roompermissions = {}; /* Permission configuration in rooms */
-		if (!this.data.sleep) this.data.sleep = {}; /* Sleeping rooms */
-		if (!this.data.lockedUsers) this.data.lockedUsers = {}; /* Locked users */
-		if (!this.data.roomctrl) this.data.roomctrl = {}; /* Control rooms */
-		if (!this.data.roomaliases) this.data.roomaliases = {}; /* Rooms aliases */
+		if (!this.data.permissions) this.data.permissions = Object.create(null); /* Permission configuration */
+		if (!this.data.roompermissions) this.data.roompermissions = Object.create(null); /* Permission configuration in rooms */
+		if (!this.data.sleep) this.data.sleep = Object.create(null); /* Sleeping rooms */
+		if (!this.data.roomTokensOverride) this.data.roomTokensOverride = Object.create(null); /* Room tokens override */
+		if (!this.data.lockedUsers) this.data.lockedUsers = Object.create(null); /* Locked users */
+		if (!this.data.roomctrl) this.data.roomctrl = Object.create(null); /* Control rooms */
+		if (!this.data.roomaliases) this.data.roomaliases = Object.create(null); /* Rooms aliases */
 		if (!this.data.helpmsg) this.data.helpmsg = ""; /* Help Message */
 		if (!this.data.antispam) this.data.antispam = false; /* Anti-Spam System */
 		if (!this.data.antirepeat) this.data.antirepeat = false; /* Anti-Repeat System */
 		if (!this.data.pmTokens || !(this.data.pmTokens instanceof Array)) this.data.pmTokens = []; /* Command Aliases */
 
 		/* Dynamic Commands */
-		if (!this.data.dyncmds) this.data.dyncmds = {};
+		if (!this.data.dyncmds) this.data.dyncmds = Object.create(null);
 		if (Object.keys(this.data.dyncmds).length === 0) {
-			this.data.dyncmds['help'] = 'https://github.com/asanrom/Showdown-ChatBot/wiki/Commands-List';
+			this.data.dyncmds['help'] = 'https://github.com/AgustinSRG/Showdown-ChatBot/wiki/Commands-List';
 		}
 
 		/* Permissions */
 		this.modPermissions = {
-			wall: {group: 'driver'},
-			info: {group: 'voice'},
+			wall: { group: 'driver' },
+			info: { group: 'voice' },
 		};
 
 		/* Abuse Monitor */
-		this.monitor = new AbuseMonitor(Max_Cmd_Flood, Flood_Interval);
+		this.monitor = new AbuseMonitor(Max_Cmd_Flood, Flood_Interval, Flood_Ban_Duration);
 		this.monitor.on('lock', function (user, msg) {
 			this.app.log("[PARSER - ABUSE] [LOCK: " + user + "]" + (msg ? (' ' + msg) : ''));
 		}.bind(this));
@@ -118,24 +121,38 @@ class CommandParser {
 			maxLd = 2;
 		}
 
-		for (let command in this.commands) {
+		for (let command of Object.keys(this.commands)) {
 			let ld = Text.levenshtein(command, cmd, maxLd);
 			if (ld <= maxLd) {
-				results.push({cmd: command, ld: ld});
+				results.push({ cmd: command, ld: ld });
 			}
 		}
 
-		for (let command in this.data.dyncmds) {
+		for (let command of Object.keys(this.data.dyncmds)) {
 			let ld = Text.levenshtein(command, cmd, maxLd);
 			if (ld <= maxLd) {
-				results.push({cmd: command, ld: ld});
+				results.push({ cmd: command, ld: ld });
 			}
 		}
 
-		for (let command in this.data.aliases) {
-			let ld = Text.levenshtein(command, cmd, maxLd);
-			if (ld <= maxLd) {
-				results.push({cmd: command, ld: ld});
+		for (let command of Object.keys(this.data.aliases)) {
+			let aliasRef = this.data.aliases[command];
+			if (this.commandExists(aliasRef)) {
+				let ld = Text.levenshtein(command, cmd, maxLd);
+				if (ld <= maxLd) {
+					results.push({ cmd: command, ld: ld });
+				}
+			}
+		}
+
+		for (let providerKey of Object.keys(this.commandKeysProviders)) {
+			const provider = this.commandKeysProviders[providerKey];
+			const providerCommands = provider();
+			for (let command of providerCommands) {
+				let ld = Text.levenshtein(command, cmd, maxLd);
+				if (ld <= maxLd) {
+					results.push({ cmd: command, ld: ld });
+				}
 			}
 		}
 
@@ -159,14 +176,14 @@ class CommandParser {
 	addCommands(cmds) {
 		for (let k in cmds) {
 			switch (typeof cmds[k]) {
-			case 'function':
-				this.commands[k] = new Command(k, cmds[k]);
-				break;
-			case 'string':
-				if (!this.data.aliases[k]) {
-					this.data.aliases[k] = cmds[k];
-				}
-				break;
+				case 'function':
+					this.commands[k] = new Command(k, cmds[k]);
+					break;
+				case 'string':
+					if (!this.data.aliases[k]) {
+						this.data.aliases[k] = cmds[k];
+					}
+					break;
 			}
 		}
 	}
@@ -178,16 +195,16 @@ class CommandParser {
 	removeCommands(cmds) {
 		for (let k in cmds) {
 			switch (typeof cmds[k]) {
-			case 'function':
-				if (this.commands[k] && this.commands[k].func === cmds[k]) {
-					delete this.commands[k];
-				}
-				break;
-			case 'string':
-				if (this.data.aliases[k] && this.data.aliases[k] === cmds[k]) {
-					delete this.data.aliases[k];
-				}
-				break;
+				case 'function':
+					if (this.commands[k] && this.commands[k].func === cmds[k]) {
+						delete this.commands[k];
+					}
+					break;
+				case 'string':
+					if (this.data.aliases[k] && this.data.aliases[k] === cmds[k]) {
+						delete this.data.aliases[k];
+					}
+					break;
 			}
 		}
 	}
@@ -229,6 +246,15 @@ class CommandParser {
 		if (this.triggers[mode]) {
 			this.triggers[mode][id] = func;
 		}
+	}
+
+	/**
+	 * Adds a command keys provider
+	 * @param {String} id - Provider ID
+	 * @param {function()} func - Function that returns a list of command keys
+	 */
+	addCommandKeysProvider(id, func) {
+		this.commandKeysProviders[id] = func;
 	}
 
 	/**
@@ -350,17 +376,17 @@ class CommandParser {
 	 * @param {String} room - Room ID, null if Private message
 	 * @param {String} by - User name
 	 */
-	parse(msg, room, by) {
+	parse(msg, room, by, isShortcut) {
 		if (!room && msg.substr(0, 8) === '/invite ') {
-			return this.parse((this.app.config.parser.tokens[0] || '') + 'joinroom ' + msg.substr(8), room, by);
+			return this.parse((this.app.config.parser.tokens[0] || '') + 'joinroom ' + msg.substr(8), room, by, isShortcut);
 		}
 		if (msg.substr(0, 6) === '/html ') {
-			return this.parse(msg.substr(6), room, by);
+			return this.parse(msg.substr(6), room, by, isShortcut);
 		}
 		let userid = Text.toId(by);
 		if (room && this.data.sleep[room]) return; /* Sleeping room */
 		if (!this.data.exceptions[userid] && (this.monitor.isLocked(userid) || this.data.lockedUsers[userid])) return; /* User locked */
-		if (!this.data.exceptions[userid] && this.checkAntiSpamSystem(userid, room)) return;
+		if (!isShortcut && !this.data.exceptions[userid] && this.checkAntiSpamSystem(userid, room)) return;
 
 		/* Target Room */
 		let tarRoom = room;
@@ -380,6 +406,8 @@ class CommandParser {
 		if (room === null) {
 			// PM specific tokens
 			tokens = tokens.concat(this.data.pmTokens || []);
+		} else if (this.data.roomTokensOverride[room]) {
+			tokens = (this.data.roomTokensOverride[room] + "").split(" ");
 		}
 
 		let token = null;
@@ -391,7 +419,7 @@ class CommandParser {
 		}
 
 		if (!token) {
-			if (!room && this.data.helpmsg && !(msg.charAt(0) in {"/": 1, "!": 1})) {
+			if (!room && this.data.helpmsg && !(msg.charAt(0) in { "/": 1, "!": 1 })) {
 				this.sendHelpMsg(Text.toId(by), by); /* Help Message */
 			}
 			return;
@@ -413,6 +441,8 @@ class CommandParser {
 
 		/* Create Command Context */
 		let context = new CommandContext(this, room, by, token, cmd, arg, tarRoom, false, msg);
+
+		context.isShortcut = !!isShortcut;
 
 		/* Exec Command */
 
@@ -608,38 +638,106 @@ class DynamicCommand {
 		this.execNext(this.conf, context);
 	}
 
+	botCanHtml(room, App) {
+		let roomData = App.bot.rooms[room];
+		let botid = Text.toId(App.bot.getBotNick());
+		return (roomData && roomData.users[botid] && App.parser.equalOrHigherGroup({ group: roomData.users[botid] }, 'bot'));
+	}
+
+	botCanUseBasicCommands(room, App) {
+		let roomData = App.bot.rooms[room];
+		let botid = Text.toId(App.bot.getBotNick());
+		return (roomData && roomData.users[botid] && App.parser.equalOrHigherGroup({ group: roomData.users[botid] }, 'driver'));
+	}
+
+	sendReply(reply, context) {
+		if (!reply) {
+			return;
+		}
+
+		const replyText = reply + "";
+		const COMMAND_EXCEPTIONS = [
+			"/addhtmlbox",
+		];
+
+		let hasExemptedCommand = false;
+
+		for (let cmd of COMMAND_EXCEPTIONS) {
+			if (replyText.startsWith(cmd + " ")) {
+				hasExemptedCommand = true;
+				break;
+			}
+		}
+
+		if (context.parser.data.infocmds) {
+			const extraCommands = (context.parser.data.infocmds + "").split(",");
+			for (let cmd of extraCommands) {
+				const cmdTrim = cmd.trim();
+				if (!cmdTrim) {
+					continue;
+				}
+				if (replyText.startsWith(cmdTrim + " ")) {
+					hasExemptedCommand = true;
+					break;
+				}
+			}
+		}
+
+		if (replyText.startsWith("/wall ") || replyText.startsWith("/announce ")) {
+			const actualMessage = replyText.split(" ").slice(1).join(" ");
+			context.wall = true;
+			context.restrictReply(Text.stripCommands(actualMessage), 'info');
+		} else if (replyText.startsWith("!") || hasExemptedCommand) {
+			if (!context.can('info', context.room)) {
+				return context.replyAccessDenied('info');
+			}
+			if (context.getRoomType(context.room) !== 'chat') {
+				return context.errorReply(context.parser.app.multilang.mlt(Lang_File, context.lang, 'nochat'));
+			}
+			if (!this.botCanUseBasicCommands(context.room, context.parser.app)) {
+				return context.errorReply(context.parser.app.multilang.mlt(Lang_File, context.lang, 'nobot'));
+			}
+			if (hasExemptedCommand && !this.botCanHtml(context.room, context.parser.app)) {
+				return context.errorReply(context.parser.app.multilang.mlt(Lang_File, context.lang, 'nobot'));
+			}
+			context.replyCommand(replyText);
+		} else {
+			context.restrictReply(Text.stripCommands(replyText), 'info');
+		}
+	}
+
 	execNext(conf, context) {
 		switch (typeof conf) {
-		case "string":
-			context.restrictReply(Text.stripCommands(conf), 'info');
-			break;
-		case "object":
-			let spaceIndex = context.arg.indexOf(" ");
-			let arg;
-			if (spaceIndex === -1) {
-				arg = Text.toCmdid(context.arg);
-			} else {
-				arg = Text.toCmdid(context.arg.substr(0, spaceIndex));
-				context.arg = context.arg.substr(spaceIndex + 1);
-			}
-			let cmd = context.cmd;
-			context.cmd += " " + arg;
-			if (conf[arg]) {
-				this.execNext(conf[arg], context);
-			} else if (Object.keys(conf).length > 1) {
-				let spl = new LineSplitter(context.parser.app.config.bot.maxMessageLength);
-				spl.add((arg ? (context.parser.app.multilang.mlt(Lang_File, context.lang, 4) + ". ") : "") +
-					context.parser.app.multilang.mlt(Lang_File, context.lang, 5) + " " + Chat.bold(cmd) + ":");
-				let subCmds = Object.keys(conf);
-				for (let i = 0; i < subCmds.length; i++) {
-					spl.add(" " + subCmds[i] + (i < (subCmds.length - 1) ? ',' : ''));
+			case "string":
+				this.sendReply(conf || "", context);
+				break;
+			case "object":
+				let spaceIndex = context.arg.indexOf(" ");
+				let arg;
+				if (spaceIndex === -1) {
+					arg = Text.toCmdid(context.arg);
+				} else {
+					arg = Text.toCmdid(context.arg.substr(0, spaceIndex));
+					context.arg = context.arg.substr(spaceIndex + 1);
 				}
-				context.errorReply(spl.getLines());
-			} else if (Object.keys(conf).length === 1) {
-				arg = Object.keys(conf)[0];
-				this.execNext(conf[arg], context);
-			}
-			break;
+				let cmd = context.cmd;
+				context.cmd += " " + arg;
+				if (conf[arg]) {
+					this.execNext(conf[arg], context);
+				} else if (Object.keys(conf).length > 1) {
+					let spl = new LineSplitter(context.parser.app.config.bot.maxMessageLength);
+					spl.add((arg ? (context.parser.app.multilang.mlt(Lang_File, context.lang, 4) + ". ") : "") +
+						context.parser.app.multilang.mlt(Lang_File, context.lang, 5) + " " + Chat.bold(cmd) + ":");
+					let subCmds = Object.keys(conf);
+					for (let i = 0; i < subCmds.length; i++) {
+						spl.add(" " + subCmds[i] + (i < (subCmds.length - 1) ? ',' : ''));
+					}
+					context.errorReply(spl.getLines());
+				} else if (Object.keys(conf).length === 1) {
+					arg = Object.keys(conf)[0];
+					this.execNext(conf[arg], context);
+				}
+				break;
 		}
 	}
 }
@@ -671,6 +769,7 @@ class CommandContext {
 		this.args = this.arg.split(',');
 		this.wall = !!replyWithWall;
 		this.originalMessage = originalMessage;
+		this.isShortcut = false;
 
 		/* Room type */
 		if (room === null) {
@@ -697,7 +796,6 @@ class CommandContext {
 	 * Sends something to the showdown server
 	 * @param {Array<String>|String} data - Data to be sent
 	 * @param {String} room - Room to send the data
-	 * @returns {SendManager}
 	 */
 	send(data, room) {
 		if (room === undefined) {
@@ -711,7 +809,6 @@ class CommandContext {
 	 * Sends a private message
 	 * @param {String} to - User to send the message
 	 * @param {Array<String>|String} data
-	 * @returns {SendManager}
 	 */
 	sendPM(to, data) {
 		return this.parser.bot.pm(to, data);
@@ -720,7 +817,6 @@ class CommandContext {
 	/**
 	 * Standard reply method
 	 * @param {Array<String>|String} msg
-	 * @returns {SendManager}
 	 */
 	reply(msg) {
 		if (this.isPM) {
@@ -733,16 +829,27 @@ class CommandContext {
 	}
 
 	/**
+	 * Command reply method (no /wall)
+	 * @param {Array<String>|String} msg
+	 */
+	replyCommand(msg) {
+		if (this.isPM) {
+			return this.sendPM(this.byIdent.id, msg);
+		} else {
+			return this.send(msg, this.room);
+		}
+	}
+
+	/**
 	 * Replies with /announce
 	 * @param {Array<String>|String} msg
-	 * @returns {SendManager}
 	 */
 	wallReply(msg) {
 		let roomData = this.parser.bot.rooms[this.room];
 		let botid = Text.toId(this.parser.bot.getBotNick());
 		if (this.isPM) {
 			return this.sendPM(this.byIdent.id, msg);
-		} else if (roomData && roomData.users[botid] && this.parser.equalOrHigherGroup({group: roomData.users[botid]}, 'driver')) {
+		} else if (roomData && roomData.users[botid] && this.parser.equalOrHigherGroup({ group: roomData.users[botid] }, 'driver')) {
 			if (msg instanceof Array) {
 				for (let i = 0; i < msg.length; i++) {
 					msg[i] = "/announce " + msg[i];
@@ -759,7 +866,6 @@ class CommandContext {
 	/**
 	 * Replies via private message
 	 * @param {Array<String>|String} msg
-	 * @returns {SendManager}
 	 */
 	pmReply(msg) {
 		return this.sendPM(this.byIdent.id, msg);
@@ -769,7 +875,6 @@ class CommandContext {
 	 * Replies standard or via pm depending of a permission
 	 * @param {Array<String>|String} msg
 	 * @param {String} perm - Permission to check
-	 * @returns {SendManager}
 	 */
 	restrictReply(msg, perm) {
 		if (this.wall && this.can('wall', this.room)) {
@@ -784,7 +889,6 @@ class CommandContext {
 	/**
 	 * Replies with an error message
 	 * @param {Array<String>|String} msg
-	 * @returns {SendManager}
 	 */
 	errorReply(msg) {
 		this.wall = false;
@@ -803,10 +907,9 @@ class CommandContext {
 	/**
 	 * Replies with an access denied message
 	 * @param {String} perm - Permission required to use the command
-	 * @returns {SendManager}
 	 */
 	replyAccessDenied(perm) {
-		return this.pmReply(this.parser.app.multilang.mlt(Lang_File, this.lang, 0, {perm: Chat.italics(perm)}));
+		return this.pmReply(this.parser.app.multilang.mlt(Lang_File, this.lang, 0, { perm: Chat.italics(perm) }));
 	}
 
 	/**
@@ -885,14 +988,14 @@ class CommandContext {
 	 * @returns {String} Original Room
 	 */
 	parseRoomAliases(room) {
-		 return (this.parser.data.roomaliases[room] || room);
+		return (this.parser.data.roomaliases[room] || room);
 	}
 
 	/**
 	 * @returns {Object} Parsed Arguments
 	 */
 	parseArguments() {
-		let parsedArgs = {};
+		let parsedArgs = Object.create(null);
 		for (let i = 0; i < this.args.length; i++) {
 			let spl = this.args[i].split('=');
 			let id = Text.toId(spl[0]);
@@ -933,7 +1036,7 @@ class CommandContext {
 	 */
 	mlt(key, vars) {
 		if (!this.langFile) {
-			if (!this.langData)	return "(no langfile)";
+			if (!this.langData) return "(no langfile)";
 			return this.parser.app.multilang.mltData(this.langData, this.lang, key, vars);
 		}
 		return this.parser.app.multilang.mlt(this.langFile, this.lang, key, vars);

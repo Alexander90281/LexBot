@@ -8,12 +8,15 @@ const Path = require('path');
 const Text = Tools('text');
 const RoomManager = require(Path.resolve(__dirname, 'rooms.js'));
 
+const REABROADCAST_ERROR_MSG = "You can't broadcast this because it was just broadcasted. If this was intentional, use ";
+
 function setup(App) {
 	if (!App.config.modules.core) {
 		App.config.modules.core = {
 			nick: '',
 			pass: '',
 			avatar: '',
+			status: '',
 			rooms: [],
 			privaterooms: [],
 			joinall: false,
@@ -21,7 +24,7 @@ function setup(App) {
 		};
 	}
 
-	const CoreMod = {};
+	const CoreMod = Object.create(null);
 
 	let lastLogin = CoreMod.lastLogin = {nick: '', named: false};
 
@@ -70,11 +73,13 @@ function setup(App) {
 		if (App.config.modules.core.avatar) {
 			cmds.push('|/avatar ' + App.config.modules.core.avatar);
 		}
-		if (cmds.length) {
-			App.bot.send(cmds).then(execInitCmds);
-		} else {
-			execInitCmds();
+		if (App.config.modules.core.status) {
+			cmds.push('|/status ' + App.config.modules.core.status);
 		}
+		if (cmds.length) {
+			App.bot.send(cmds);
+		}
+		execInitCmds();
 	}
 
 	function setLoginTimer(time) {
@@ -95,7 +100,7 @@ function setup(App) {
 		CoreMod.waitingQueryResponse = false;
 		data = data.join("|");
 		try {
-			data = JSON.parse(data);
+			data = JSON.parseNoPrototype(data);
 			if (typeof data !== "object" || data === null) {
 				App.logToConsole("Parse Failure (queryresponse): " + JSON.stringify(data));
 				runFirstLogin();
@@ -183,9 +188,16 @@ function setup(App) {
 		}
 	});
 
-	App.bot.on('line', (room, msg) => {
+	App.bot.on('line', (room, line, spl, isIntro) => {
+		if (!isIntro && spl[0] === "error") {
+			const errorMsg = spl.slice(1).join("|");
+			if (errorMsg.indexOf(REABROADCAST_ERROR_MSG) === 0) {
+				const reBroadcastCommand = errorMsg.substr(REABROADCAST_ERROR_MSG.length).trim();
+				App.bot.sendTo(room, reBroadcastCommand);
+			}
+		}
 		if (App.config.debug) {
-			App.logToConsole('LINE: ' + msg);
+			App.logToConsole('LINE: ' + line);
 		}
 	});
 

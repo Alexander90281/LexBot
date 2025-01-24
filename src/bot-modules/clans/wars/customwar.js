@@ -149,6 +149,22 @@ module.exports = {
                 let display3 = wars.viewTourStatus(roomId);
                 this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display3, this.room);
                 break;
+
+            case 'delete':
+            case 'fin':
+            case 'end':
+                if (!this.can('war', this.room)) return this.replyAccessDenied('war');
+                let tourData = wars.getTourData(roomId);
+                if (!tourData) return this.reply("No había ninguna guerra en esta sala.");
+                let display1 = this.byIdent.name + " ha cancelado la guerra entre " + Text.toId(tourData.teamA) + " y " + Text.toId(tourData.teamB) + ".";
+                this.send("/modnote " + display1, this.room);
+                let display2 = '<div class="broadcast-red"><strong>' + this.byIdent.name + ' ha cancelado la Guerra entre ' + tourData.teamA + ' y ' + tourData.teamB + '!</strong><br>Usa el comando <b>.war request</b> para solicitar otra guerra.</div><br>';
+                this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, this.room);
+                if (wars.warRoomType(roomId) === 'groupchat') this.send('/deletegroupchat', this.room);
+                wars.endTeamTour(roomId);
+                wars.writeWarData();
+                App.logCommandAction(this);
+                break;
             default:
                 this.reply("No se reconoce el comando. Verifica que este bien escrito.");
         }

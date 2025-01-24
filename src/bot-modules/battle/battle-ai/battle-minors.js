@@ -54,6 +54,8 @@ exports.setup = function (App, BattleData) {
 						}
 						break;
 				}
+			} else {
+				poke.timesHit++;
 			}
 		},
 
@@ -62,10 +64,13 @@ exports.setup = function (App, BattleData) {
 			let det = this.parsePokemonIdent(args[1]);
 			let hp = this.parseHealth(args[2]);
 			poke.hp = hp;
+			poke.fainted = false;
 			if (kwargs.from) {
 				let effect = BattleData.getEffect(kwargs.from, this.gen);
 				if (effect.effectType === 'Ability') {
 					poke.markAbility(effect.name);
+				} else if (effect.effectType === 'Item') {
+					poke.item = BattleData.getItem(effect.id, this.gen);
 				}
 				switch (effect.id) {
 					case 'ingrain':
@@ -81,11 +86,6 @@ exports.setup = function (App, BattleData) {
 					case 'healingwish':
 					case 'wish':
 						this.players[det.side].side.wish = null;
-						break;
-					case 'leftovers':
-					case 'shellbell':
-					case 'blacksludge':
-						poke.item = BattleData.getItem(effect.name, this.gen);
 						break;
 				}
 			}
@@ -110,6 +110,8 @@ exports.setup = function (App, BattleData) {
 				let ofpoke = this.getActive(kwargs.of);
 				if (effect.effectType === 'Ability' && !(effect.id === 'weakarmor' && stat === 'spe')) {
 					(ofpoke || poke).markAbility(effect.name);
+				} else if (effect.effectType === 'Item') {
+					(ofpoke || poke).item = BattleData.getItem(effect.id, this.gen);
 				}
 			}
 		},
@@ -124,6 +126,8 @@ exports.setup = function (App, BattleData) {
 				let ofpoke = this.getActive(kwargs.of);
 				if (effect.effectType === 'Ability') {
 					(ofpoke || poke).markAbility(effect.name);
+				} else if (effect.effectType === 'Item') {
+					(ofpoke || poke).item = BattleData.getItem(effect.id, this.gen);
 				}
 			}
 		},
@@ -225,6 +229,7 @@ exports.setup = function (App, BattleData) {
 
 		"-immune": function (args, kwargs) {
 			let poke = this.getActive(args[1]);
+			let det = this.parsePokemonIdent(args[1]);
 			let effect = BattleData.getEffect(args[2], this.gen);
 			let fromeffect = BattleData.getEffect(kwargs.from, this.gen);
 			switch (effect.id) {
@@ -233,7 +238,10 @@ exports.setup = function (App, BattleData) {
 				default:
 					if (fromeffect && fromeffect.effectType === 'Ability') {
 						poke.markAbility(fromeffect.name);
+					} else if (fromeffect && fromeffect.effectType === 'Item') {
+						poke.item = BattleData.getItem(fromeffect.id, this.gen);
 					}
+					this.onImmune(poke, fromeffect, this.players[det.side]);
 			}
 		},
 
@@ -265,8 +273,33 @@ exports.setup = function (App, BattleData) {
 				case 'unboost':
 					if (fromeffect.effectType === 'Ability') {
 						poke.markAbility(fromeffect.id);
+					} else if (fromeffect.effectType === 'Item') {
+						poke.item = BattleData.getItem(fromeffect.id, this.gen);
 					}
 					break;
+			}
+			if (poke.helpers.lastMove) {
+				if (poke.helpers.lastMoveTarget) {
+					const target = poke.helpers.lastMoveTarget;
+
+					switch (poke.helpers.lastMove) {
+						case "trick":
+						case "switcheroo":
+							target.helpers.hasItemCannotBeChanged = true;
+							break;
+						case "skillswap":
+							target.helpers.hasAbilityCannotBeSwapped = true;
+							break;
+						case "entrainment":
+							target.helpers.hasAbilityCannotBeEntrainment = true;
+							break;
+						case "gastroacid":
+						case "simplebeam":
+						case "worryseed":
+							target.helpers.hasAbilityCannotBeDisabled = true;
+							break;
+					}
+				}
 			}
 		},
 
@@ -419,7 +452,7 @@ exports.setup = function (App, BattleData) {
 			switch (ability.id) {
 				case 'neutralizinggas':
 					if (!this.conditions["neutralizinggas"]) {
-						this.conditions["neutralizinggas"] = {};
+						this.conditions["neutralizinggas"] = Object.create(null);
 					}
 					this.conditions["neutralizinggas"][ident.side + ident.slot] = 1;
 					break;
@@ -449,6 +482,8 @@ exports.setup = function (App, BattleData) {
 			poke.removeVolatile('typechange');
 			if (fromeffect.effectType === 'Ability') {
 				poke.markAbility(fromeffect.name);
+			} else if (fromeffect.effectType === 'Item') {
+				poke.item = BattleData.getItem(fromeffect.id, this.gen);
 			}
 			poke.addVolatile('formechange');
 			poke.volatiles.formechange = template.species;
@@ -475,14 +510,14 @@ exports.setup = function (App, BattleData) {
 					if (fromeffect.id) {
 						if (fromeffect.id === 'colorchange') {
 							poke.markAbility('Color Change');
-							poke.volatiles.typechange = (args[3] ? [args[3]] : true);
+							poke.volatiles.typechange = (args[3] ? args[3].split("/") : []);
 						} else if (fromeffect.id === 'reflecttype') {
 							poke.volatiles.typechange = ofpoke.template.types.slice();
 						} else {
-							poke.volatiles.typechange = (args[3] ? [args[3]] : true);
+							poke.volatiles.typechange = (args[3] ? args[3].split("/") : []);
 						}
 					} else {
-						poke.volatiles.typechange = (args[3] ? [args[3]] : true);
+						poke.volatiles.typechange = (args[3] ? args[3].split("/") : []);
 					}
 					break;
 				case 'typeadd':
@@ -545,6 +580,16 @@ exports.setup = function (App, BattleData) {
 			}
 		},
 
+		"-block": function (args, kwargs) {
+			let poke = this.getActive(args[1]);
+			let effect = BattleData.getEffect(args[2], this.gen);
+			if (effect.effectType === 'Ability') {
+				poke.markAbility(effect.name);
+			} else if (effect.effectType === 'Item') {
+				poke.item = BattleData.getItem(effect.id, this.gen);
+			}
+		},
+
 		"-activate": function (args, kwargs) {
 			let poke = this.getActive(args[1]);
 			let effect = BattleData.getEffect(args[2], this.gen);
@@ -552,6 +597,9 @@ exports.setup = function (App, BattleData) {
 			let ofIdent = this.parsePokemonIdent(kwargs.of);
 			if (effect.effectType === 'Ability') {
 				poke.markAbility(effect.name);
+				poke.addVolatile('activeability');
+			} else if (effect.effectType === 'Item') {
+				poke.item = BattleData.getItem(effect.id, this.gen);
 			}
 			switch (effect.id) {
 				case 'brickbreak':
@@ -579,15 +627,6 @@ exports.setup = function (App, BattleData) {
 						ofpoke.ability = ofpokeability;
 						if (!poke.baseAbility) poke.baseAbility = ofpokeability;
 					}
-					break;
-				case 'quickclaw':
-					poke.item = BattleData.getItem("quickclaw", this.gen);
-					break;
-				case 'focusband':
-					poke.item = BattleData.getItem("focusband", this.gen);
-					break;
-				case 'safetygoggles':
-					poke.item = BattleData.getItem("safetygoggles", this.gen);
 					break;
 			}
 		},
@@ -635,6 +674,11 @@ exports.setup = function (App, BattleData) {
 					this.id + " | Last decision: " + JSON.stringify(this.lastSend));
 				App.log("Request was: " + JSON.stringify(this.request));
 			}
+		},
+
+		"-terastallize": function (args, kwargs) {
+			let poke = this.getActive(args[1]);
+			poke.tera = args[2] || "";
 		},
 	};
 };

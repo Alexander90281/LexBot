@@ -9,12 +9,26 @@
     "server-handler.js"
   ],
   "permissions": {
-	"tour": {"group": "mod"}
+    "tour": {
+      "group": "mod"
+    },
+    "tourlog": {
+      "group": "driver"
+    },
+    "tourpollset": {
+      "excepted": true
+    },
+    "tourcustomformat": {
+      "excepted": true
+    },
+    "tourformatalias": {
+      "excepted": true
+    }
   },
   "langfiles": [
     "./commands.translations",
     "./tournaments.translations",
-	"./errors.translations"
+    "./errors.translations"
   ],
   "description": "A single command to make a tour, start it and set the autodq"
 }

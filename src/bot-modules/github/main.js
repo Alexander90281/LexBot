@@ -12,14 +12,14 @@ exports.setup = function (App) {
 			room: '',
 			port: 3420,
 			secret: '',
-			blacklist: {},
+			blacklist: Object.create(null),
 			enabled: false,
 		};
 	}
 
 	class GitHubModule {
 		constructor() {
-			this.updates = {};
+			this.updates = Object.create(null);
 			this.running = false;
 			this.webhook = null;
 		}
@@ -27,12 +27,6 @@ exports.setup = function (App) {
 		createWebHook(callback) {
 			if (this.running) return;
 			let config = App.config.modules.github;
-			try {
-				require('githubhook');
-			} catch (err) {
-				console.log('Installing dependencies... (githubhook)');
-				require('child_process').spawnSync('sh', ['-c', 'npm install githubhook'], {stdio: 'inherit'});
-			}
 			const GitHubHook = require('githubhook');
 			this.webhook = new GitHubHook({port: config.port, secret: config.secret});
 			this.running = true;
@@ -96,7 +90,7 @@ exports.setup = function (App) {
 			let requestNumber = result.pull_request.number;
 			let url = result.pull_request.html_url;
 			let action = result.action;
-			if (!updates[repo]) updates[repo] = {};
+			if (!updates[repo]) updates[repo] = Object.create(null);
 			if (action === 'synchronize') {
 				action = 'updated';
 			}

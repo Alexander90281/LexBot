@@ -62,7 +62,7 @@ class JSONDataBase {
 	constructor(file, password, algo) {
 		this.algo = algo || "aes-256-ctr";
 		this.password = password;
-		this.data = {};
+		this.data = Object.create(null);
 		this.file = file;
 		this.writePending = false;
 		this.writing = false;
@@ -120,7 +120,7 @@ class JSONDataBase {
 			let data = FileSystem.readFileSync(this.file).toString();
 			data = decrypt(data, this.algo, this.password);
 			try {
-				this.data = JSON.parse(data);
+				this.data = JSON.parseNoPrototype(data);
 				this.events.emit('load');
 			} catch (err) {
 				this.events.emit('error', err);

@@ -1,7 +1,7 @@
 /**
  * Pokemon Showdown Bot Language Manager
  * Showdown ChatBot is distributed under the terms of the MIT License
- * (https://github.com/asanrom/Showdown-ChatBot/blob/master/LICENSE)
+ * (https://github.com/AgustinSRG/Showdown-ChatBot/blob/master/LICENSE)
  *
  * This tool manages multi-language system for Showdown-side
  * messages (commands and modules)
@@ -25,15 +25,15 @@ class MultiLanguageManager {
 	constructor(config, app) {
 		this.app = app;
 		this.config = config || {};
-		this.cache = {};
-		this.langfiles = {};
+		this.cache = Object.create(null);
+		this.langfiles = Object.create(null);
 		this.db = app.dam.getDataBase('custom-lang.json');
 		this.data = this.db.data;
 		if (!this.data.langdefs) {
-			this.data.langdefs = {};
+			this.data.langdefs = Object.create(null);
 		}
 		if (!this.data.langdata) {
-			this.data.langdata = {};
+			this.data.langdata = Object.create(null);
 		}
 	}
 
@@ -50,7 +50,7 @@ class MultiLanguageManager {
 	 * @returns {Object}
 	 */
 	getLanguages() {
-		let langs = {};
+		let langs = Object.create(null);
 		for (let l in this.app.supportedLanguages) {
 			langs[l] = this.app.supportedLanguages[l];
 		}

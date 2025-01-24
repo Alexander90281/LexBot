@@ -103,7 +103,6 @@ module.exports = {
             if (alts.length > Max_Alts_No_Full) {
                 if (App.server.getControlPanelLink() !== '#') {
                     let fullLink = "";
-
                     if (canFull) {
                         let key = App.data.temp.createTempFile(
                             "<html>" +

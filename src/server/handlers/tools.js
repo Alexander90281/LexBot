@@ -72,7 +72,7 @@ exports.setup = function (App) {
 		}
 
 		html += getServerTemplate.get();
-		context.endWithWebPage(html, { title: "Develoment Tools - Showdown ChatBot", scripts: ['/static/jquery-3.0.0.min.js'] });
+		context.endWithWebPage(html, { title: "Develoment Tools - Showdown ChatBot", scripts: ['/static/jquery-3.7.0.min.js'] });
 	}
 
 	function toolBotSend(context, html, parts) {
@@ -83,7 +83,7 @@ exports.setup = function (App) {
 					App.bot.sendTo(context.post.room || "", context.post.msg.split('\n'));
 					App.logServerAction(context.user.id, "Tool Bot-Send used. Room: " + (context.post.room || '-') +
 						" | Message: " + context.post.msg);
-					result += '<p style="padding:5px;"><span class="ok-msg">Message sucessfully sent.</span></p>';
+					result += '<p style="padding:5px;"><span class="ok-msg">Message successfully sent.</span></p>';
 				} else {
 					result += '<p style="padding:5px;"><span class="error-msg">Error: The bot is not connected.</span></p>';
 				}
@@ -93,7 +93,7 @@ exports.setup = function (App) {
 			return context.endWithText(result);
 		}
 		html += botSendTemplate.get();
-		context.endWithWebPage(html, { title: "Develoment Tools - Showdown ChatBot", scripts: ['/static/jquery-3.0.0.min.js'] });
+		context.endWithWebPage(html, { title: "Develoment Tools - Showdown ChatBot", scripts: ['/static/jquery-3.7.0.min.js'] });
 	}
 
 	function toolBotLogin(context, html, parts) {
@@ -103,7 +103,7 @@ exports.setup = function (App) {
 				if (App.bot.isConnected()) {
 					App.bot.rename(context.post.botuser, context.post.botpass);
 					App.logServerAction(context.user.id, "Tool Bot-Login used. Bot Username: " + context.post.botuser);
-					result += '<p style="padding:5px;"><span class="ok-msg">Login request sucessfully sent.</span></p>';
+					result += '<p style="padding:5px;"><span class="ok-msg">Login request successfully sent.</span></p>';
 				} else {
 					result += '<p style="padding:5px;"><span class="error-msg">Error: The bot is not connected.</span></p>';
 				}
@@ -113,7 +113,7 @@ exports.setup = function (App) {
 			return context.endWithText(result);
 		}
 		html += botLoginTemplate.get();
-		context.endWithWebPage(html, { title: "Develoment Tools - Showdown ChatBot", scripts: ['/static/jquery-3.0.0.min.js'] });
+		context.endWithWebPage(html, { title: "Develoment Tools - Showdown ChatBot", scripts: ['/static/jquery-3.7.0.min.js'] });
 	}
 
 	function toolSeen(context, html, parts) {
@@ -175,7 +175,7 @@ exports.setup = function (App) {
 			}
 		} else {
 			html += seenTemplate.get();
-			context.endWithWebPage(html, { title: "Develoment Tools - Showdown ChatBot", scripts: ['/static/jquery-3.0.0.min.js'] });
+			context.endWithWebPage(html, { title: "Develoment Tools - Showdown ChatBot", scripts: ['/static/jquery-3.7.0.min.js'] });
 		}
 	}
 
@@ -196,7 +196,7 @@ exports.setup = function (App) {
 			return;
 		}
 		html += evalTemplate.get();
-		context.endWithWebPage(html, { title: "Develoment Tools - Showdown ChatBot", scripts: ['/static/jquery-3.0.0.min.js'] });
+		context.endWithWebPage(html, { title: "Develoment Tools - Showdown ChatBot", scripts: ['/static/jquery-3.7.0.min.js'] });
 	}
 
 	function toolHotpatch(context, html, parts) {
@@ -207,11 +207,11 @@ exports.setup = function (App) {
 				App.logServerAction(context.user.id, 'Hotpatch Commands.');
 				ok = "Commands hotpatched";
 			} catch (err) {
-				error = "Error: " + err.code + " - " + err.message;
+				error = Text.escapeHTML("Error: " + err.code + " - " + err.message);
 			}
 		}
 
-		let htmlVars = {};
+		let htmlVars = Object.create(null);
 		htmlVars.request_result = (ok ? 'ok-msg' : (error ? 'error-msg' : ''));
 		htmlVars.request_msg = (ok ? ok : (error || ""));
 
@@ -228,7 +228,7 @@ exports.setup = function (App) {
 			ok = "Downloading data. It will be realoaded in a few seconds. For more information watch security log";
 		}
 
-		let htmlVars = {};
+		let htmlVars = Object.create(null);
 		htmlVars.request_result = (ok ? 'ok-msg' : (error ? 'error-msg' : ''));
 		htmlVars.request_msg = (ok ? ok : (error || ""));
 
@@ -246,10 +246,10 @@ exports.setup = function (App) {
 			}
 			cache.write();
 			App.logServerAction(context.user.id, 'Clear Web Cache');
-			ok = "Web Cache cleared sucessfully.";
+			ok = "Web Cache cleared successfully.";
 		}
 
-		let htmlVars = {};
+		let htmlVars = Object.create(null);
 		htmlVars.request_result = (ok ? 'ok-msg' : (error ? 'error-msg' : ''));
 		htmlVars.request_msg = (ok ? ok : (error || ""));
 
@@ -263,14 +263,14 @@ exports.setup = function (App) {
 		if (context.post.clearusers) {
 			App.userdata.clean();
 			App.logServerAction(context.user.id, 'Clear User-Data');
-			ok = "User-Data cleared sucessfully.";
+			ok = "User-Data cleared successfully.";
 		} else if (context.post.clearalts) {
 			App.userdata.cleanAlts();
 			App.logServerAction(context.user.id, 'Clear Alts Tree');
-			ok = "Alts tree cleared sucessfully.";
+			ok = "Alts tree cleared successfully.";
 		}
 
-		let htmlVars = {};
+		let htmlVars = Object.create(null);
 		htmlVars.request_result = (ok ? 'ok-msg' : (error ? 'error-msg' : ''));
 		htmlVars.request_msg = (ok ? ok : (error || ""));
 
@@ -301,11 +301,11 @@ exports.setup = function (App) {
 			}
 		}
 
-		let htmlVars = {};
+		let htmlVars = Object.create(null);
 
-		htmlVars.interv = App.config.connmonitor.checktime;
-		htmlVars.room = App.config.connmonitor.room;
-		htmlVars.cmd = App.config.connmonitor.msg;
+		htmlVars.interv = Text.escapeHTML(App.config.connmonitor.checktime);
+		htmlVars.room = Text.escapeHTML(App.config.connmonitor.room);
+		htmlVars.cmd = Text.escapeHTML(App.config.connmonitor.msg);
 		htmlVars.enabled = (App.config.connmonitor.enabled ? ' checked="checked"' : '');
 
 		htmlVars.request_result = (ok ? 'ok-msg' : (error ? 'error-msg' : ''));
@@ -365,7 +365,7 @@ exports.setup = function (App) {
 					}
 					if (!error) {
 						try {
-							backup = JSON.parse(backup);
+							backup = JSON.parseNoPrototype(backup);
 							if (typeof backup !== "object" || typeof backup.signature !== "string") {
 								throw new Error("Invalid backup.");
 							}
@@ -381,7 +381,7 @@ exports.setup = function (App) {
 								App.logServerAction(context.user.id, 'Exit due to backup restore.');
 								let buf = '';
 								buf += '<html><head><title>Process Exited</title></head><body><p>Backup Completed.' +
-									' The application exits sucessfully.</p><a href=""><button>Refresh Page</button></a></body></html>';
+									' The application exits successfully.</p><a href=""><button>Refresh Page</button></a></body></html>';
 								context.response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
 								context.response.end(buf);
 								console.log("Backup Completed | Exit via server, By: " + context.user.id);
@@ -395,7 +395,7 @@ exports.setup = function (App) {
 			}
 		}
 
-		let htmlVars = {};
+		let htmlVars = Object.create(null);
 		htmlVars.request_result = (ok ? 'ok-msg' : (error ? 'error-msg' : ''));
 		htmlVars.request_msg = (ok ? ok : (error || ""));
 
@@ -439,7 +439,6 @@ exports.setup = function (App) {
 	 * @returns {String} Decrypted text
 	 */
 	function decrypt(text, algorithm, password) {
-		console.log("Text: " + text);
 		if (text.indexOf(":") === -1) {
 			let decipher = Crypto.createDecipher(algorithm, password);
 			let data = decipher.update(text, 'hex', 'utf8');

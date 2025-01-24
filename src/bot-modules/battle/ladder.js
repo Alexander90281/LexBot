@@ -18,14 +18,14 @@ exports.setup = function (App) {
 		return App.config.language.rooms[room] || App.config.language['default'];
 	}
 
-	const LadderManager = {};
+	const LadderManager = Object.create(null);
 
 	LadderManager.reportsRoom = false;
 
 	LadderManager.reportBattle = function (room) {
 		if (!LadderManager.reportsRoom) return;
 		if (LadderManager.reportsRoom.charAt(0) === ',') {
-			App.bot.pm(LadderManager.reportsRoom, App.multilang.mlt(Lang_File, getLanguage(room), 0) + ": <<" + room + ">>");
+			App.bot.pm(Text.toId(LadderManager.reportsRoom), App.multilang.mlt(Lang_File, getLanguage(room), 0) + ": <<" + room + ">>");
 		} else {
 			App.bot.sendTo(LadderManager.reportsRoom, App.multilang.mlt(Lang_File, getLanguage(room), 0) + ": <<" + room + ">>");
 		}

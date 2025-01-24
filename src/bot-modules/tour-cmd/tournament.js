@@ -6,52 +6,68 @@
 const discord = require('../discord/main.js');
 
 class Tournament {
-    constructor(app, room, details) {
-        this.app = app;
-        this.format = details.format || 'randombattle';
-        this.type = details.type || 'elimination';
-        this.users = 0;
-        this.maxUsers = details.maxUsers || null;
-        this.signups = false;
-        this.started = false;
-        this.startTimer = null;
-        this.room = room || 'lobby';
-        this.timeToStart = details.timeToStart || 30 * 1000;
-        this.autodq = details.autodq || false;
-        this.scoutProtect = details.scoutProtect || false;
-        this.forcedTimer = details.forcedTimer || false;
-    }
+	constructor(app, room, details) {
+		this.app = app;
+		this.format = details.format || 'randombattle';
+		this.type = details.type || 'elimination';
+		this.users = 0;
+		this.maxUsers = details.maxUsers || null;
+		this.rounds = details.rounds || null;
+		this.signups = false;
+		this.started = false;
+		this.startTimer = null;
+		this.room = room || 'lobby';
+		this.timeToStart = details.timeToStart || 30 * 1000;
+		this.autodq = details.autodq || false;
+		this.scoutProtect = details.scoutProtect || false;
+		this.forcedTimer = details.forcedTimer || false;
+		this.rules = details.rules || null;
+		this.name = details.name || null;
+	}
 
-    create() {
-        this.app.bot.sendTo(this.room, '/tournament create ' + this.format + ', ' + this.type);
-    }
+	create() {
+		if (this.maxUsers && this.maxUsers > 0) {
+			if (this.rounds && this.rounds > 0) {
+				this.app.bot.sendTo(this.room, '/tournament create ' + this.format + ', ' + this.type + ', ' + this.maxUsers + ', ' + this.rounds);
+			} else {
+				this.app.bot.sendTo(this.room, '/tournament create ' + this.format + ', ' + this.type + ', ' + this.maxUsers);
+			}
+		} else {
+			if (this.rounds && this.rounds > 0) {
+				this.app.bot.sendTo(this.room, '/tournament create ' + this.format + ', ' + this.type + ",," + this.rounds);
+			} else {
+				this.app.bot.sendTo(this.room, '/tournament create ' + this.format + ', ' + this.type);
+			}
+		}
+	}
 
-    startTimeout() {
-        if (!this.timeToStart) return;
-        this.signups = true;
-        let cmds = [];
-        if (this.timeToStart) {
-            cmds.push('/tournament autostart ' + (this.timeToStart / 60000));
-        }
-        if (this.autodq) {
-            cmds.push('/tournament autodq ' + this.autodq);
-        }
-        if (this.scoutProtect) {
-            cmds.push('/tournament setscouting disallow');
-        }
-        if (this.forcedTimer) {
-            cmds.push('/tournament forcetimer on');
-        }
-        if (this.app.config.modules.tourcmd.createMessage) {
-            cmds.push(this.app.config.modules.tourcmd.createMessage);
-        }
-        if (cmds.length > 0) this.app.bot.sendTo(this.room, cmds);
-        this.startTimer = setTimeout(function () {
-            this.initMessage();
-            this.started = true;
-            this.startTimer = null;
-        }.bind(this), this.timeToStart);
-    }
+	startTimeout() {
+		if (!this.timeToStart) return;
+		this.signups = true;
+		let cmds = [];
+		if (this.rules) {
+			cmds.push('/tournament rules ' + this.rules);
+		}
+		if (this.name) {
+			cmds.push('/tournament name ' + this.name);
+		}
+		if (this.timeToStart) {
+			cmds.push('/tournament autostart ' + (this.timeToStart / 60000));
+		}
+		if (this.autodq) {
+			cmds.push('/tournament autodq ' + this.autodq);
+		}
+		if (this.scoutProtect && this.app.bot.formats[this.format] && this.app.bot.formats[this.format].team) {
+			cmds.push('/tournament setscouting disallow');
+		}
+		if (this.forcedTimer) {
+			cmds.push('/tournament forcetimer on');
+		}
+		if (this.app.config.modules.tourcmd.createMessage) {
+			cmds.push(this.app.config.modules.tourcmd.createMessage);
+		}
+		if (cmds.length > 0) this.app.bot.sendTo(this.room, cmds);
+	}
 
     initMessage() {
         if (this.format === 'randombattle') {

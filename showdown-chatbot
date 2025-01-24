@@ -3,7 +3,7 @@
 /**
  * Showdown ChatBot runner
  * Showdown ChatBot is distributed under the terms of the MIT License
- * (https://github.com/asanrom/Showdown-ChatBot/blob/master/LICENSE)
+ * (https://github.com/AgustinSRG/Showdown-ChatBot/blob/master/LICENSE)
  *
  * Run this file in order to start Showdown ChatBot application
  * Command line arguments options:
@@ -32,7 +32,7 @@ console.log('Initializing...');
 
 /* Shell Options */
 
-let shellOpts = {};
+let shellOpts = Object.create(null);
 for (let i = 0; i < process.argv.length; i++) {
 	let tag = process.argv[i].trim();
 	if (tag.charAt(0) === '-') {
@@ -44,7 +44,7 @@ for (let i = 0; i < process.argv.length; i++) {
 	}
 }
 
-let env = {};
+let env = Object.create(null);
 for (let key in shellOpts) {
 	switch (key) {
 	case '-port':

@@ -1,15 +1,16 @@
 ﻿<html>
 <head>
-<link rel="stylesheet" href="/static/logs.css" />
-<script type="text/javascript" src="/static/jquery-3.0.0.min.js"></script>
-<script type="text/javascript" src="/static/HtmlSanitizer.min.js"></script>
+<link rel="stylesheet" href="/static/logs.css?v2" />
+<script type="text/javascript" src="/static/jquery-3.7.0.min.js"></script>
+<script type="text/javascript" src="/static/HtmlSanitizer.min.js?v4"></script>
 <script type="text/javascript" src="/static/showdown-utils.js"></script>
 <title>#TITLE#</title>
 </head>
 <body>
 <div align="center">
-<div align="left" style="width:90%;" class="main-div" id="log-div"></div>
 <div style="width:90%;" class="status-div" id="loading-div"><em>Loading... (this may take several seconds)</em></div>
+<div align="left" style="width:90%;" class="main-div" id="log-div"></div>
+<div style="width:90%;" class="status-div" id="bottom-div">&nbsp;</div>
 </div>
 <script type="text/javascript">
 	function addLeftZero(num, nz) {
@@ -30,22 +31,31 @@
 		name = name.substr(1);
 		if (message.substr(0, 5) === '/raw ') {
 			addLine(HtmlSanitizer.SanitizeHtml(message.substr(5)));
+		} else if (message.substr(0, 10) === '/nonotify ') {
+			addLine(HtmlSanitizer.SanitizeHtml(message.substr(10)));
+		} else if (message.substr(0, 10) === '/challenge') {
+			return; // Ignore
 		} else if (message.substr(0, 6) === '/html ') {
 			addLine(HtmlSanitizer.SanitizeHtml(message.substr(6)));
+		} else if (message.substr(0, 7) === '/uhtml ') {
+			addLine(HtmlSanitizer.SanitizeHtml(message.substr(7).split(",").slice(1).join(",")));
 		} else if (message.substr(0, 4) === '/me ') {
 			addLine((roomMark ? ('<span class="timestamp">' + escapeHTML(roomMark) + '</span> ') : '') + '<span class="timestamp">' + escapeHTML(msgTime) + '</span>&nbsp;' + '<strong style="' + hashColor(toId(name)) + '">•</strong> <span class="username">' + escapeHTML(group + name) + '</span> ' + (pm ? ('<span class="pm">(Private to ' + escapeHTML(pm) + ') </span>') : '') + '<i>' + parseMessage(escapeHTML(message.substr(3).trim())) + '</i>');
 		} else if (message.substr(0, 5) === '/log ') {
 			addLine((roomMark ? ('<span class="timestamp">' + escapeHTML(roomMark) + '</span> ') : '') + '<span class="timestamp">' + escapeHTML(msgTime) + '</span>&nbsp;' + escapeHTML(message.substr(5)));
+		} else if (message.substr(0, 6) === '/text ') {
+			addLine((roomMark ? ('<span class="timestamp">' + escapeHTML(roomMark) + '</span> ') : '') + '<span class="timestamp">' + escapeHTML(msgTime) + '</span>&nbsp;' + escapeHTML(message.substr(6)));
 		} else {
 			addLine((roomMark ? ('<span class="timestamp">' + escapeHTML(roomMark) + '</span> ') : '') + '<span class="timestamp">' + escapeHTML(msgTime) + '</span>&nbsp;<span class="group">' + escapeHTML(group) + '</span><span class="username"><strong style="' + hashColor(toId(name)) + '">' + escapeHTML(name) + '</strong></span>' + (pm ? (' <span class="pm">(Private to ' + escapeHTML(pm) + ')</span>') : '') + ': <span' + (message.substr(0, 7) === '/error ' ? ' style="color: red;""' : "") + '>' + parseMessage(escapeHTML(message)) + '</span>');
 		}
 	}
 
-	$.get("#LOGURL#", function (data) {
-		var lines = data.split('\n');
+	function nextRender(lines, i, batchSize) {
+		var start = i;
+		var startTime = Date.now();
 		var line, b, timestamp, isIntro, spl, roomMark, spaceI;
-		for (var i = 0; i < lines.length; i++) {
-			line = lines[i];
+		while (i < start + batchSize && i < lines.length) {
+			line = lines[i++];
 			if (line.indexOf("[groupchat-") === 0) {
 				spaceI = line.indexOf(" ");
 				roomMark = line.substr(0, spaceI);
@@ -113,11 +123,11 @@
 					break;
 				case 'html':
 				case 'raw':
-					addLine(HtmlSanitizer.SanitizeHtml(spl.splice(1).join('|')));
+					addLine(HtmlSanitizer.SanitizeHtml(spl.slice(1).join('|')));
 					break;
 				case 'uhtml':
 				case 'uhtmlchange':
-					addLine(HtmlSanitizer.SanitizeHtml(spl.splice(2).join('|')));
+					addLine(HtmlSanitizer.SanitizeHtml(spl.slice(2).join('|')));
 					break;
 				case 'unlink':
 				case 'tournament':
@@ -130,6 +140,7 @@
 				case 'formats':
 				case 'queryresponse':
 				case 'challstr':
+				case 'hidelines':
 					break;
 				case 'init':
 					addLine('<hr /><div align="center"><h3>Restart Point</h3></div><hr />');
@@ -142,7 +153,23 @@
 					}
 			}
 		}
-		document.getElementById('loading-div').innerHTML = '&nbsp;';
+
+		var duration = Date.now() - startTime;
+		batchSize = Math.max(1, (batchSize * 30) / (duration || 1));
+
+		if (i >= lines.length) {
+			document.getElementById('loading-div').innerHTML = '&nbsp;';
+		} else {
+			var progress = Math.floor(i * 100 / (lines.length || 1));
+			document.getElementById('loading-div').innerHTML = '<em>Loading... (' + progress + '%)</em>';
+			requestAnimationFrame(nextRender.bind(null, lines, i, batchSize));
+		}
+	}
+
+	$.get("#LOGURL#", function (data) {
+		var lines = data.split('\n');
+		
+		nextRender(lines, 0, 10);
 	});
 </script>
 </body>

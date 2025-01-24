@@ -999,7 +999,7 @@ module.exports = {
         display += "(<b>~</b>) Pueden requerir permisos de <b>Owner</b> (<b>#</b>) o <b>Mod</b> (<b>@</b>) de Sala.<br>";
         display += "(<b>&</b>) Pueden requerir permisos de <b>Líder</b> o <b>Sub-Líder</b> de Clan.<br>";
         display += "(<b>*</b>) Pueden requerir permisos de <b>Oficial</b> de Clan.<br><br>";
-        display += "<strong style='color: #8097ba;'>" + this.token + "createclan</strong> [abreviatura de clan] - registra un clan. (~)<br>";
+        display += "<strong style='color: #8097ba;'>" + this.token + "clancreate</strong> [abreviatura de clan] - registra un clan. (~)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "clandelete</strong> [clan] - elimina un clan. (~)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "addmember</strong> [clan, usuario] - agrega un usuario a un clan. (~)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "removemember</strong> [clan, usuario] - remueve un usuario de un clan. (~)<br>";

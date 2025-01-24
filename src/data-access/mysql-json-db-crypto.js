@@ -32,7 +32,6 @@ function encrypt(text, algorithm, password) {
  * @returns {String} Decrypted text
  */
 function decrypt(text, algorithm, password) {
-	console.log("Text: " + text);
 	if (text.indexOf(":") === -1) {
 		let decipher = Crypto.createDecipher(algorithm, password);
 		let data = decipher.update(text, 'hex', 'utf8');
@@ -58,7 +57,7 @@ class JSONDataBase {
 		this.dam = dam;
 		this.algo = algo || "aes-256-ctr";
 		this.password = password;
-		this.data = {};
+		this.data = Object.create(null);
 		this.file = file;
 		this.events = new EventsManager();
 		this.load();
@@ -83,12 +82,12 @@ class JSONDataBase {
 		try {
 			let data = this.dam.getFileContent(this.file);
 			try {
-				this.data = JSON.parse(decrypt(data, this.algo, this.password));
+				this.data = JSON.parseNoPrototype(decrypt(data, this.algo, this.password));
 			} catch (err) {
-				this.data = JSON.parse(decrypt(this.dam.getFileContent(this.file, true), this.algo, this.password));
+				this.data = JSON.parseNoPrototype(decrypt(this.dam.getFileContent(this.file, true), this.algo, this.password));
 			}
 		} catch (err) {
-			this.data = {};
+			this.data = Object.create(null);
 		}
 		this.events.emit('load');
 	}

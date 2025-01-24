@@ -33,10 +33,10 @@ exports.setup = function (App) {
 		}
 
 		let submenu = new SubMenu("Battle&nbsp;Bot", parts, context, [
-			{id: 'config', title: 'Configuration', url: '/battle/', handler: battleConfigurationHandler},
-			{id: 'algo', title: 'Battle&nbsp;Algorithms', url: '/battle/algo/', handler: battleAlgorithmsHandler},
-			{id: 'chall', title: 'Challenge', url: '/battle/chall/', handler: battleChallengeHandler},
-			{id: 'ladder', title: 'Ladder', url: '/battle/ladder/', handler: battleLadderHandler},
+			{ id: 'config', title: 'Configuration', url: '/battle/', handler: battleConfigurationHandler },
+			{ id: 'algo', title: 'Battle&nbsp;Algorithms', url: '/battle/algo/', handler: battleAlgorithmsHandler },
+			{ id: 'chall', title: 'Challenge', url: '/battle/chall/', handler: battleChallengeHandler },
+			{ id: 'ladder', title: 'Ladder', url: '/battle/ladder/', handler: battleLadderHandler },
 		], 'config');
 
 		return submenu.run();
@@ -59,10 +59,11 @@ exports.setup = function (App) {
 			if (!error) {
 				Config.maxBattles = maxBattles;
 				Config.ignoreAbandonedbattles = !context.post.joinabandoned;
+				Config.turnTimerOn = !!context.post.timeron;
 				Config.maxTurns = maxTurns;
 				Config.ladderBattles = ladderBattles;
 				let joinTours = (context.post.jointours || "").split(',');
-				let aux = {};
+				let aux = Object.create(null);
 				for (let i = 0; i < joinTours.length; i++) {
 					let room = Text.toRoomid(joinTours[i]);
 					if (room) {
@@ -82,39 +83,33 @@ exports.setup = function (App) {
 			}
 		}
 
-		let htmlVars = {};
+		let htmlVars = Object.create(null);
 
-		htmlVars.maxbattles = Config.maxBattles;
-		htmlVars.maxladder = Config.ladderBattles;
-		htmlVars.maxturns = Config.maxTurns || 0;
+		htmlVars.maxbattles = Text.escapeHTML(Config.maxBattles);
+		htmlVars.maxladder = Text.escapeHTML(Config.ladderBattles);
+		htmlVars.maxturns = Text.escapeHTML(Config.maxTurns || 0);
 		htmlVars.jointours = Object.keys(Config.joinTours).join(', ');
 		htmlVars.join_abandoned = (!Config.ignoreAbandonedbattles ? "checked=\"checked\"" : "");
-		htmlVars.initmsg = Config.initBattleMsg.join('\n');
-		htmlVars.winmsg = Config.winmsg.join('\n');
-		htmlVars.losemsg = Config.losemsg.join('\n');
+		htmlVars.timer_on = (Config.turnTimerOn === false ? "" : "checked=\"checked\"");
+		htmlVars.initmsg = Text.escapeHTML(Config.initBattleMsg.join('\n'));
+		htmlVars.winmsg = Text.escapeHTML(Config.winmsg.join('\n'));
+		htmlVars.losemsg = Text.escapeHTML(Config.losemsg.join('\n'));
 
 		htmlVars.request_result = (ok ? 'ok-msg' : (error ? 'error-msg' : ''));
 		htmlVars.request_msg = (ok ? ok : (error || ""));
 
 		html += configTemplate.make(htmlVars);
-		context.endWithWebPage(html, {title: "Battle Bot - Showdown ChatBot"});
+		context.endWithWebPage(html, { title: "Battle Bot - Showdown ChatBot" });
 	}
 
 	function battleAlgorithmsHandler(context, html) {
 		let ok = null, error = null;
 
 		if (context.post.edit) {
-			let newData = {};
+			let newData = Object.create(null);
 			for (let f in App.bot.formats) {
 				let chosen = context.post[f];
 				if (chosen && chosen !== "default") {
-					try {
-						check(chosen in {"random": 1, "randommove": 1, "randomsw": 1, "ingame-nostatus": 1, "singles-eff": 1, "randommovenodyna": 1},
-							"Invalid algorithm: " + chosen);
-					} catch (err) {
-						error = err.message;
-						break;
-					}
 					newData[f] = chosen;
 				}
 			}
@@ -146,7 +141,7 @@ exports.setup = function (App) {
 			html += '<p style="padding:5px;"><span class="ok-msg">' + ok + '</span></p>';
 		}
 
-		context.endWithWebPage(html, {title: "Battle Algorithm - Showdown ChatBot"});
+		context.endWithWebPage(html, { title: "Battle Algorithm - Showdown ChatBot" });
 	}
 
 	function battleChallengeHandler(context, html) {
@@ -159,9 +154,9 @@ exports.setup = function (App) {
 			try {
 				check(!mod.ChallManager.challenges || !mod.ChallManager.challenges.challengeTo, "There is a pending challenge request");
 				check(user, "You must specify an user to send the challenge");
-				check(App.bot.formats[format] && App.bot.formats[format].chall, "Format " + format + " is not available for challenges");
-				check(team || !App.bot.formats[format].team || mod.TeamBuilder.hasTeam(format), "No teams available for " + format);
-				check(!team || mod.TeamBuilder.dynTeams[team], "Team " + team + " not found");
+				check(App.bot.formats[format] && App.bot.formats[format].chall, "Format " + Text.escapeHTML(format) + " is not available for challenges");
+				check(team || !App.bot.formats[format].team || mod.TeamBuilder.hasTeam(format), "No teams available for " + Text.escapeHTML(format));
+				check(!team || mod.TeamBuilder.dynTeams[team], "Team " + Text.escapeHTML(team) + " not found");
 			} catch (err) {
 				error = err.message;
 			}
@@ -180,12 +175,12 @@ exports.setup = function (App) {
 				cmds.push('|/challenge ' + user + ", " + format);
 				App.bot.send(cmds);
 				App.logServerAction(context.user.id, "Send Challenge: " + user + " | " + format + " | " + (team || "-"));
-				ok = "Challenge request sent to " + user;
+				ok = "Challenge request sent to " + Text.escapeHTML(user);
 			}
 		} else if (context.post.cancelchall) {
 			if (mod.ChallManager.challenges && mod.ChallManager.challenges.challengeTo) {
 				App.bot.send('|/cancelchallenge ' + mod.ChallManager.challenges.challengeTo.to);
-				App.logServerAction(context.user.id, "Cancel Callenge");
+				App.logServerAction(context.user.id, "Cancel Challenge");
 				ok = 'Challenge Canceled';
 			} else {
 				error = "No challenges found.";
@@ -212,7 +207,7 @@ exports.setup = function (App) {
 			html += '<p style="padding:5px;"><span class="ok-msg">' + ok + '</span></p>';
 		}
 
-		context.endWithWebPage(html, {title: "Battle Bot - Showdown ChatBot"});
+		context.endWithWebPage(html, { title: "Battle Bot - Showdown ChatBot" });
 	}
 
 	function battleLadderHandler(context, html) {
@@ -225,7 +220,7 @@ exports.setup = function (App) {
 				check(!mod.LadderManager.laddering, "Already laddering");
 				check(format, "You must specify a format");
 				check(App.bot.formats[format] && App.bot.formats[format].ladder, "Invalid Format");
-				check(!App.bot.formats[format].team || mod.TeamBuilder.hasTeam(format), "No available teams for " + format);
+				check(!App.bot.formats[format].team || mod.TeamBuilder.hasTeam(format), "No available teams for " + Text.escapeHTML(format));
 				check(!isNaN(seconds) && seconds > 0, "Invalid interval");
 			} catch (err) {
 				error = err.message;
@@ -234,7 +229,7 @@ exports.setup = function (App) {
 			if (!error) {
 				mod.LadderManager.start(format, seconds * 1000);
 				App.logServerAction(context.user.id, "Start Laddering. Format: " + format + ", interval: " + seconds);
-				ok = 'Laddering in format: ' + App.bot.formats[format].name;
+				ok = 'Laddering in format: ' + Text.escapeHTML(App.bot.formats[format].name);
 			}
 		} else if (context.post.stopladder) {
 			try {
@@ -259,7 +254,7 @@ exports.setup = function (App) {
 		} else {
 			html += '<p><strong>Format</strong>:&nbsp;' + getLadderFormatsMenu() + '</p>';
 			html += '<p><strong>Search Interval (seconds)</strong>:&nbsp;' +
-			'<input name="interval" type="text" size="10" value="10" /></p>';
+				'<input name="interval" type="text" size="10" value="10" /></p>';
 			html += '<p><input type="submit" name="startladder" value="Start Laddering" /></p>';
 		}
 		html += '</form>';
@@ -270,7 +265,7 @@ exports.setup = function (App) {
 			html += '<p style="padding:5px;"><span class="ok-msg">' + ok + '</span></p>';
 		}
 
-		context.endWithWebPage(html, {title: "Battle Bot - Showdown ChatBot"});
+		context.endWithWebPage(html, { title: "Battle Bot - Showdown ChatBot" });
 	}
 
 	App.server.setHandler('teams', (context, parts) => {
@@ -294,7 +289,7 @@ exports.setup = function (App) {
 				mod.TeamBuilder.saveTeams();
 				mod.TeamBuilder.mergeTeams();
 				App.logServerAction(context.user.id, "Delete Team: " + id);
-				ok = 'Team <strong>' + id + '</strong> deleted sucessfully';
+				ok = 'Team <strong>' + Text.escapeHTML(id) + '</strong> deleted successfully';
 			} else {
 				error = "Team not found";
 			}
@@ -306,7 +301,6 @@ exports.setup = function (App) {
 			let packed = '';
 			try {
 				check(id, "You must specify an id");
-				check(!mod.TeamBuilder.dynTeams[id], "Team already exists");
 				check(exportable, "Team cannot be blank");
 				check(format, "You must specify a format");
 				check(Object.keys(App.bot.formats).length === 0 || App.bot.formats[format], "Invalid Format");
@@ -325,35 +319,42 @@ exports.setup = function (App) {
 				mod.TeamBuilder.saveTeams();
 				mod.TeamBuilder.mergeTeams();
 				App.logServerAction(context.user.id, "Add Team: " + id);
-				ok = 'Team <strong>' + id + '</strong> added sucessfully';
+				ok = 'Team <strong>' + Text.escapeHTML(id) + '</strong> added successfully';
 			}
 		}
 
-		let htmlVars = {};
+		let htmlVars = Object.create(null);
 
-		htmlVars.exportable = (context.post.exportable || "");
+		htmlVars.exportable = Text.escapeHTML(context.post.exportable || "");
 		htmlVars.formats = getFormatsMenu(Text.toId(context.get.format));
 
 		let submenu = [];
-		let formats = {};
+		let formats = Object.create(null);
 		let selectedFormat = Text.toId(context.get.format);
 		submenu.push('<a class="submenu-option' + (!selectedFormat ? '-selected' : '') + '" href="./">All&nbsp;Teams</a>');
 		htmlVars.teams = '';
 		let teams = mod.TeamBuilder.dynTeams;
-		for (let id in teams) {
+		for (let id of Object.keys(teams)) {
 			let formatName = teams[id].format;
 			if (App.bot.formats[formatName]) formatName = App.bot.formats[formatName].name;
 			if (!formats[teams[id].format]) {
 				formats[teams[id].format] = true;
-				submenu.push('<a class="submenu-option' + (selectedFormat === teams[id].format ? '-selected' : '') +
-				'" href="./?format=' + teams[id].format + '">' + formatName + '</a>');
 			}
 			if (selectedFormat && selectedFormat !== teams[id].format) continue;
 			htmlVars.teams += teamsItemTemplate.make({
-				id: id,
+				id: Text.escapeHTML(id),
 				format: Text.escapeHTML(formatName),
-				pokemon: Teams.teamOverview(teams[id].packed),
+				pokemon: Text.escapeHTML(Teams.teamOverview(teams[id].packed)),
 			});
+		}
+
+		const sortedFormats = Object.keys(formats).sort();
+
+		for (let format of sortedFormats) {
+			let formatName = format;
+			if (App.bot.formats[formatName]) formatName = App.bot.formats[formatName].name;
+			submenu.push('<a class="submenu-option' + (selectedFormat === format ? '-selected' : '') +
+				'" href="./?format=' + format + '">' + formatName + '</a>');
 		}
 
 		if (!htmlVars.teams) {
@@ -365,7 +366,7 @@ exports.setup = function (App) {
 		htmlVars.request_result = (ok ? 'ok-msg' : (error ? 'error-msg' : ''));
 		htmlVars.request_msg = (ok ? ok : (error || ""));
 
-		context.endWithWebPage(teamsMainTemplate.make(htmlVars), {title: "Bot Teams - Showdown ChatBot"});
+		context.endWithWebPage(teamsMainTemplate.make(htmlVars), { title: "Bot Teams - Showdown ChatBot" });
 	});
 
 	/* Auxiliar functions */
@@ -383,8 +384,9 @@ exports.setup = function (App) {
 	}
 
 	function getFormatsMenu(selected) {
-		let formats = [];
-		for (let f in App.bot.formats) {
+		const formats = [];
+		const sortedFormatsList = Object.keys(App.bot.formats).sort();
+		for (let f of sortedFormatsList) {
 			formats.push('<option value="' + f + '"' + (selected === f ? 'selected="selected"' : '') +
 				'>' + App.bot.formats[f].name + '</option>');
 		}
@@ -405,6 +407,7 @@ exports.setup = function (App) {
 			"ingame-nostatus": "Go for the highest damage / No swithes (Standard)",
 			"singles-eff": "Improvement with status moves and switches (only for singles)",
 			"free-for-all-simple": "Free-for-all (Go for the highest damage)",
+			"free-for-all-complex": "Free-for-all (Pseudorandom)",
 			"multi-simple": "Multiples (Go for the highest damage)",
 		};
 		let tags = [];

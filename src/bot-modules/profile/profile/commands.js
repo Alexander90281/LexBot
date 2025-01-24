@@ -13,7 +13,7 @@ const moment = require('moment');
 const Profile = require('./profiles.js');
 const Clans = require('../../clans/clan/clan.js');
 
-const COOLDOWN = 10 * 60 * 1000;
+const COOLDOWN = 1 * 60 * 1000;
 
 function pColor(user) {
     let color = Db('profile').get(user, { data: { title: {}, music: {} } }).color;
@@ -796,7 +796,7 @@ module.exports = {
     //profile chat command
     profileinfo: function (App) {
         let timer = Db('cooldown').get(this.byIdent.id, {});
-        if (Date.now() - timer.profileinfo < COOLDOWN) return this.errorReply("Solo puedes usar este comando cada 10 minutos.");
+        if (Date.now() - timer.profileinfo < COOLDOWN) return this.errorReply("Solo puedes usar este comando una vez cada minuto.");
         if (!this.can('profile', this.room)) return this.replyAccessDenied('profile');
         let target = this.arg.trim();
         target = Text.toId(target);
@@ -866,11 +866,15 @@ module.exports = {
             }
         });
 
+        let openPmDetails = '';
+        if (this.isPM) {
+            openPmDetails = 'open';
+        }
         let profileData = '';
         if (profile.background) {
-            profileData += '<details><summary><b>Perfil de ' + userColor(username) + '</b> <font style="font-size: 8pt">(Click para ver perfil)</font></summary><br><div class="profile-box"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #004888 ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(99 , 155 , 205 , 0.95)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Avatar<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Perfil<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Contacto</th><tr style="background-image: url(' + profile.background + '); background-size: 100% 130%</tr>';
+            profileData += `<details ${openPmDetails}><summary><b>Perfil de ${userColor(username)}</b> <font style="font-size: 8pt">(Click para ver perfil)</font></summary><br><div class="profile-box"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #004888 ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(99 , 155 , 205 , 0.95)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Avatar<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Perfil<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Contacto</th><tr style="background-image: url(${profile.background}); background-size: 100% 130%</tr>`;
         } else {
-            profileData += '<details><summary><b>Perfil de ' + userColor(username) + '</b> <font style="font-size: 8pt">(Click para ver perfil)</font></summary><br><div class="profile-box"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #004888 ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(99 , 155 , 205 , 0.95)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Avatar<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Perfil<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Contacto</th><tr style="background-color: rgba(242,247,250,.98)></tr>';
+            profileData += `<details ${openPmDetails}><summary><b>Perfil de ${userColor(username)}</b> <font style="font-size: 8pt">(Click para ver perfil)</font></summary><br><div class="profile-box"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #004888 ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(99 , 155 , 205 , 0.95)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Avatar<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Perfil<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Contacto</th><tr style="background-color: rgba(242,247,250,.98)></tr>`;
         }
         profileData += '<tr style="border: 1px solid #aaa ; padding: 4px"><td style="border: 1px solid #aaa ; text-align: center"><img src="' + avatar + '" height="80" width="80" style="border-radius: 10px"></td>';
         profileData += '<td style="border: 1px solid #aaa ; text-align: left"><br>';
@@ -901,9 +905,13 @@ module.exports = {
         profileData += '<td style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; border: 1px solid #004888 ; text-align: center ; padding: 5px ; text-align: left ; background-color: rgba(99, 155, 205 , 0.95); color: #fff" colspan="3">';
         if (profile.data.title.title) profileData += '<center><strong><font color="#fff"><font style="font-size: 9pt"><i>' + profile.data.title.title + '</i></font></font></strong></center>';
         profileData += '</td></tbody></table></div><br></details>';
-        this.send('/addhtmlbox ' + profileData, this.room);
         timer.profileinfo = Date.now();
-        Db('cooldown').set(this.byIdent.id, timer);
+        if (this.isPM) {
+            this.send('/sendhtmlpage ' + this.byIdent.id + ', Hispano Profile, ' + profileData, Text.mainRoom(App));
+        } else {
+            Db('cooldown').set(this.byIdent.id, timer);
+            this.send('/addhtmlbox ' + profileData, this.room);
+        }
     },
 
     profilehelp: function (App) {

@@ -22,7 +22,7 @@ exports.setup = function (App, BattleData) {
 				return;
 			}
 			try {
-				this.request = JSON.parse(data);
+				this.request = JSON.parseNoPrototype(data);
 			} catch (err) {
 				return;
 			}
@@ -30,6 +30,8 @@ exports.setup = function (App, BattleData) {
 			if (this.waitingForRequestToMove) {
 				this.waitingForRequestToMove = false;
 				this.makeDecision();
+			} else {
+				this.decisionTimeout = setTimeout(this.onDecisionTimeout.bind(this), 1000);
 			}
 		},
 
@@ -41,6 +43,13 @@ exports.setup = function (App, BattleData) {
 
 		turn: function (args, kwargs) {
 			this.turn = parseInt(args[1]) || 0;
+			this.checkTimer();
+			this.makeDecision();
+		},
+
+		upkeep: function () {
+			if (this.timer) return;
+
 			this.checkTimer();
 			this.makeDecision();
 		},
@@ -122,6 +131,10 @@ exports.setup = function (App, BattleData) {
 
 		inactiveoff: function (args, kwargs) {
 			this.timer = false;
+
+			if (this.turn > 0) {
+				this.timerExplicitlyTurnedOff = true;
+			}
 		},
 
 		j: "join",
@@ -209,13 +222,13 @@ exports.setup = function (App, BattleData) {
 			let spl = args[1].split(": ");
 			let p = spl[0].substr(0, 2);
 			let slot = this.parseSlot(spl[0].substr(2, 1));
-			let name = (spl[1] || "").split();
+			let name = (spl[1] || "");
 			let details = this.parseDetails(args[2]);
 			let health = this.parseStatus(args[3]);
 			/* Get the pokemon or create a new one */
 			let poke = null;
 			for (let i = 0; i < this.players[p].pokemon.length; i++) {
-				if (this.players[p].pokemon[i].name === name) {
+				if (!this.players[p].pokemon[i].active && !this.players[p].pokemon[i].fainted && this.players[p].pokemon[i].hasSameDetails(name, details)) {
 					poke = this.players[p].pokemon[i];
 				}
 			}
@@ -263,6 +276,11 @@ exports.setup = function (App, BattleData) {
 					for (let vol in active.volatiles) poke.addVolatile(vol);
 					for (let b in active.boosts) poke.boosts[b] = active.boosts[b];
 					active.passing = false;
+					active.passingSubstitute = false;
+				} else if (active.passingSubstitute && active.passingSubstitute === this.turn) {
+					poke.addVolatile('substitute');
+					active.passing = false;
+					active.passingSubstitute = false;
 				}
 				active.removeAllVolatiles();
 				active.removeAllBoosts();
@@ -281,7 +299,9 @@ exports.setup = function (App, BattleData) {
 			poke.fainted = true;
 			poke.active = false;
 			poke.passing = false;
+			poke.passingSubstitute = false;
 			poke.hp = 0;
+			poke.tera = '';
 			if (!isIntro) this.message("faint", det.side, poke.name);
 		},
 
@@ -329,14 +349,18 @@ exports.setup = function (App, BattleData) {
 				poke.moves.push(move);
 			}
 			if (move.id === 'wish' || move.id === 'healingwish' || move.id === 'lunardance') {
-				this.players[det.side].side.wish = {
-					move: move.id,
-					turn: this.turn,
-					poke: poke,
-				};
+				if (this.players[det.side]) {
+					this.players[det.side].side.wish = {
+						move: move.id,
+						turn: this.turn,
+						poke: poke,
+					};
+				}
 			}
 			if (move.id === 'batonpass') {
 				poke.passing = this.turn;
+			} else if (move.id === 'shedtail') {
+				poke.passingSubstitute = this.turn;
 			}
 			if (!noDeductPP && kwargs.from !== 'lockedmove') {
 				if (args[1] !== args[3] && poke2 && poke2.ability && poke2.ability.id === "pressure") {
@@ -349,6 +373,25 @@ exports.setup = function (App, BattleData) {
 			}
 			poke.helpers.lastMove = move.id;
 			poke.helpers.lastMoveTurn = this.turn;
+			poke.helpers.lastMoveTarget = poke2 || (this.foe && this.foe.active[0]);
+			if (poke2) {
+				poke2.helpers.lastReceivedEffect = 'move';
+				poke2.helpers.lastReceivedMove = move.id;
+				poke2.helpers.lastReceivedMoveTurn = this.turn;
+				poke2.helpers.lastReceivedMoveSide = det.side;
+				poke2.helpers.lastReceivedMoveOrigin = poke;
+			}
+			if (kwargs.spread) {
+				const otherTargets = (kwargs.spread + "").split(",");
+				for (let otherTarget of otherTargets) {
+					const otherPoke = this.getActive(otherTarget);
+					otherPoke.helpers.lastReceivedEffect = 'move';
+					otherPoke.helpers.lastReceivedMove = move.id;
+					otherPoke.helpers.lastReceivedMoveTurn = this.turn;
+					otherPoke.helpers.lastReceivedMoveSide = det.side;
+					otherPoke.helpers.lastReceivedMoveOrigin = poke;
+				}
+			}
 		},
 
 		cant: function (args, kwargs, isIntro) {
@@ -417,6 +460,22 @@ exports.setup = function (App, BattleData) {
 					break;
 			}
 			this.makeDecision(true);
+		},
+
+		cantleave: function () {
+			this.leaveForbidden = true;
+		},
+
+		allowleave: function () {
+			this.leaveForbidden = false;
+		},
+
+		c: function (args) {
+			if (this.leaveForbidden && args[1] === "&" && (args[2] + "").startsWith("/uhtml controls,") && (args[2] + "").includes('name="send"')) {
+				// Controls to confirm
+				// NOTE: This may change in the future. Currently there is not a specific message to indicate this.
+				this.send("/confirmready");
+			}
 		},
 	};
 };

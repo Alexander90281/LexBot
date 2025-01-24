@@ -4,7 +4,7 @@
 
 'use strict';
 
-const Top_Table_Length = 100;
+//const Top_Table_Length = 100;
 //const Valid_Formats = ['[Gen 8] OU', '[Gen 8] Ubers', '[Gen 8] UU', '[Gen 8] LC', '[Gen 8] Doubles OU', '[Gen 8] VGC 2021 Series 10', '[Gen 8] National Dex', '[Gen 7] OU', '[Gen 7] Ubers', '[Gen 7] UU', '[Gen 6] OU', '[Gen 5] OU', '[Gen 4] OU', '[Gen 3] OU'];
 
 const Path = require('path');
@@ -39,7 +39,7 @@ function nameColor(name, bold) {
 
 exports.setup = function (App) {
 	if (!App.config.modules.tourleaderboards) {
-		App.config.modules.tourleaderboards = {};
+		App.config.modules.tourleaderboards = Object.create(null);
 	}
 
 	checkDir(Path.resolve(App.dataDir, 'tour-tables/'));
@@ -48,34 +48,34 @@ exports.setup = function (App) {
 		constructor() {
 			this.db = App.dam.getDataBase('leaderloards.json');
 			this.data = this.db.data;
-			this.tourData = {};
-			this.isOfficial = {};
+			this.tourData = Object.create(null);
+			this.isOfficial = Object.create(null);
 		}
 
 		addUser(room, user, type, auxData) {
 			let ladder = this.data;
 			let userid = Text.toId(user);
-			if (!ladder[room]) ladder[room] = {};
+			if (!ladder[room]) ladder[room] = Object.create(null);
 			if (!ladder[room][userid]) ladder[room][userid] = [user, 0, 0, 0, 0, 0];
 			switch (type) {
-			case 'A':
-				ladder[room][userid][0] = user; //update user name
-				ladder[room][userid][5]++;
-				break;
-			case 'W':
-				ladder[room][userid][1]++;
-				break;
-			case 'F':
-				ladder[room][userid][2]++;
-				break;
-			case 'S':
-				ladder[room][userid][3]++;
-				break;
-			case 'B':
-				let val = parseInt(auxData);
-				if (!val) return;
-				ladder[room][userid][4] += val;
-				break;
+				case 'A':
+					ladder[room][userid][0] = user; //update user name
+					ladder[room][userid][5]++;
+					break;
+				case 'W':
+					ladder[room][userid][1]++;
+					break;
+				case 'F':
+					ladder[room][userid][2]++;
+					break;
+				case 'S':
+					ladder[room][userid][3]++;
+					break;
+				case 'B':
+					let val = parseInt(auxData);
+					if (!val) return;
+					ladder[room][userid][4] += val;
+					break;
 			}
 		}
 
@@ -92,9 +92,13 @@ exports.setup = function (App) {
 			if (!ladder[room]) return [];
 			let top = [];
 			let rank = 0;
+			let bannedUsers = new Set((config.banned || "").split(",").map(Text.toId).filter(a => !!a));
 			for (let u in ladder[room]) {
+				if (bannedUsers.has(u)) {
+					continue;
+				}
 				rank = (points.winner * ladder[room][u][1]) + (points.finalist * ladder[room][u][2]) +
-				(points.semifinalist * ladder[room][u][3]) + (points.battle * ladder[room][u][4]);
+					(points.semifinalist * ladder[room][u][3]) + (points.battle * ladder[room][u][4]);
 				if (config.useratio) {
 					rank = rank * (ladder[room][u][4] / ladder[room][u][5]);
 				}
@@ -142,7 +146,7 @@ exports.setup = function (App) {
 			res.tours = ladder[room][userid][5];
 			res.ratio = ladder[room][userid][4] / ladder[room][userid][5];
 			res.points = (points.winner * res.wins) + (res.finals * points.finalist) +
-			(res.semis * points.semifinalist) + (res.battles * points.battle);
+				(res.semis * points.semifinalist) + (res.battles * points.battle);
 			if (config.useratio) {
 				res.points = res.points * (ladder[room][userid][4] / ladder[room][userid][5]);
 			}
@@ -158,23 +162,23 @@ exports.setup = function (App) {
 			let html = '';
 			html += '<html>';
 			html += '<head><title>Leaderboards of ' + Text.escapeHTML(App.parser.getRoomTitle(room)) + '</title>' +
-			'<style>td {padding:5px;}</style></head>';
+				'<style>td {padding:5px;}</style></head>';
 			html += '<body>';
 			html += '<div align="center" style="padding:5px;">';
 			html += '<h1>Tours Leaderboards</h1>';
 			html += '<h2>Room: ' + Text.escapeHTML(App.parser.getRoomTitle(room)) + '</h2>';
 			html += '<table width="100%" border="1">';
 			html += '<tr><td><div align="center"><h3><strong>#</strong></h3></div></td>' +
-			'<td><div align="center"><h3><strong>Name</strong></h3></div></td>' +
-			'<td><div align="center"><h3><strong>Points</strong></h3></div></td>' +
-			'<td><div align="center"><h3><strong>Winner </strong></h3></div></td>' +
-			'<td><div align="center"><h3><strong>Finalist</strong></h3></div></td>' +
-			'<td><div align="center"><h3><strong>Semi-Finalist</strong></h3></div></td>' +
-			'<td><div align="center"><h3><strong>Battles Won </strong></h3></div></td>' +
-			'<td><div align="center"><h3><strong>Tours Played </strong></h3></div></td>' +
-			'<td><div align="center"><h3><strong>Ratio </strong></h3></div></td></tr>';
+				'<td><div align="center"><h3><strong>Name</strong></h3></div></td>' +
+				'<td><div align="center"><h3><strong>Points</strong></h3></div></td>' +
+				'<td><div align="center"><h3><strong>Winner </strong></h3></div></td>' +
+				'<td><div align="center"><h3><strong>Finalist</strong></h3></div></td>' +
+				'<td><div align="center"><h3><strong>Semi-Finalist</strong></h3></div></td>' +
+				'<td><div align="center"><h3><strong>Battles Won </strong></h3></div></td>' +
+				'<td><div align="center"><h3><strong>Tours Played </strong></h3></div></td>' +
+				'<td><div align="center"><h3><strong>Ratio </strong></h3></div></td></tr>';
 
-			for (let i = 0; i < top.length && i < Top_Table_Length; i++) {
+			for (let i = 0; i < top.length && i < 1000; i++) {
 				html += '<tr>';
 				html += '<td><div align="center">' + (i + 1) + '</div></td>';
 				html += '<td><div align="center">' + top[i][0] + '</div></td>';
@@ -207,27 +211,28 @@ exports.setup = function (App) {
             let top = this.getTop(room);
             if (!top) return;
             let html = '';
-            html += '<center><table style="border-collapse:collapse; border-spacing:0; border-color:#aaa;"><colgroup><col style="width:40px"><col style="width:160px"><col style="width:70px"><col style="width:70px"></colgroup><tr>';
-            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#fff;background-color:#E53939;font-weight:bold;border-color:inherit;text-align:center;vertical-align:top;">Rank</th>';
-            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#fff;background-color:#E53939;font-weight:bold;border-color:inherit;text-align:center;vertical-align:top;">Nombre</th>';
-            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#fff;background-color:#E53939;font-weight:bold;border-color:inherit;text-align:center;vertical-align:top;">Puntos</th>';
-            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#fff;background-color:#E53939;font-weight:bold;border-color:inherit;text-align:center;vertical-align:top;">Victorias</th>';
-            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#fff;background-color:#E53939;font-weight:bold;border-color:inherit;text-align:center;vertical-align:top;">Finales</th>';
-            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#fff;background-color:#E53939;font-weight:bold;border-color:inherit;text-align:center;vertical-align:top;">Semifinales</th>';
-            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#fff;background-color:#E53939;font-weight:bold;border-color:inherit;text-align:center;vertical-align:top;">Batallas</th>';
-            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 5px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#fff;background-color:#E53939;font-weight:bold;border-color:inherit;text-align:center;vertical-align:top;">Torneos</th></tr>';
+            html += '<center>';
+			html += '<table style="border-collapse:collapse; border-spacing:0; border-color:#aaa;"><colgroup><col style="width:40px"><col style="width:160px"><col style="width:70px"><col style="width:70px"></colgroup><tr>';
+            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 3px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#111;color:#fff;background-color:#E53939;font-weight:bold;text-align:center;vertical-align:top;min-width: 60px;">Rank</th>';
+            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 3px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#111;color:#fff;background-color:#E53939;font-weight:bold;text-align:center;vertical-align:top;min-width: 60px;">Nombre</th>';
+            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 3px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#111;color:#fff;background-color:#E53939;font-weight:bold;text-align:center;vertical-align:top;min-width: 60px;">Puntos</th>';
+            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 3px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#111;color:#fff;background-color:#E53939;font-weight:bold;text-align:center;vertical-align:top;min-width: 60px;">Victorias</th>';
+            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 3px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#111;color:#fff;background-color:#E53939;font-weight:bold;text-align:center;vertical-align:top;min-width: 60px;">Finales</th>';
+            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 3px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#111;color:#fff;background-color:#E53939;font-weight:bold;text-align:center;vertical-align:top;min-width: 60px;">Semifinales</th>';
+            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 3px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#111;color:#fff;background-color:#E53939;font-weight:bold;text-align:center;vertical-align:top;min-width: 60px;">Batallas</th>';
+            html += '<th style="font-family:Arial, sans-serif;font-size:13px;font-weight:normal;padding:2px 3px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#111;color:#fff;background-color:#E53939;font-weight:bold;text-align:center;vertical-align:top;min-width: 60px;">Torneos</th></tr>';
 
             for (let i = 0; i < top.length && i < 40; i++) {
                 if (isOdd(i + 1) === 1) {
                     html += '<tr>';
-                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + (i + 1) + '</td>';
-                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + nameColor(top[i][0]) + '</td>';
-                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + toDecimalFormat(top[i][6]) + '</td>';
-                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + top[i][1] + '</td>';
-                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + top[i][2] + '</td>';
-                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + top[i][3] + '</td>';
-                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + top[i][4] + '</td>';
-                    html += '<td style="font-family:Arial, sans-serif;padding:2px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + top[i][5] + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:3px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + (i + 1) + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:3px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + nameColor(top[i][0]) + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:3px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + toDecimalFormat(top[i][6]) + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:3px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + top[i][1] + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:3px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + top[i][2] + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:3px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + top[i][3] + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:3px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + top[i][4] + '</td>';
+                    html += '<td style="font-family:Arial, sans-serif;padding:3px;border-style:solid;border-width:1px;overflow:hidden;word-break:normal;border-color:#aaa;color:#333;background-color:#fff;background-color:#E5E5E5;border-color:inherit;text-align:center;vertical-align:top;font-weight:bold;">' + top[i][5] + '</td>';
                     html += '</tr>';
                 } else {
                     html += '<tr>';
@@ -260,7 +265,7 @@ exports.setup = function (App) {
 			let playing = Object.keys(number).length;
 			if (Text.toId(playing) < 6) return App.bot.sendTo(room, 'Este torneo fue de menos de 6 jugadores, no contará para el leaderboard.');
 			if (!results) return;
-			if (!this.data[room]) this.data[room] = {};
+			if (!this.data[room]) this.data[room] = Object.create(null);
 			for (let i = 0; i < results.players.length; i++) {
 				this.addUser(room, results.players[i], 'A');
 			}
@@ -291,7 +296,13 @@ exports.setup = function (App) {
 			this.db.write();
 			this.generateTable(room);
 			let Tour = App.modules.tourleaderboards.system;
-			let html = '<div align="center" style="padding:5px;" class="infobox-limited">' + Tour.generateTableCom(room) + '</div>';
+			let header = `<div align="center" style="padding:5px; overflow: hidden;" class="infobox-limited">`;
+			header += `<p><h2>Resultados del Torneo</h2><h4 style="font-weight: normal;"><strong style="font-weight: bold;">Formato:</strong> ${tier}</h4></p>`;
+			header += `<p><strong style="font-weight: bold; color: green;">+${config.winner}</strong> puntos para <strong style="font-weight: bold;">${results.winner}</strong></p>`;
+			header += `<p><strong style="font-weight: bold; color: green;">+${config.finalist}</strong> puntos para <strong style="font-weight: bold;">${results.finalist}</strong></p>`;
+			header += `<p><strong style="font-weight: bold; color: blue;">+${config.semifinalist}</strong> punto para el resto de semi-finalistas</p>`;
+			header += '</div>';
+			let html = header + '<div align="center" style="padding:5px;" class="infobox-limited">' + Tour.generateTableCom(room) + '</div>';
 			App.bot.sendTo(room, '/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html);
 		}
 	}
@@ -303,11 +314,11 @@ exports.setup = function (App) {
 
 	function getResults(data) {
 		let generator = Text.toId(data.generator || "");
-		if (generator === "singleelimination") {
-			let res = {};
+		if ((generator + "").endsWith("elimination")) {
+			let res = Object.create(null);
 			let parsedTree = parseTourTree(data.bracketData.rootNode);
 			res.players = Object.keys(parsedTree);
-			res.general = {};
+			res.general = Object.create(null);
 			for (let i in parsedTree) {
 				res.general[Text.toId(i)] = parsedTree[i];
 			}
@@ -331,17 +342,22 @@ exports.setup = function (App) {
 					}
 				}
 			}
+
+			res.semiFinalists = res.semiFinalists.filter(sf => {
+				return sf !== res.finalist && sf !== res.winner;
+			});
+
 			return res;
-		} else if (generator === "roundrobin") {
-			let res = {};
+		} else if ((generator + "").endsWith("roundrobin")) {
+			let res = Object.create(null);
 			res.players = data.bracketData.tableHeaders.cols;
-			res.general = {};
+			res.general = Object.create(null);
 			for (let i = 0; i < res.players.length; i++) {
 				res.general[Text.toId(res.players[i])] = data.bracketData.scores[i];
 			}
 			res.winner = data.results[0];
 			res.finalist = data.results[1];
-			res.semiFinalists = data.results[2];
+			res.semiFinalists = data.results[2] || [];
 			return res;
 		} else {
 			App.log("Incompatible generator: " + data.generator);
@@ -352,35 +368,35 @@ exports.setup = function (App) {
 	App.bot.on('line', (room, line, spl, isIntro) => {
 		if (spl[0] !== 'tournament') return;
 		if (isIntro) return;
-		if (!tourData[room]) tourData[room] = {};
+		if (!tourData[room]) tourData[room] = Object.create(null);
 		switch (spl[1]) {
-		case 'update':
-			try {
-				let data = JSON.parse(spl[2]);
-				for (let i in data) {
-					tourData[room][i] = data[i];
+			case 'update':
+				try {
+					let data = JSON.parseNoPrototype(spl.slice(2).join("|"));
+					for (let i in data) {
+						tourData[room][i] = data[i];
+					}
+				} catch (e) {
+					App.log("INVALID TOUR DATA: " + spl.slice(2).join("|"));
 				}
-			} catch (e) {
-				App.log("INVALID TOUR DATA: " + spl[2]);
-			}
-			break;
-		case 'end':
-			try {
-				let data = JSON.parse(spl[2]);
-				for (let i in data) {
-					tourData[room][i] = data[i];
+				break;
+			case 'end':
+				try {
+					let data = JSON.parseNoPrototype(spl[2]);
+					for (let i in data) {
+						tourData[room][i] = data[i];
+					}
+				} catch (e) {
+					App.log("INVALID TOUR DATA: " + spl[2]);
 				}
-			} catch (e) {
-				App.log("INVALID TOUR DATA: " + spl[2]);
-			}
-			TourLeaderBoardsMod.parseTourResults(room, tourData[room]);
-			delete tourData[room];
-			delete isOfficial[room];
-			break;
-		case 'forceend':
-			delete tourData[room];
-			delete isOfficial[room];
-			break;
+				TourLeaderBoardsMod.parseTourResults(room, tourData[room]);
+				delete tourData[room];
+				delete isOfficial[room];
+				break;
+			case 'forceend':
+				delete tourData[room];
+				delete isOfficial[room];
+				break;
 		}
 	});
 

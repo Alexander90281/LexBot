@@ -11,8 +11,13 @@ const TypeChart = require(Path.resolve(__dirname, '..', 'typechart.js'));
 const Pokemon = Calc.Pokemon;
 const Conditions = Calc.Conditions;
 
+const TargetsDirectHit = { "normal": 1, "allAdjacentFoes": 1, "allAdjacent": 1, "all": 1, "any": 1, "scripted": 1, "randomNormal": 1, "adjacentFoe": 1 };
+
+const SkillSwapFails = new Set(["Wonder Guard", "Multitype", "Illusion", "Stance Change", "Schooling", "Comatose", "Shields Down", "Disguise", "RKS System", "Battle Bond", "Power Construct", "Ice Face", "Gulp Missile", "Neutralizing Gas"].map(a => Text.toId(a)));
+const EntrainmentFails = new Set(["Truant", "Multitype", "Stance Change", "Schooling", "Comatose", "Shields Down", "Disguise", "RKS System", "Battle Bond", "Ice Face", "Gulp Missile"].map(a => Text.toId(a)));
+
 exports.setup = function (Data) {
-	const BattleModule = {};
+	const BattleModule = Object.create(null);
 	BattleModule.id = "singles-eff";
 
 	BattleModule.gametypes = ["singles"];
@@ -42,17 +47,18 @@ exports.setup = function (Data) {
 		});
 		pokeB.hp = target.hp;
 		pokeB.status = target.status;
+		pokeB.tera = target.tera;
+		pokeB.timesHit = target.timesHit;
+		pokeB.supressedAbility = target.supressedAbility;
 		if (target.item === "&unknown") {
 			pokeB.item = null;
 		} else {
 			pokeB.item = target.item;
 		}
-		if (!target.supressedAbility && !battle.conditions["neutralizinggas"]) {
-			if (target.ability === "&unknown") {
-				pokeB.ability = pokeB.template.abilities ? Data.getAbility(pokeB.template.abilities[0]) : null;
-			} else {
-				pokeB.ability = target.ability;
-			}
+		if (target.ability === "&unknown") {
+			pokeB.ability = pokeB.template.abilities ? Data.getAbility(pokeB.template.abilities[0]) : null;
+		} else {
+			pokeB.ability = target.ability;
 		}
 		return pokeB;
 	}
@@ -101,24 +107,52 @@ exports.setup = function (Data) {
 				side: battle.self.side,
 				volatiles: battle.self.active[0].volatiles,
 				boosts: battle.self.active[0].boosts,
-				inmediate: { beatup_bp: battle.getBeatupBasePower() }
+				inmediate: { beatup_bp: battle.getBeatupBasePower(), last_respects_bp: battle.getLastRespectsBasePower() }
 			});
 		} else {
 			conditionsA = new Conditions({
 				side: battle.self.side,
-				volatiles: {},
-				boosts: {},
+				volatiles: Object.create(null),
+				boosts: Object.create(null),
 			});
 		}
 
 		/* Calculate t - types mux */
+		let offTypes = pokeA.template.types.slice();
+
+		if (conditionsA.volatiles["typechange"] && conditionsA.volatiles["typechange"].length) offTypes = conditionsA.volatiles["typechange"].slice();
+		if (conditionsA.volatiles["typeadd"]) offTypes.push(conditionsA.volatiles["typeadd"]);
+
+		if (pokeA.typechange && pokeA.typechange.length) {
+			offTypes = pokeA.typechange.slice();
+		} else if (pokeA.tera && (!conditionsA.volatiles["typechange"] || !conditionsA.volatiles["typechange"].length)) {
+			offTypes = [pokeA.tera];
+		}
+
+		let defTypes = pokeB.template.types.slice();
+
+		if (conditionsB.volatiles["zoroark"]) {
+			defTypes = ["Dark"];
+		} else if (conditionsB.volatiles["zoroarkhisui"]) {
+			defTypes = ["Normal", "Ghost"];
+		}
+
+		if (conditionsB.volatiles["typechange"] && conditionsB.volatiles["typechange"].length) defTypes = conditionsB.volatiles["typechange"].slice();
+		if (conditionsB.volatiles["typeadd"]) defTypes.push(conditionsB.volatiles["typeadd"]);
+
+		if (pokeB.typechange && pokeB.typechange.length) {
+			defTypes = pokeB.typechange.slice();
+		} else if (pokeB.tera && (!conditionsB.volatiles["typechange"] || !conditionsB.volatiles["typechange"].length)) {
+			defTypes = [pokeB.tera];
+		}
+
 		let inverse = !!battle.conditions["inversebattle"];
 		let mux, tmux;
 		for (let i = 0; i < 2; i++) {
-			if (pokeB.template.types[i]) {
+			if (defTypes[i]) {
 				mux = 1;
-				for (let j = 0; j < pokeA.template.types.length; j++) {
-					tmux = TypeChart.getEffectiveness(pokeB.template.types[i], pokeA.template.types[j], battle.gen);
+				for (let j = 0; j < offTypes.length; j++) {
+					tmux = TypeChart.getEffectiveness(defTypes[i], offTypes[j], battle.gen);
 					if (inverse) {
 						if (tmux === 0) tmux = 2;
 						else tmux = 1 / tmux;
@@ -192,10 +226,12 @@ exports.setup = function (Data) {
 			viable: [],
 			unviable: [],
 			sleepTalk: null,
+			batonPass: null,
 			total: 0,
 		};
 		let sideId = 0; // Active, singles
 		let pokeA = battle.getCalcRequestPokemon(sideId, true);
+		let originalTera = pokeA.tera;
 		let pokeB = suposeActiveFoe(battle);
 		let conditionsB = new Conditions({
 			side: battle.foe.side,
@@ -206,19 +242,33 @@ exports.setup = function (Data) {
 			side: battle.self.side,
 			volatiles: battle.self.active[0].volatiles,
 			boosts: battle.self.active[0].boosts,
-			inmediate: { beatup_bp: battle.getBeatupBasePower() },
+			inmediate: { beatup_bp: battle.getBeatupBasePower(), last_respects_bp: battle.getLastRespectsBasePower() },
 		});
 
 		let offTypes = pokeA.template.types.slice();
 		if (conditionsA.volatiles["typechange"] && conditionsA.volatiles["typechange"].length) offTypes = conditionsA.volatiles["typechange"].slice();
 		if (conditionsA.volatiles["typeadd"]) offTypes.push(conditionsA.volatiles["typeadd"]);
 		let defTypes = pokeB.template.types.slice();
+		if (conditionsB.volatiles["zoroark"]) {
+			defTypes = ["Dark"];
+		} else if (conditionsB.volatiles["zoroarkhisui"]) {
+			defTypes = ["Normal", "Ghost"];
+		}
 		if (conditionsB.volatiles["typechange"] && conditionsB.volatiles["typechange"].length) defTypes = conditionsB.volatiles["typechange"].slice();
 		if (conditionsB.volatiles["typeadd"]) defTypes.push(conditionsB.volatiles["typeadd"]);
 
 		for (let i = 0; i < decisions.length; i++) {
 			let des = decisions[i][0];
 			if (des.type !== "move") continue; // not a move
+
+			if (des.terastallize && battle.request.active && battle.request.active[sideId] && battle.request.active[sideId].canTerastallize) {
+				pokeA.tera = battle.request.active[sideId].canTerastallize;
+				pokeA.typechange = [pokeA.tera];
+			} else {
+				pokeA.tera = originalTera;
+				pokeA.typechange = null;
+			}
+
 			if (battle.request.active[0].canMegaEvo || battle.request.side.pokemon[0].canMegaEvo) {
 				if (!des.mega) continue; // Mega evolve by default
 			}
@@ -239,23 +289,74 @@ exports.setup = function (Data) {
 				continue;
 			}
 
-			let defensiveAbilityIgnored = !(battle.gen >= 3 && pokeB.ability && !move.ignoreAbility && (!pokeA.ability || !(pokeA.ability.id in { "moldbreaker": 1, "turboblaze": 1, "teravolt": 1 })));
+			if (move.id in { 'mirrorcoat': 1, 'counter': 1, 'metalburst': 1, 'comeuppance': 1 }) {
+				let mvBp = move.basePower;
+				move.basePower = 50;
+				if (Calc.calculate(pokeA, pokeB, move, conditionsA, conditionsB, battle.conditions, battle.gen).getMax() === 0) {
+					move.basePower = mvBp;
+					res.unviable.push(decisions[i]);
+					continue;
+				}
+
+				let requiredCategories;
+
+				switch (move.id) {
+					case "mirrorcoat":
+						requiredCategories = { 'Special': 1 };
+						break;
+					case "counter":
+						requiredCategories = { 'Physical': 1 };
+						break;
+					default:
+						requiredCategories = { 'Physical': 1, 'Special': 1 };
+				}
+
+				let counterMoveViable = false;
+
+				for (let move of battle.foe.active[0].moves) {
+					if (!move.disabled && move.pp > 0 && move.template.category in requiredCategories) {
+						counterMoveViable = true;
+						break;
+					}
+				}
+
+				if (counterMoveViable) {
+					res.viable.push(decisions[i]);
+				} else {
+					res.unviable.push(decisions[i]);
+				}
+
+				continue;
+			}
+
+			const pokeAIgnoredAbility = battle.gen < 3 || pokeA.supressedAbility || ((battle.conditions["magicroom"] || conditionsA.volatiles["embargo"] || !pokeA.item || pokeA.item.id !== "abilityshield") && (battle.conditions["neutralizinggas"]));
+			const pokeBIgnoredAbility = battle.gen < 3 || pokeB.supressedAbility || ((battle.conditions["magicroom"] || conditionsB.volatiles["embargo"] || !pokeB.item || pokeB.item.id !== "abilityshield") && (battle.conditions["neutralizinggas"] || move.ignoreAbility || (pokeA.ability && !pokeAIgnoredAbility && (pokeA.ability.id in { "moldbreaker": 1, "turboblaze": 1, "teravolt": 1, "myceliummight": 1 }))));
 
 			if (move.category === "Status") {
 				res.total++;
-				if (move.flags && move.flags['reflectable'] && !defensiveAbilityIgnored && !battle.conditions["neutralizinggas"] && pokeB.ability && pokeB.ability.id === "magicbounce") {
+				if (move.flags && move.flags['reflectable'] && pokeB.ability && !pokeBIgnoredAbility && pokeB.ability.id === "magicbounce") {
 					res.unviable.push(decisions[i]);
 					continue;
 				}
-				if (move.target !== "self" && battle.gen >= 7 && !battle.conditions["neutralizinggas"] && pokeA.ability && pokeA.ability.id === "prankster" && defTypes.indexOf("Dark") >= 0) {
+				if (pokeB.isGrounded() || conditionsB.volatiles['smackdown'] || battle.conditions['gravity']) {
+					if (move.target in TargetsDirectHit && battle.conditions["psychicterrain"] && (move.priority > 0 || (pokeA.ability && !pokeAIgnoredAbility && pokeA.ability.id === "prankster"))) {
+						res.unviable.push(decisions[i]);
+						continue;
+					}
+				}
+				if (move.target in TargetsDirectHit && battle.gen >= 7 && pokeA.ability && !pokeAIgnoredAbility && pokeA.ability.id === "prankster" && defTypes.indexOf("Dark") >= 0) {
 					res.unviable.push(decisions[i]);
 					continue;
 				}
-				if (conditionsB.volatiles["substitute"] && move.target !== "self" && move.target !== "allySide" && move.target !== "foeSide" && move.target !== "allyTeam") {
+				if (conditionsB.volatiles["substitute"] && move.target in TargetsDirectHit) {
 					if (!move.flags || !move.flags['authentic']) {
 						res.unviable.push(decisions[i]);
 						continue;
 					}
+				}
+				if (pokeB.ability && !pokeBIgnoredAbility && pokeB.ability.id === "goodasgold" && move.target in TargetsDirectHit) {
+					res.unviable.push(decisions[i]);
+					continue;
 				}
 			} else {
 				if (Calc.calculate(pokeA, pokeB, move, conditionsA, conditionsB, battle.conditions, battle.gen).getMax() === 0) {
@@ -265,11 +366,11 @@ exports.setup = function (Data) {
 			}
 
 			if (move.flags && move.flags["powder"] && battle.gen > 5) {
-				if (!battle.conditions["neutralizinggas"] && !defensiveAbilityIgnored && !pokeB.ability && pokeB.ability.id === "overcoat") {
+				if (pokeB.ability && !pokeBIgnoredAbility && pokeB.ability.id === "overcoat") {
 					res.unviable.push(decisions[i]);
 					continue;
 				}
-				if (pokeB.template.types.indexOf("Grass") >= 0) {
+				if (defTypes.indexOf("Grass") >= 0) {
 					res.unviable.push(decisions[i]);
 					continue;
 				}
@@ -328,6 +429,7 @@ exports.setup = function (Data) {
 					else res.unviable.push(decisions[i]);
 					continue;
 				case "rapidspin":
+				case "mortalspin":
 					if (selfCanSwitch(battle) && countHazards(conditionsA.side, true) > 0) {
 						res.viable.push(decisions[i]);
 					} else {
@@ -335,6 +437,7 @@ exports.setup = function (Data) {
 					}
 					continue;
 				case "defog":
+				case "tidyup":
 					if (battle.gen < 6) {
 						// Defog does not work before gen 6
 						res.unviable.push(decisions[i]);
@@ -361,7 +464,9 @@ exports.setup = function (Data) {
 					}
 					continue;
 				case "sleeptalk":
-					if (pokeA.status === "slp") {
+					if (pokeA.ability && pokeA.ability.id === "comatose") {
+						res.viable.push(decisions[i]);
+					} else if (pokeA.status === "slp") {
 						if (typeof battle.self.active[0].helpers.sleepCounter === "number") {
 							if (battle.self.active[0].helpers.sleepCounter < 2) res.sleepTalk = decisions[i];
 						}
@@ -375,7 +480,7 @@ exports.setup = function (Data) {
 					else res.unviable.push(decisions[i]);
 					continue;
 				case "leechseed":
-					if (!conditionsB.volatiles["leechseed"] && pokeB.template.types.indexOf("Grass") < 0) res.viable.push(decisions[i]);
+					if (!conditionsB.volatiles["leechseed"] && defTypes.indexOf("Grass") < 0) res.viable.push(decisions[i]);
 					else res.unviable.push(decisions[i]);
 					continue;
 				case "endeavor":
@@ -387,8 +492,20 @@ exports.setup = function (Data) {
 					if (pokeA.hp >= 60 && conditionsA.boosts.atk && conditionsA.boosts.atk < 3) res.viable.push(decisions[i]);
 					else res.unviable.push(decisions[i]);
 					continue;
+				case "filletaway":
+					if (pokeA.hp >= 60 && conditionsA.boosts.atk && conditionsA.boosts.atk < 2) res.viable.push(decisions[i]);
+					else res.unviable.push(decisions[i]);
+					continue;
+				case "shedtail":
+					if (!conditionsA.volatiles["substitute"] && pokeA.hp >= 60) {
+						res.viable.push(decisions[i]);
+						res.batonPass = decisions[i];
+					} else {
+						res.unviable.push(decisions[i]);
+					}
+					continue;
 				case "geomancy":
-					if (pokeA.item && pokeA.item.id === "powerherb") res.viable.push(decisions[i]);
+					if (pokeA.item && pokeA.item.id === "powerherb" && !battle.conditions["magicroom"] && !conditionsA.volatiles["embargo"]) res.viable.push(decisions[i]);
 					else if (!pokeA.item) res.unviable.push(decisions[i]);
 					continue;
 				case "destinybond":
@@ -396,7 +513,7 @@ exports.setup = function (Data) {
 					continue;
 				case "disable":
 				case "encore":
-					if (!conditionsB.volatiles[move.volatileStatus] && battle.foe.active[0].helpers.sw && battle.foe.active[0].helpers.lastMove && battle.foe.active[0].helpers.sw && battle.turn - battle.foe.active[0].helpers.sw > 1 && battle.foe.active[0].helpers.lastMoveTurn > battle.foe.active[0].helpers.sw) {
+					if (!conditionsB.volatiles[move.volatileStatus] && battle.foe.active[0].helpers.sw && battle.foe.active[0].helpers.lastMove && battle.foe.active[0].helpers.lastMove !== "struggle" && battle.foe.active[0].helpers.sw && battle.turn - battle.foe.active[0].helpers.sw > 1 && battle.foe.active[0].helpers.lastMoveTurn > battle.foe.active[0].helpers.sw) {
 						res.viable.push(decisions[i]);
 					} else {
 						res.unviable.push(decisions[i]);
@@ -410,7 +527,7 @@ exports.setup = function (Data) {
 					}
 					continue;
 				case "curse":
-					if (pokeA.template.types.indexOf("Ghost") >= 0) {
+					if (offTypes.indexOf("Ghost") >= 0) {
 						if (!conditionsB.volatiles[move.volatileStatus]) res.viable.push(decisions[i]);
 						else res.unviable.push(decisions[i]);
 					} else {
@@ -433,13 +550,21 @@ exports.setup = function (Data) {
 					continue;
 				case "foresight":
 				case "odorsleuth":
-					if (!conditionsB.volatiles[move.volatileStatus] && pokeB.template.types.indexOf("Ghost") >= 0) {
+					if (!conditionsB.volatiles[move.volatileStatus] && defTypes.indexOf("Ghost") >= 0) {
 						res.viable.push(decisions[i]);
 					} else {
 						res.unviable.push(decisions[i]);
 					}
 					continue;
 				case "gastroacid":
+					if (pokeB.item && pokeB.item.id === "abilityshield" && !battle.conditions["magicroom"] && !conditionsB.volatiles["embargo"]) {
+						res.unviable.push(decisions[i]);
+						continue;
+					}
+					if (battle.foe.active[0].helpers.hasAbilityCannotBeDisabled) {
+						res.unviable.push(decisions[i]);
+						continue;
+					}
 					if (!battle.foe.active[0].supressedAbility) {
 						res.viable.push(decisions[i]);
 					} else {
@@ -447,6 +572,14 @@ exports.setup = function (Data) {
 					}
 					continue;
 				case "simplebeam":
+					if (pokeB.item && pokeB.item.id === "abilityshield" && !battle.conditions["magicroom"] && !conditionsB.volatiles["embargo"]) {
+						res.unviable.push(decisions[i]);
+						continue;
+					}
+					if (battle.foe.active[0].helpers.hasAbilityCannotBeDisabled) {
+						res.unviable.push(decisions[i]);
+						continue;
+					}
 					if (!pokeB.ability || pokeB.ability.id !== "simple") {
 						res.viable.push(decisions[i]);
 					} else {
@@ -454,6 +587,14 @@ exports.setup = function (Data) {
 					}
 					continue;
 				case "worryseed":
+					if (pokeB.item && pokeB.item.id === "abilityshield" && !battle.conditions["magicroom"] && !conditionsB.volatiles["embargo"]) {
+						res.unviable.push(decisions[i]);
+						continue;
+					}
+					if (battle.foe.active[0].helpers.hasAbilityCannotBeDisabled) {
+						res.unviable.push(decisions[i]);
+						continue;
+					}
 					if (!pokeB.ability || pokeB.ability.id !== "insomnia") {
 						res.viable.push(decisions[i]);
 					} else {
@@ -461,7 +602,37 @@ exports.setup = function (Data) {
 					}
 					continue;
 				case "entrainment":
+					if (pokeB.item && pokeB.item.id === "abilityshield" && !battle.conditions["magicroom"] && !conditionsB.volatiles["embargo"]) {
+						res.unviable.push(decisions[i]);
+						continue;
+					}
+					if (pokeA.ability && pokeB.ability && pokeA.ability.id !== pokeB.ability.id && !EntrainmentFails.has(pokeB.ability.id) && !battle.foe.active[0].helpers.hasAbilityCannotBeEntrainment) {
+						res.viable.push(decisions[i]);
+					} else {
+						res.unviable.push(decisions[i]);
+					}
+					continue;
+				case "doodle":
 					if (pokeA.ability && pokeB.ability && pokeA.ability.id !== pokeB.ability.id) {
+						res.viable.push(decisions[i]);
+					} else {
+						res.unviable.push(decisions[i]);
+					}
+					continue;
+				case "skillswap":
+					if (pokeB.item && pokeB.item.id === "abilityshield" && !battle.conditions["magicroom"] && !conditionsB.volatiles["embargo"]) {
+						res.unviable.push(decisions[i]);
+						continue;
+					}
+					if (pokeA.ability && pokeB.ability && pokeA.ability.id !== pokeB.ability.id && !SkillSwapFails.has(pokeB.ability.id) && !battle.foe.active[0].helpers.hasAbilityCannotBeSwapped) {
+						res.viable.push(decisions[i]);
+					} else {
+						res.unviable.push(decisions[i]);
+					}
+					continue;
+				case "trick":
+				case "switcheroo":
+					if (!battle.foe.active[0].helpers.hasItemCannotBeChanged && pokeA.item && (pokeA.item.id in { 'choicescarf': 1, 'choiceband': 1, 'choicespecs': 1, 'stickybarb': 1, 'ringtarget': 1 })) {
 						res.viable.push(decisions[i]);
 					} else {
 						res.unviable.push(decisions[i]);
@@ -475,7 +646,14 @@ exports.setup = function (Data) {
 					}
 					continue;
 				case "perishsong":
-					if (!conditionsB.volatiles["perish3"] && !conditionsB.volatiles["perish2"] && !conditionsB.volatiles["perish1"]) {
+					if (!conditionsB.volatiles["perish3"] && !conditionsB.volatiles["perish2"] && !conditionsB.volatiles["perish1"] && !conditionsA.volatiles["ingrain"]) {
+						res.viable.push(decisions[i]);
+					} else {
+						res.unviable.push(decisions[i]);
+					}
+					continue;
+				case "igrain":
+					if (!conditionsA.volatiles["perish3"] && !conditionsA.volatiles["perish2"] && !conditionsA.volatiles["perish1"] && !conditionsA.volatiles["ingrain"]) {
 						res.viable.push(decisions[i]);
 					} else {
 						res.unviable.push(decisions[i]);
@@ -484,10 +662,31 @@ exports.setup = function (Data) {
 				case "reflect":
 					if (conditionsA.volatiles["reflect"]) { // Gen 1
 						res.unviable.push(decisions[i]);
-						continue;
 					}
+					continue;
+				case "soak":
+					if (!conditionsB.volatiles["typechange"] && defTypes.join() !== "Water") {
+						res.viable.push(decisions[i]);
+					} else {
+						res.unviable.push(decisions[i]);
+					}
+					continue;
+				case "trickortreat":
+					if (!conditionsB.volatiles["typechange"] && defTypes.indexOf("Ghost") === -1) {
+						res.viable.push(decisions[i]);
+					} else {
+						res.unviable.push(decisions[i]);
+					}
+					continue;
+				case "forestscurse":
+					if (!conditionsB.volatiles["typechange"] && defTypes.indexOf("Grass") === -1) {
+						res.viable.push(decisions[i]);
+					} else {
+						res.unviable.push(decisions[i]);
+					}
+					continue;
 			}
-			if (move.target !== "self" && move.target !== "allySide" && move.target !== "allyTeam" && move.target !== "foeSide" && move.ignoreImmunity === false) {
+			if (move.target in TargetsDirectHit && move.ignoreImmunity === false) {
 				let mvCat = move.category;
 				let mvBp = move.basePower;
 				move.basePower = 50;
@@ -507,7 +706,7 @@ exports.setup = function (Data) {
 				else res.unviable.push(decisions[i]);
 				continue;
 			}
-			let singleTurnMoves = { "protect": 1, "detect": 1, "endure": 1, "kingsshield": 1, "quickguard": 1, "spikyshield": 1, "wideguard": 1, "maxguard": 1, "obstruct": 1 };
+			let singleTurnMoves = { "protect": 1, "detect": 1, "endure": 1, "kingsshield": 1, "quickguard": 1, "spikyshield": 1, "silktrap": 1, "wideguard": 1, "maxguard": 1, "obstruct": 1, 'burningbulwark': 1 };
 			if (move.id in singleTurnMoves) {
 				if (battle.self.active[0].helpers.lastMove in singleTurnMoves) res.unviable.push(decisions[i]);
 				else res.viable.push(decisions[i]);
@@ -531,6 +730,48 @@ exports.setup = function (Data) {
 				}
 				continue;
 			}
+			if (move.id in { "heartswap": 1, "powerswap": 1, "guardswap": 1 }) {
+				let boostSelf = 0;
+				for (let j in conditionsA.boosts) {
+					if (move.id === "powerswap" && j !== "atk" && j !== "spa") continue;
+					if (move.id === "guardswap" && j !== "def" && j !== "spd") continue;
+					boostSelf += conditionsA.boosts[j];
+				}
+				let boostFoe = 0;
+				for (let j in conditionsB.boosts) {
+					if (move.id === "powerswap" && j !== "atk" && j !== "spa") continue;
+					if (move.id === "guardswap" && j !== "def" && j !== "spd") continue;
+					boostFoe += conditionsB.boosts[j];
+				}
+				if (boostSelf < boostFoe) {
+					res.viable.push(decisions[i]);
+				} else {
+					res.unviable.push(decisions[i]);
+				}
+				continue;
+			}
+			if (move.id in { "revivalblessing": 1 }) {
+				const faintedPokemon = battle.countFaintedPokemon().fainted;
+				if (faintedPokemon > 0) {
+					res.viable.push(decisions[i]);
+				} else {
+					res.unviable.push(decisions[i]);
+				}
+			}
+			if (move.id in { "batonpass": 1 }) {
+				let boostsToPass = 0;
+				for (let j in conditionsA.boosts) {
+					boostsToPass += conditionsA.boosts[j];
+				}
+				const livePokemon = battle.countFaintedPokemon().alive;
+				if (livePokemon > 0 && boostsToPass > 0 && !conditionsA.volatiles["perish3"] && !conditionsA.volatiles["perish2"] && !conditionsA.volatiles["perish1"]) {
+					res.viable.push(decisions[i]);
+					res.batonPass = decisions[i];
+				} else {
+					res.unviable.push(decisions[i]);
+				}
+				continue;
+			}
 			if (move.id in { "whirlwind": 1, "roar": 1 }) {
 				if (foeCanSwitch(battle) && !conditionsB.volatiles["ingrain"]) {
 					res.viable.push(decisions[i]);
@@ -544,22 +785,26 @@ exports.setup = function (Data) {
 					res.unviable.push(decisions[i]);
 					continue;
 				}
+				if (pokeB.ability && (pokeB.ability.id in { 'purifyingsalt': 1, 'comatose': 1 })) {
+					res.unviable.push(decisions[i]);
+					continue;
+				}
 				if (move.status === "par") {
-					if (battle.gen > 5 && pokeB.template.types.indexOf("Electric") >= 0) {
+					if (battle.gen > 5 && defTypes.indexOf("Electric") >= 0) {
 						res.unviable.push(decisions[i]);
 						continue;
 					}
 				} else if (move.status === "brn") {
-					if (pokeB.template.types.indexOf("Fire") >= 0) {
+					if (defTypes.indexOf("Fire") >= 0) {
 						res.unviable.push(decisions[i]);
 						continue;
 					}
 				} else if (move.status === "psn" || move.status === "tox") {
-					if (pokeB.template.types.indexOf("Poison") >= 0) {
+					if (defTypes.indexOf("Poison") >= 0) {
 						res.unviable.push(decisions[i]);
 						continue;
 					}
-					if (battle.gen > 2 && pokeB.template.types.indexOf("Steel") >= 0) {
+					if (battle.gen > 2 && defTypes.indexOf("Steel") >= 0) {
 						res.unviable.push(decisions[i]);
 						continue;
 					}
@@ -602,6 +847,23 @@ exports.setup = function (Data) {
 					res.unviable.push(decisions[i]);
 				}
 				continue;
+			} else if (move.boosts) {
+				let sumBoost = 0;
+				let usefulBoosts = 0;
+				for (let b in move.boosts) {
+					sumBoost += move.boosts[b];
+					if (move.boosts[b] > 0 || !conditionsB.boosts[b] || conditionsB.boosts[b] > -6) {
+						usefulBoosts++;
+					}
+				}
+
+				if (usefulBoosts < 0) {
+					res.unviable.push(decisions[i]);
+					continue;
+				} else if (sumBoost < 0 && ((pokeB.item && pokeB.item.id === "clearamulet" && !battle.conditions["magicroom"] && !conditionsB.volatiles["embargo"]) || (pokeB.ability && pokeB.ability.id === "clearbody"))) {
+					res.unviable.push(decisions[i]);
+					continue;
+				}
 			}
 			if (move.id in { "supersonic": 1, "swagger": 1, "sweetkiss": 1, "confuseray": 1, "teeterdance": 1, "flatter": 1, "embargo": 1, "taunt": 1, "telekinesis": 1, "torment": 1, "healblock": 1 }) {
 				if (move.volatileStatus === "confusion") {
@@ -617,7 +879,7 @@ exports.setup = function (Data) {
 				}
 				continue;
 			}
-			if (move.id in { "ingrain": 1, "acuaring": 1, "focusenergy": 1, "imprison": 1, "magnetrise": 1, "powertrick": 1 }) {
+			if (move.id in { "acuaring": 1, "focusenergy": 1, "imprison": 1, "magnetrise": 1, "powertrick": 1 }) {
 				if (conditionsA.volatiles[move.volatileStatus]) {
 					res.unviable.push(decisions[i]);
 				} else {
@@ -662,6 +924,7 @@ exports.setup = function (Data) {
 		};
 		let sideId = 0; // Active, singles
 		let pokeA = battle.getCalcRequestPokemon(sideId, true);
+		let originalTera = pokeA.tera;
 		let pokeB = suposeActiveFoe(battle);
 		let conditionsB = new Conditions({
 			side: battle.foe.side,
@@ -672,17 +935,42 @@ exports.setup = function (Data) {
 			side: battle.self.side,
 			volatiles: battle.self.active[0].volatiles,
 			boosts: battle.self.active[0].boosts,
-			inmediate: { beatup_bp: battle.getBeatupBasePower() }
+			inmediate: { beatup_bp: battle.getBeatupBasePower(), last_respects_bp: battle.getLastRespectsBasePower() }
 		});
+
+		let defTypes = pokeB.template.types.slice();
+		if (conditionsB.volatiles["zoroark"]) {
+			defTypes = ["Dark"];
+		} else if (conditionsB.volatiles["zoroarkhisui"]) {
+			defTypes = ["Normal", "Ghost"];
+		}
+		if (conditionsB.volatiles["typechange"] && conditionsB.volatiles["typechange"].length) defTypes = conditionsB.volatiles["typechange"].slice();
+		if (conditionsB.volatiles["typeadd"]) defTypes.push(conditionsB.volatiles["typeadd"]);
+		if (pokeB.typechange && pokeB.typechange.length) {
+			defTypes = pokeB.typechange.slice();
+		} else if (pokeB.tera && (!conditionsB.volatiles["typechange"] || !conditionsB.volatiles["typechange"].length)) {
+			defTypes = [pokeB.tera];
+		}
+
 		for (let i = 0; i < decisions.length; i++) {
 			let des = decisions[i][0];
 			if (des.type !== "move") continue; // not a move
+
+			if (des.terastallize && battle.request.active && battle.request.active[sideId] && battle.request.active[sideId].canTerastallize) {
+				pokeA.tera = battle.request.active[sideId].canTerastallize;
+				pokeA.typechange = [pokeA.tera];
+			} else {
+				pokeA.tera = originalTera;
+				pokeA.typechange = null;
+			}
+
 			if (battle.request.active[0].canMegaEvo || battle.request.side.pokemon[0].canMegaEvo) {
 				if (!des.mega) continue; // Mega evolve by default
 			}
 			if (battle.request.active[0].canUltraBurst) {
 				if (!des.ultra) continue; // Ultra burst by default
 			}
+
 			let move = Data.getMove(battle.request.side.pokemon[0].moves[des.moveId]);
 			if (des.zmove) {
 				let zmove = Data.getMove(des.move);
@@ -694,14 +982,17 @@ exports.setup = function (Data) {
 				let dmove = Data.getMove(des.move);
 				dmove.basePower = Data.getMaxPower(move.basePower || 0, Text.toId(dmove.name), move.isMax);
 				dmove.category = move.category;
+				dmove.isMaxModified = true;
 				move = dmove;
 			}
 			if (move.category !== "Physical" && move.category !== "Special") continue; // Status move
+
+			const pokeAIgnoredAbility = battle.gen < 3 || pokeA.supressedAbility || ((battle.conditions["magicroom"] || conditionsA.volatiles["embargo"] || !pokeA.item || pokeA.item.id !== "abilityshield") && (battle.conditions["neutralizinggas"]));
 			let dmgData = Calc.calculate(pokeA, pokeB, move, conditionsA, conditionsB, battle.conditions, battle.gen);
 			let dmg = dmgData.getMax();
 			let dmgMin = dmgData.getMin();
 			if (move.ohko) {
-				if (battle.conditions["neutralizinggas"] || !pokeA.ability || !(pokeA.ability.id in { 'noguard': 1 })) {
+				if (!pokeA.ability || !pokeAIgnoredAbility || !(pokeA.ability.id in { 'noguard': 1 })) {
 					dmg = dmg * (0.3 * (pokeA.level / (pokeB.level || 100)));
 					dmgMin = dmgMin * (0.3 * (pokeA.level / (pokeB.level || 100)));
 				}
@@ -713,10 +1004,10 @@ exports.setup = function (Data) {
 			}
 			let pc = dmg * 100 / hp;
 			let pcMin = dmgMin * 100 / hp;
-			battle.debug("Move: " + move.name + " | Damage = " + dmg + " | Percent: " + pc);
+			battle.debug("Move: " + move.name + (des.terastallize ? " (TERA)" : "") + " | Damage = " + dmg + " | Percent: " + pc);
 			if (move.id === "fakeout") {
 				if (battle.self.active[0].helpers.sw === battle.turn || battle.self.active[0].helpers.sw === battle.turn - 1) {
-					if (TypeChart.getMultipleEff("Normal", pokeB.template.types, battle.gen, true, !!battle.conditions["inversebattle"]) >= 1) {
+					if (TypeChart.getMultipleEff("Normal", defTypes, battle.gen, true, !!battle.conditions["inversebattle"]) >= 1) {
 						if (pc >= 90) {
 							res.ohko.push(decisions[i]);
 						} else {
@@ -797,11 +1088,11 @@ exports.setup = function (Data) {
 			side: battle.self.side,
 			volatiles: battle.self.active[0].volatiles,
 			boosts: battle.self.active[0].boosts,
-			inmediate: { beatup_bp: battle.getBeatupBasePower() }
+			inmediate: { beatup_bp: battle.getBeatupBasePower(), last_respects_bp: battle.getLastRespectsBasePower() }
 		});
 		if (bestSW) {
 			if (conditionsA.volatiles["perish1"] && bestSW) return bestSW; // Perish Song
-			if ((!pokeA.item || pokeA.item.id !== "heavydutyboots") && Calc.getHazardsDamage(pokeA, conditionsA, battle.gen, !!battle.conditions["inversebattle"]) > pokeA.hp) bestSW = null; //No switch if you die
+			if ((!pokeA.item || pokeA.item.id !== "heavydutyboots" || battle.conditions["magicroom"] || conditionsA.volatiles["embargo"]) && Calc.getHazardsDamage(pokeA, conditionsA, battle.gen, !!battle.conditions["inversebattle"]) > pokeA.hp) bestSW = null; //No switch if you die
 			if (conditionsA.volatiles["substitute"] && damageMoves.meh.length) bestSW = null;
 			if (conditionsA.volatiles["leechseed"]) switchIfNoOption = true;
 			if (conditionsA.boosts["spa"] && conditionsA.boosts["spa"] < 1) switchIfNoOption = true;
@@ -825,7 +1116,11 @@ exports.setup = function (Data) {
 			if (bestSW) {
 				let evBS = evaluatePokemon(battle, bestSW[0].pokeId);
 				if ((evBS.t < ev.t && evBS.t < evNoMega.t) || (evBS.t === ev.t && evBS.d > ev.d)) {
-					return bestSW;
+					if (supportMoves.batonPass) {
+						return supportMoves.batonPass;
+					} else {
+						return bestSW;
+					}
 				} else {
 					if (supportMoves.sleepTalk) return supportMoves.sleepTalk;
 					return moves[Math.floor(Math.random() * moves.length)];
@@ -839,7 +1134,11 @@ exports.setup = function (Data) {
 			if (bestSW) {
 				let evBS = evaluatePokemon(battle, bestSW[0].pokeId);
 				if ((evBS.t < ev.t && evBS.t < evNoMega.t) || (evBS.t === ev.t && evBS.d > ev.d) || switchIfNoOption) {
-					return bestSW;
+					if (supportMoves.batonPass) {
+						return supportMoves.batonPass;
+					} else {
+						return bestSW;
+					}
 				} else {
 					if (supportMoves.sleepTalk) return supportMoves.sleepTalk;
 					return moves[Math.floor(Math.random() * moves.length)];
@@ -850,7 +1149,11 @@ exports.setup = function (Data) {
 			}
 		} else if (bestSW) {
 			battle.self.active[0].helpers.hasNoViableMoves = battle.foe.active[0].name;
-			return bestSW;
+			if (supportMoves.batonPass) {
+				return supportMoves.batonPass;
+			} else {
+				return bestSW;
+			}
 		} else {
 			return decisions[Math.floor(Math.random() * decisions.length)];
 		}

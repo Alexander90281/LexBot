@@ -55,7 +55,7 @@ exports.setup = function (App) {
             let ol = [];
             ol.push(clans);
             ol.sort(function (a, b) {
-                b.rating - a.rating;
+                return b.rating - a.rating;
             });
             let some = {};
             let clanz = Object.keys(ol[0]).join(",");

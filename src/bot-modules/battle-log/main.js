@@ -16,21 +16,21 @@ exports.setup = function (App) {
 		};
 	}
 
-	const BattleLogMod = {};
+	const BattleLogMod = Object.create(null);
 
 	BattleLogMod.db = App.dam.getDataBase('battle-log.json');
 	BattleLogMod.data = BattleLogMod.db.data;
 	BattleLogMod.path = Path.resolve(App.logsDir, "battle/");
 
 	if (!BattleLogMod.data.rooms) {
-		BattleLogMod.data.rooms = {};
+		BattleLogMod.data.rooms = Object.create(null);
 	}
 
 	BattleLogMod.saveData = function () {
 		this.db.write();
 	};
 
-	BattleLogMod.active = {};
+	BattleLogMod.active = Object.create(null);
 
 	BattleLogMod.getFiles = function () {
 		return Object.values(BattleLogMod.data.rooms).sort(function (a, b) {
@@ -57,6 +57,7 @@ exports.setup = function (App) {
 				};
 			} catch (ex) {
 				App.reportCrash(ex);
+				delete BattleLogMod.data.rooms[a.id]; // This battle is not available
 				return a;
 			}
 		}).filter(function (a) {
@@ -200,7 +201,7 @@ exports.setup = function (App) {
 				let msg;
 
 				try {
-					msg = JSON.parse(data);
+					msg = JSON.parseNoPrototype(data);
 				} catch (ex) {
 					return; // Invalid JSON
 				}

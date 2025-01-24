@@ -37,7 +37,7 @@ const BattleStatNames = {
 };
 
 exports.setup = function (App) {
-	const TeamsTools = {};
+	const TeamsTools = Object.create(null);
 	TeamsTools.BattleStatIDs = BattleStatIDs;
 	TeamsTools.BattleStatNames = BattleStatNames;
 
@@ -55,7 +55,7 @@ exports.setup = function (App) {
 			if (line === '' || line === '---') {
 				curSet = null;
 			} else if (!curSet) {
-				curSet = {name: '', species: '', gender: '', item: '', ability: '', nature: ''};
+				curSet = { name: '', species: '', gender: '', item: '', ability: '', nature: '' };
 				team.push(curSet);
 				let atIndex = line.lastIndexOf(' @ ');
 				if (atIndex !== -1) {
@@ -89,6 +89,8 @@ exports.setup = function (App) {
 				curSet.ability = line;
 			} else if (line === 'Shiny: Yes') {
 				curSet.shiny = true;
+			} else if (line === 'Gigantamax: Yes') {
+				curSet.gigantamax = true;
 			} else if (line.substr(0, 7) === 'Level: ') {
 				line = line.substr(7);
 				curSet.level = parseInt(line);
@@ -98,10 +100,16 @@ exports.setup = function (App) {
 			} else if (line.substr(0, 9) === 'Ability: ') {
 				line = line.substr(9);
 				curSet.ability = line;
+			} else if (line.substr(0, 15) === 'Dynamax Level: ') {
+				line = line.substr(15);
+				curSet.dynamaxLevel = +line;
+			} else if (line.substr(0, 11) === 'Tera Type: ') {
+				line = line.substr(11);
+				curSet.teraType = line;
 			} else if (line.substr(0, 5) === 'EVs: ') {
 				line = line.substr(5);
 				let evLines = line.split('/');
-				curSet.evs = {hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0};
+				curSet.evs = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
 				for (let j = 0; j < evLines.length; j++) {
 					let evLine = evLines[j].trim();
 					let spaceIndex = evLine.indexOf(' ');
@@ -114,7 +122,7 @@ exports.setup = function (App) {
 			} else if (line.substr(0, 5) === 'IVs: ') {
 				line = line.substr(5);
 				let ivLines = line.split(' / ');
-				curSet.ivs = {hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31};
+				curSet.ivs = { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 };
 				for (let j = 0; j < ivLines.length; j++) {
 					let ivLine = ivLines[j];
 					let spaceIndex = ivLine.indexOf(' ');
@@ -138,7 +146,7 @@ exports.setup = function (App) {
 					let hptype = line.substr(14, line.length - 15);
 					line = 'Hidden Power ' + hptype;
 					if (!curSet.ivs) {
-						curSet.ivs = {};
+						curSet.ivs = Object.create(null);
 						for (let stat in BattleTypeChart[hptype].HPivs) {
 							curSet.ivs[stat] = BattleTypeChart[hptype].HPivs[stat];
 						}
@@ -154,13 +162,14 @@ exports.setup = function (App) {
 	};
 
 	/**
- 	* Transforms a JSON team to packed format
- 	* @param {Object} team - JSON team
- 	* @returns {String} - Packed team
- 	*/
+	  * Transforms a JSON team to packed format
+	  * @param {Object} team - JSON team
+	  * @returns {String} - Packed team
+	  */
 	TeamsTools.packTeam = function (team) {
 		let buf = '';
 		if (!team) return '';
+		let hasHP;
 		for (let i = 0; i < team.length; i++) {
 			let set = team[i];
 			if (buf) buf += ']';
@@ -180,7 +189,7 @@ exports.setup = function (App) {
 				template = null;
 			}
 			if (!template) {
-				template = {};
+				template = Object.create(null);
 			}
 			let abilities = template.abilities || {};
 			id = Text.toId(set.ability);
@@ -198,14 +207,22 @@ exports.setup = function (App) {
 				buf += '|' + id;
 			}
 			// moves
-			buf += '|' + set.moves.map(Text.toId).join(',');
+			buf += '|';
+			if (set.moves) {
+				for (let j = 0; j < set.moves.length; j++) {
+					let moveid = Text.toId(set.moves[j]);
+					if (j && !moveid) continue;
+					buf += (j ? ',' : '') + moveid;
+					if (moveid.substr(0, 11) === 'hiddenpower' && moveid.length > 11) hasHP = true;
+				}
+			}
 			// nature
 			buf += '|' + set.nature;
 			// evs
 			let evs = '|';
 			if (set.evs) {
 				evs = '|' + (set.evs['hp'] || '') + ',' + (set.evs['atk'] || '') + ',' + (set.evs['def'] || '') + ',' +
-				(set.evs['spa'] || '') + ',' + (set.evs['spd'] || '') + ',' + (set.evs['spe'] || '');
+					(set.evs['spa'] || '') + ',' + (set.evs['spd'] || '') + ',' + (set.evs['spe'] || '');
 			}
 			if (evs === '|,,,,,') {
 				buf += '|';
@@ -246,6 +263,14 @@ exports.setup = function (App) {
 			} else {
 				buf += '|';
 			}
+
+			if (set.pokeball || (set.hpType && Text.toId(set.hpType) !== hasHP) || set.gigantamax || (set.dynamaxLevel !== undefined && set.dynamaxLevel !== 10) || set.teraType) {
+				buf += ',' + (set.hpType || '');
+				buf += ',' + Text.toId(set.pokeball);
+				buf += ',' + (set.gigantamax ? 'G' : '');
+				buf += ',' + (set.dynamaxLevel !== undefined && set.dynamaxLevel !== 10 ? set.dynamaxLevel : '');
+				buf += ',' + (set.teraType || '');
+			}
 		}
 		return buf;
 	};
@@ -262,7 +287,7 @@ exports.setup = function (App) {
 		let i = 0, j = 0;
 
 		while (j >= 0) {
-			let set = {};
+			let set = Object.create(null);
 			team.push(set);
 
 			// name
@@ -284,7 +309,7 @@ exports.setup = function (App) {
 			j = buf.indexOf('|', i);
 			let ability = buf.substring(i, j);
 			let template = TeamsTools.getTemplate(set.species);
-			set.ability = (template.abilities && ability in {'': 1, 0: 1, 1: 1, H: 1} ? template.abilities[ability || '0'] : ability);
+			set.ability = (template.abilities && ability in { '': 1, 0: 1, 1: 1, H: 1 } ? template.abilities[ability || '0'] : ability);
 			i = j + 1;
 
 			// moves
@@ -344,13 +369,21 @@ exports.setup = function (App) {
 
 			// happiness
 			j = buf.indexOf(']', i);
+			let misc;
 			if (j < 0) {
-				if (buf.substring(i)) {
-					set.happiness = Number(buf.substring(i));
-				}
-				break;
+				if (i < buf.length) misc = buf.substring(i).split(',', 6);
+			} else {
+				if (i !== j) misc = buf.substring(i, j).split(',', 6);
 			}
-			if (i !== j) set.happiness = Number(buf.substring(i, j));
+			if (misc) {
+				set.happiness = (misc[0] ? Number(misc[0]) : 255);
+				set.hpType = misc[1];
+				set.pokeball = misc[2];
+				set.gigantamax = !!misc[3];
+				set.dynamaxLevel = (misc[4] ? Number(misc[4]) : 10);
+				set.teraType = misc[5];
+			}
+			if (j < 0) break;
 			i = j + 1;
 		}
 		return team;
@@ -407,6 +440,15 @@ exports.setup = function (App) {
 			if (curSet.shiny) {
 				text += 'Shiny: Yes\n';
 			}
+			if (curSet.gigantamax) {
+				text += 'Gigantamax: Yes\n';
+			}
+			if (typeof curSet.dynamaxLevel === 'number' && curSet.dynamaxLevel !== 10 && !isNaN(curSet.dynamaxLevel)) {
+				text += 'Dynamax Level: ' + curSet.dynamaxLevel + "  \n";
+			}
+			if (curSet.teraType) {
+				text += 'Tera Type: ' + curSet.teraType + '\n';
+			}
 			if (typeof curSet.happiness === 'number' && curSet.happiness !== 255) {
 				text += 'Happiness: ' + curSet.happiness + "\n";
 			}
@@ -450,7 +492,7 @@ exports.setup = function (App) {
 				}
 				if (defaultIvs && !hpType) {
 					for (let stat in BattleStatNames) {
-						if (curSet.ivs[stat] !== 31 && typeof curSet.ivs[stat] !== undefined) {
+						if (curSet.ivs[stat] !== 31 && typeof curSet.ivs[stat] !== "undefined") {
 							defaultIvs = false;
 							break;
 						}
@@ -495,7 +537,7 @@ exports.setup = function (App) {
 		name = Text.toId(name || '');
 		try {
 			return (App.data.getPokedex()[name] || {});
-		} catch (e) {}
+		} catch (e) { }
 		return {};
 	};
 
@@ -508,7 +550,7 @@ exports.setup = function (App) {
 		name = Text.toId(name || '');
 		try {
 			return (App.data.getItems()[name] || {});
-		} catch (e) {}
+		} catch (e) { }
 		return {};
 	};
 
@@ -521,7 +563,7 @@ exports.setup = function (App) {
 		name = Text.toId(name || '');
 		try {
 			return (App.data.getAbilities()[name] || {});
-		} catch (e) {}
+		} catch (e) { }
 		return {};
 	};
 
@@ -534,7 +576,7 @@ exports.setup = function (App) {
 		name = Text.toId(name || '');
 		try {
 			return (App.data.getMoves()[name] || {});
-		} catch (e) {}
+		} catch (e) { }
 		return {};
 	};
 

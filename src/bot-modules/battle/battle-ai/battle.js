@@ -6,15 +6,15 @@
 'use strict';
 
 const MAX_RECURSIVE = 5;
-const MIN_TIME_LOCK = 3 * 1000; // 3 secods to avoid send spam
+const MIN_TIME_LOCK = 3 * 1000; // 3 seconds to avoid send spam
 
 const Path = require('path');
 const Util = require('util');
 const Text = Tools('text');
 
-exports.setup = function (App) {
+exports.setup = function (App, CustomModules) {
 	const BattleData = require(Path.resolve(__dirname, "battle-data.js")).setup(App);
-	const Modules = require(Path.resolve(__dirname, "modules.js")).setup(App, BattleData);
+	const Modules = require(Path.resolve(__dirname, "modules.js")).setup(App, BattleData, CustomModules);
 	const DecisionMaker = require(Path.resolve(__dirname, "decision.js"));
 	const Calc = require(Path.resolve(__dirname, "calc.js"));
 
@@ -38,13 +38,13 @@ exports.setup = function (App) {
 				p3: new Player("p3"),
 				p4: new Player("p4"),
 			};
-			this.users = {};
+			this.users = Object.create(null);
 
 			this.self = null;
 			this.foe = null;
 
 			this.gametype = "singles";
-			this.gen = 8;
+			this.gen = 9;
 			this.tier = "ou";
 			this.rules = [];
 			this.variations = [];
@@ -60,7 +60,7 @@ exports.setup = function (App) {
 
 			this.waitingForRequestToMove = false;
 
-			this.conditions = {};
+			this.conditions = Object.create(null);
 
 			this.buffer = [];
 			this.lastSend = {
@@ -75,6 +75,11 @@ exports.setup = function (App) {
 				rqid: -1,
 				bp: 5,
 			};
+			this.lastRespectsCache = {
+				rqid: -1,
+				bp: 50,
+			};
+			this.leaveForbidden = false;
 		}
 
 		send(data) {
@@ -83,13 +88,16 @@ exports.setup = function (App) {
 			App.bot.sendTo(this.id, data);
 		}
 
-		log(txt) {
+		log(txt, consoleLog) {
 			if (!App.config.debug) return;
 			this.buffer.push(txt);
+			if (consoleLog) {
+				console.log(txt);
+			}
 		}
 
 		debug(txt) {
-			this.log('DEBUG: ' + txt);
+			this.log('DEBUG: ' + txt, true);
 		}
 
 		evalBattle(txt) {
@@ -132,6 +140,7 @@ exports.setup = function (App) {
 						if (decision[i].mega) str += " mega";
 						if (decision[i].zmove) str += " zmove";
 						if (decision[i].ultra) str += " ultra";
+						if (decision[i].terastallize) str += " terastallize";
 						if (decision[i].dynamax && decision[i].dynamax !== "still") str += " dynamax";
 						if (decision[i].target !== null) {
 							if (decision[i].target >= 0) str += " " + (decision[i].target + 1);
@@ -165,6 +174,7 @@ exports.setup = function (App) {
 
 		checkTimer() {
 			if (!this.self || !this.request) return; // Not playing
+			if (Config.turnTimerOn === false || this.timerExplicitlyTurnedOff) return; // Configured to be turned off
 			if (!this.timer) {
 				if (this.sentTimerReq && Date.now() - this.sentTimerReq < MIN_TIME_LOCK) return; // Do not spam timer commands
 				this.sentTimerReq = Date.now();
@@ -173,7 +183,7 @@ exports.setup = function (App) {
 		}
 
 		tick() {
-			if (!this.battleReadyToStart) {
+			if (!this.battleReadyToStart && !this.leaveForbidden) {
 				if (Date.now() - this.creationTimestamp > (90 * 1000)) {
 					// 1 minute waiting, leave
 					this.leaveBattle();
@@ -200,15 +210,22 @@ exports.setup = function (App) {
 		}
 
 		leave() {
+			if (this.leaveForbidden) {
+				this.send("/confirmready");
+				return;
+			}
 			if (!this.leaveInterval) {
 				this.leaveInterval = setInterval(function () {
-					this.send("/leave");
+					App.bot.sendTo("", "/noreply /leave " + this.id);
 				}.bind(this), 5000);
 			}
-			this.send('/leave');
+			App.bot.sendTo("", "/noreply /leave " + this.id);
 		}
 
 		leaveBattle() {
+			if (this.id.indexOf("game-") === 0) {
+				return;
+			}
 			this.send('/leavebattle');
 		}
 
@@ -288,7 +305,16 @@ exports.setup = function (App) {
 			return DecisionMaker.getDecisions(this, BattleData);
 		}
 
+		onDecisionTimeout() {
+			this.decisionTimeout = null;
+			this.makeDecision();
+		}
+
 		makeDecision(forced) {
+			if (this.decisionTimeout) {
+				clearTimeout(this.decisionTimeout);
+				this.decisionTimeout = null;
+			}
 			if (!this.self) return; // Not playing
 			this.debug(this.id + "->MakeDecision");
 			if (Config.maxTurns && this.turn > Config.maxTurns) {
@@ -329,6 +355,16 @@ exports.setup = function (App) {
 						this.lock = false;
 						this.sendDecision(decision);
 						return;
+					} else if (mod.fallback) {
+						mod = Modules.find(mod.fallback);
+						if (mod) {
+							decision = mod.decide(this, decisions);
+							if (decision instanceof Array) {
+								this.lock = false;
+								this.sendDecision(decision);
+								return;
+							}
+						}
 					}
 				}
 			} catch (ex) {
@@ -354,7 +390,7 @@ exports.setup = function (App) {
 			if (str.charAt(0) !== '|' || str.substr(0, 2) === '||') {
 				return;
 			} else {
-				let args = ['done'], kwargs = {};
+				let args = ['done'], kwargs = Object.create(null);
 				if (str !== '|') {
 					args = str.substr(1).split('|');
 				}
@@ -425,7 +461,15 @@ exports.setup = function (App) {
 		}
 
 		parseDetails(str) {
-			if (!str) return null;
+			if (!str) {
+				return {
+					species: "Bulbasaur",
+					level: 100,
+					shiny: false,
+					gender: false,
+					tera: "",
+				};
+			}
 			let details = str.split(",");
 			for (let d = 0; d < details.length; d++) {
 				details[d] = details[d].trim();
@@ -435,15 +479,33 @@ exports.setup = function (App) {
 				level: 100,
 				shiny: false,
 				gender: false,
+				tera: "",
 			};
-			if (details[details.length - 1] === "shiny") {
-				poke.shiny = true;
-				details.pop();
+
+			let done = false;
+
+			while (!done) {
+				if (details[details.length - 1] === "shiny") {
+					poke.shiny = true;
+					details.pop();
+					continue;
+				}
+
+				if (details[details.length - 1] === "M" || details[details.length - 1] === "F") {
+					poke.gender = details[details.length - 1];
+					details.pop();
+					continue;
+				}
+
+				if ((details[details.length - 1] + "").indexOf("tera:") === 0) {
+					poke.tera = ((details[details.length - 1] + "").split(":")[1] + "").trim();
+					details.pop();
+					continue;
+				}
+
+				done = true;
 			}
-			if (details[details.length - 1] === "M" || details[details.length - 1] === "F") {
-				poke.gender = details[details.length - 1];
-				details.pop();
-			}
+
 			if (details[1]) {
 				poke.level = parseInt(details[1].substr(1)) || 100;
 			}
@@ -459,7 +521,12 @@ exports.setup = function (App) {
 		}
 
 		parseStatus(str) {
-			if (!str) return null;
+			if (!str) {
+				return {
+					hp: 100,
+					status: false,
+				};
+			}
 			let status = {
 				hp: 100,
 				status: false,
@@ -494,28 +561,54 @@ exports.setup = function (App) {
 		}
 
 		getSide(str) {
-			if (!str) return null;
+			if (!str) return new Player("unknown");
 			str = str.split(":")[0];
-			return this.players[str];
+			if (this.players[str]) {
+				return this.players[str];
+			} else {
+				return new Player("unknown");
+			}
 		}
 
 		getActive(str) {
-			if (!str) return null;
+			if (!str) return new BattleData.Pokemon(BattleData.getPokemon(Text.toId("Bulbasaur"), this.gen), { name: "Unknown Pokemon" });
 			let side = str.substr(0, 2);
 			str = str.substr(2);
 			let pokeId = str.substr(0, 1);
-			let slot = this.parseSlot(pokeId);
-			str = str.substr(1);
-			let name = (str.substr(1) || "").trim();
-			if (this.players[side] && this.players[side].active[slot]) {
-				this.players[side].active[slot].name = name;
-				return this.players[side].active[slot];
+
+			if (pokeId === ":") {
+				// Any
+				let name = (str.substr(2) || "").trim();
+				if (this.players[side]) {
+					for (let poke of this.players[side].pokemon) {
+						if (poke.name === name) {
+							return poke;
+						}
+					}
+				}
+			} else {
+				// Active
+				let slot = this.parseSlot(pokeId);
+				str = str.substr(1);
+				let name = (str.substr(1) || "").trim();
+				if (this.players[side] && this.players[side].active[slot]) {
+					if (name) {
+						this.players[side].active[slot].name = name;
+					}
+					return this.players[side].active[slot];
+				}
 			}
-			return null;
+			return new BattleData.Pokemon(BattleData.getPokemon(Text.toId("Bulbasaur"), this.gen), { name: "Unknown Pokemon" });
 		}
 
 		parsePokemonIdent(str) {
-			if (!str) return null;
+			if (!str) {
+				return {
+					side: "unknown",
+					slot: 0,
+					name: "Bulbasaur",
+				};
+			}
 			let side = str.substr(0, 2);
 			str = str.substr(2);
 			let pokeId = str.substr(0, 1);
@@ -529,23 +622,47 @@ exports.setup = function (App) {
 			};
 		}
 
-		getCalcRequestPokemon(sideId, forceMega) {
+		getCalcRequestPokemon(sideId, forceMega, forceTera) {
 			let p = this.request.side.pokemon[sideId];
+			let identName = p.ident.split(": ")[1] || "";
 			let details = this.parseDetails(p.details);
 			let condition = this.parseStatus(p.condition);
+
+			let pokeActive = this.self.active ? this.self.active[sideId] : null;
+
+			if (!pokeActive) {
+				for (let i = 0; i < this.self.pokemon.length; i++) {
+					if (!this.self.pokemon[i].active && !this.self.pokemon[i].fainted && this.self.pokemon[i].hasSameDetails(identName, details)) {
+						pokeActive = this.self.pokemon[i];
+					}
+				}
+			}
+
 			let pokeA = new Calc.Pokemon(BattleData.getPokemon(details.species, this.gen),
 				{ level: details.level, shiny: details.shiny, gender: details.gender });
 			pokeA.item = BattleData.getItem(p.item, this.gen);
+
+			if (pokeActive) {
+				pokeA.tera = pokeActive.tera;
+				pokeA.timesHit = pokeActive.timesHit;
+				pokeA.supressedAbility = pokeActive.supressedAbility;
+			}
+
 			pokeA.ability = p.ability ? BattleData.getAbility(p.ability, this.gen) : BattleData.getAbility(p.baseAbility, this.gen);
 			pokeA.status = condition.status;
 			pokeA.hp = condition.hp;
 			pokeA.stats = p.stats;
+			pokeA.helpers = Object.create(null);
 			if (forceMega && (p.canMegaEvo || (this.request.active && this.request.active[sideId] && this.request.active[sideId].canMegaEvo))) {
 				if (pokeA.item.megaStone) {
 					pokeA.template = BattleData.getPokemon(pokeA.item.megaStone, this.gen);
 					pokeA.species = pokeA.template.species;
 					pokeA.ability = BattleData.getAbility(pokeA.template.abilities[0]);
 				}
+			}
+			if (forceTera && this.request.active && this.request.active[sideId] && this.request.active[sideId].canTerastallize) {
+				pokeA.tera = this.request.active[sideId].canTerastallize;
+				pokeA.typechange = [pokeA.tera];
 			}
 			return pokeA;
 		}
@@ -557,6 +674,9 @@ exports.setup = function (App) {
 			let res = 5;
 			if (this.request && this.request.side && this.request.side.pokemon) {
 				for (let poke of this.request.side.pokemon) {
+					if (poke.condition === "0 fnt") {
+						continue;
+					}
 					try {
 						res += (Math.floor(BattleData.getPokemon(poke.species).baseStats.atk / 10));
 					} catch (ex) {
@@ -569,7 +689,170 @@ exports.setup = function (App) {
 			return res;
 		}
 
+		countFaintedPokemon() {
+			let res = {
+				fainted: 0,
+				alive: 0,
+			};
+			if (this.request && this.request.side && this.request.side.pokemon) {
+				for (let poke of this.request.side.pokemon) {
+					if (poke.condition === "0 fnt") {
+						res.fainted++;
+					} else {
+						res.alive++;
+					}
+				}
+			}
+			return res;
+		}
+
+		getLastRespectsBasePower() {
+			if (this.lastRespectsCache.rqid === this.rqid) {
+				return this.lastRespectsCache.bp;
+			}
+			let res = 50;
+			if (this.request && this.request.side && this.request.side.pokemon) {
+				for (let poke of this.request.side.pokemon) {
+					if (poke.condition === "0 fnt") {
+						res += 50;
+					}
+				}
+			}
+			this.lastRespectsCache.bp = res;
+			this.lastRespectsCache.rqid = this.rqid;
+			return res;
+		}
+
+		supposeActivePokemonSimple(target, player) {
+			if (player === this.self && this.request.side.pokemon[target.slot]) {
+				return this.getCalcRequestPokemon(target.slot);
+			} else {
+				let poke = new Calc.Pokemon(target.template, {
+					level: target.level,
+					gender: target.gender,
+					shiny: target.shiny,
+					evs: Object.create(null),
+				});
+				poke.hp = target.hp;
+				poke.status = target.status;
+				poke.tera = target.tera;
+				poke.timesHit = target.timesHit;
+				poke.supressedAbility = target.supressedAbility;
+				if (target.item === "&unknown") {
+					poke.item = null;
+				} else {
+					poke.item = target.item;
+				}
+				if (target.ability === "&unknown") {
+					poke.ability = poke.template.abilities ? BattleData.getAbility(poke.template.abilities[0], this.gen) : null;
+				} else {
+					poke.ability = target.ability;
+				}
+				return poke;
+			}
+		}
+
+		onImmune(poke, effect, player) {
+			if (poke.helpers.lastReceivedEffect !== "move") {
+				return;
+			}
+
+			if (!this.request) {
+				return;
+			}
+
+			const move = BattleData.getMove(poke.helpers.lastReceivedMove, this.gen);
+			const poke2 = poke.helpers.lastReceivedMoveOrigin;
+			const player2 = this.players[poke.helpers.lastReceivedMoveSide];
+
+			if (!poke2 || !player2 || !player) {
+				return;
+			}
+
+			this.debug("[ON Immune] " + player2.id + "(" + poke2.slot + ")" + ": " + poke2.name + " | VS | " + player.id + "(" + poke.slot + ")" + ": " + poke.name);
+
+			const pokeA = this.supposeActivePokemonSimple(poke2, player2);
+			const conditionsA = new Calc.Conditions({
+				side: player2.side,
+				volatiles: poke2.volatiles,
+				boosts: poke2.boosts,
+			});
+
+			const pokeB = this.supposeActivePokemonSimple(poke, player);
+			const conditionsB = new Calc.Conditions({
+				side: player.side,
+				volatiles: poke.volatiles,
+				boosts: poke.boosts,
+			});
+
+			if (move.category === "Status") {
+				if (effect && effect.effectType === 'Ability') {
+					const pokeAIgnoredAbility = this.gen < 3 || pokeA.supressedAbility || ((this.conditions["magicroom"] || conditionsA.volatiles["embargo"] || !pokeA.item || pokeA.item.id !== "abilityshield") && (this.conditions["neutralizinggas"]));
+					const pokeBIgnoredAbility = this.gen < 3 || pokeB.supressedAbility || ((this.conditions["magicroom"] || conditionsB.volatiles["embargo"] || !pokeB.item || pokeB.item.id !== "abilityshield") && (this.conditions["neutralizinggas"] || move.ignoreAbility || (pokeA.ability && !pokeAIgnoredAbility && (pokeA.ability.id in { "moldbreaker": 1, "turboblaze": 1, "teravolt": 1, "myceliummight": 1 }))));
+
+					if (pokeBIgnoredAbility) {
+						// The target has an Ability Shield
+						this.debug("[Immune] Detected ability shield from status move: " + move.id);
+						poke.item = BattleData.getItem(Text.toId("Ability Shield"), this.gen);
+					}
+				}
+				return;
+			}
+
+			const dmg = Calc.calculate(pokeA, pokeB, move, conditionsA, conditionsB, this.conditions, this.gen).getMax();
+
+			this.debug("[Immune] Current damage: " + dmg);
+
+			if (dmg > 0) {
+				// Maybe a Zoroark?
+
+				let oldTemplate = pokeB.template;
+				pokeB.template = BattleData.getPokemon(Text.toId("Zoroark"), this.gen);
+				const dmgZoroark = Calc.calculate(pokeA, pokeB, move, conditionsA, conditionsB, this.conditions, this.gen).getMax();
+				pokeB.template = oldTemplate;
+
+				this.debug("[Immune] Zoroark damage: " + dmgZoroark);
+
+				if (dmgZoroark <= 0) {
+					// The target is a zoroark disguised
+					poke.addVolatile("zoroark");
+				} else {
+					// Maybe a Zoroark-Hisui?
+
+					oldTemplate = pokeB.template;
+					pokeB.template = BattleData.getPokemon(Text.toId("Zoroark-Hisui"), this.gen);
+					const dmgZoroarkHisui = Calc.calculate(pokeA, pokeB, move, conditionsA, conditionsB, this.conditions, this.gen).getMax();
+					pokeB.template = oldTemplate;
+
+					this.debug("[Immune] Zoroark-Hisui damage: " + dmgZoroarkHisui);
+
+					if (dmgZoroarkHisui <= 0) {
+						poke.addVolatile("zoroarkhisui");
+					}
+				}
+
+				if (effect && effect.effectType === 'Ability') {
+					// Calculate again with ability shield
+					let oldItem = pokeB.item;
+					pokeB.item = BattleData.getItem(Text.toId("Ability Shield"), this.gen);
+					const dmgAbilityShield = Calc.calculate(pokeA, pokeB, move, conditionsA, conditionsB, this.conditions, this.gen).getMax();
+					pokeB.item = oldItem;
+
+					this.debug("[Immune] Ability shield damage: " + dmgAbilityShield);
+
+					if (dmgAbilityShield <= 0) {
+						// The target has an ability shield
+						poke.item = BattleData.getItem(Text.toId("Ability Shield"), this.gen);
+					}
+				}
+			}
+		}
+
 		destroy() {
+			if (this.decisionTimeout) {
+				clearTimeout(this.decisionTimeout);
+				this.decisionTimeout = null;
+			}
 			if (this.leaveInterval) {
 				clearInterval(this.leaveInterval);
 				this.leaveInterval = null;

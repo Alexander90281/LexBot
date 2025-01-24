@@ -33,7 +33,7 @@ module.exports = {
             case 'new':
             case 'create':
                 let format;
-                if (params.length < 7) return this.errorReply("Uso: " + this.token + "war new, [total/lineups], [tier/multitier], [players], [clanA], [clanB], [room/groupchat]");
+                if (params.length < 7) return this.errorReply("Uso: " + this.token + "war new, [total/lineups], [( |!)tier/multitier], [players], [clanA], [clanB], [room/groupchat]");
                 if (!this.can('war', this.room)) return this.replyAccessDenied('war');
                 if (wars.warNum() > 3) return this.errorReply("No se pueden crear mas de 4 guerras al mismo tiempo.");
                 let roomType = params[6].trim();
@@ -41,16 +41,20 @@ module.exports = {
                 if (wars.getTourData(roomId) && roomType !== 'groupchat') return this.errorReply("Ya había una guerra en esta sala.");
                 let size = parseInt(params[3]);
                 if (size < 1) return this.errorReply("Mínimo deben ser 1 jugadores por clan.");
+                let allowRandomFormat = false;
                 if (App.bot.formats[Text.toId(params[2])] === undefined && Text.toId(params[2]) !== 'multitier') {
                     return this.errorReply("Formato no válido.");
                 } else {
                     if (Text.toId(params[2]) === 'multitier') {
                         format = 'Multi-Tier';
                     } else {
+                        if (params[2].trim().startsWith('!')) {
+                            allowRandomFormat = true;
+                        }
                         format = App.bot.formats[Text.toId(params[2])].name;
                     }
                 }
-                if (format.includes('Random') || format.includes('Challenge Cup')) return this.errorReply('No está permitido jugar un formato aleatorio.');
+                if (!allowRandomFormat && (format.includes('Random') || format.includes('Challenge Cup'))) return this.errorReply('No está permitido jugar un formato aleatorio.');
                 if (!clan.getProfile(params[4]) || !clan.getProfile(params[5])) return this.errorReply("Alguno de los clanes no existía.");
                 let dataClanA = clan.getProfile(params[4]);
                 let dataClanB = clan.getProfile(params[5]);
@@ -173,7 +177,7 @@ module.exports = {
                 if (!tourData) return this.reply("No había ninguna guerra en esta sala.");
                 let display1 = this.byIdent.name + " ha cancelado la guerra entre " + Text.toId(tourData.teamA) + " y " + Text.toId(tourData.teamB) + ".";
                 this.send("/modnote " + display1, this.room);
-                let display2 = '<div class="broadcast-red"><strong>' + this.byIdent.name + ' ha cancelado la Guerra entre ' + tourData.teamA + ' y ' + tourData.teamB + '!</strong><br>Usa el comando <b>,war request</b> para solicitar otra guerra.</div><br>';
+                let display2 = '<div class="broadcast-red"><strong>' + this.byIdent.name + ' ha cancelado la Guerra entre ' + tourData.teamA + ' y ' + tourData.teamB + '!</strong><br>Usa el comando <b>.war request</b> para solicitar otra guerra.</div><br>';
                 this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, this.room);
                 if (wars.warRoomType(roomId) === 'groupchat') this.send('/deletegroupchat', this.room);
                 wars.endTeamTour(roomId);
