@@ -15,4 +15,21 @@ module.exports = {
 			this.pmReply(Text.stripCommands(randCatUrl));
 		}
     },
+
+    httpcat: async function (App) {
+        if (!this.can('random', this.room)) return this.replyAccessDenied('random');
+        let target = this.arg.trim();
+        if (!target) return this.pmReply('Uso: ' + this.token + 'httpcat [status code] - From 100 to 599.');
+        const statusCode = parseInt(target);
+        if (Number.isNaN(statusCode)) return this.pmReply('Uso: ' + this.token + 'httpcat [status code] - From 100 to 599.');
+        if (statusCode < 100 || statusCode > 599) return this.pmReply('Uso: ' + this.token + 'httpcat [status code] - From 100 to 599.');
+        const link = 'https://http.cat/' + statusCode.toString();
+        let roomData = App.bot.rooms[this.room];
+		let botid = Text.toId(App.bot.getBotNick());
+		if (this.can('random') && roomData && roomData.users[botid] && this.parser.equalOrHigherGroup({ group: roomData.users[botid] }, 'voice')) {
+			this.send('!show ' + link, this.room);
+		} else {
+			this.pmReply(Text.stripCommands(link));
+		}
+    },
 };
