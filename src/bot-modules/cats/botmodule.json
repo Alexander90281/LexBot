@@ -1,0 +1,14 @@
+{
+    "id": "cats",
+    "name": "cats",
+    "main": "main.js",
+    "permissions": {
+        "commands": {
+            "excepted": true
+        }
+    },
+    "commands": [
+      "commands.js"
+    ],
+    "description": "Meow ~"
+  }

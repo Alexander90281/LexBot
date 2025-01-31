@@ -255,6 +255,7 @@ exports.setup = function (App) {
 
 		parseTourResults(room, data) {
 			if (data.format === undefined) return;
+			if (App.bot.formats[data.format] === undefined || App.bot.formats[data.format].name === undefined) return;
 			let tier = App.bot.formats[data.format].name;
 			let config = App.config.modules.tourleaderboards[room];
 			if (!config) return;
