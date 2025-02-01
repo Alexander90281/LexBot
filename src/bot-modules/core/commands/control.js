@@ -234,6 +234,7 @@ module.exports = {
 
 	memory: function (App) {
 		this.setLangFile(Lang_File);
+		if (!this.can('say', this.room)) return this.replyAccessDenied('say');
 		const memoryData = Process.memoryUsage();
 		const memoryUsage = {
 			rss: `<strong>RSS</strong>: ${formatMemoryUsage(memoryData.rss)} -> Resident Set Size - total memory allocated for the process execution`,
