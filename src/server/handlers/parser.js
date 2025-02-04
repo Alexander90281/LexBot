@@ -46,7 +46,7 @@ exports.setup = function (App) {
 		let ok = null, error = null;
 		if (context.post.edit) {
 			let groups = (context.post.groups || "").split(',').map(Text.trim).filter(group => group);
-			let defGroups = ['voice', 'driver', 'mod', 'bot', 'owner', 'admin'];
+			let defGroups = ['voice', 'prizewinner', 'driver', 'mod', 'bot', 'owner', 'admin'];
 			for (let group of defGroups) {
 				if (groups.indexOf(context.post[group]) < 0) {
 					error = 'Group corresponding to defined group <strong>' + Text.escapeHTML(group) + '</strong> must be defined.';
@@ -83,6 +83,7 @@ exports.setup = function (App) {
 		htmlVars.pmtokens = Text.escapeHTML(App.parser.data.pmTokens.join(' '));
 		htmlVars.groups = Text.escapeHTML(App.config.parser.groups.join(', '));
 		htmlVars.voice = Text.escapeHTML(App.config.parser.voice);
+		htmlVars.prizewinner = Text.escapeHTML(App.config.parser.prizewinner);
 		htmlVars.driver = Text.escapeHTML(App.config.parser.driver);
 		htmlVars.mod = Text.escapeHTML(App.config.parser.mod);
 		htmlVars.bot = Text.escapeHTML(App.config.parser.bot);

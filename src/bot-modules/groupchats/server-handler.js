@@ -137,7 +137,7 @@ exports.setup = function (App) {
 			let group = Text.toId(context.post.group);
 			try {
 				check(user && user.length < 20, 'You must specify a valid username');
-				check(group && (group in {"none": 1, "voice": 1, "driver": 1, "mod": 1}), 'You must specify a valid group');
+				check(group && (group in {"none": 1, "voice": 1, "prizewinner": 1, "driver": 1, "mod": 1}), 'You must specify a valid group');
 			} catch (err) {
 				error = err.message;
 			}
