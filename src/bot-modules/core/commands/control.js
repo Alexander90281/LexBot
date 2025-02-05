@@ -247,12 +247,7 @@ module.exports = {
 			html += `<li>${elem}</li>`;
 		}
 		html += '</ul></div>';
-
-		if (this.isPM) {
-			this.send("/pmuhtml " + this.byIdent.name + "," + Text.parseUserIdent(App.bot.getBotNick()).id + "," + html, Text.mainRoom(App));
-        } else {
-            this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html, this.room);
-        }
+        this.send('!htmlbox ' + html, this.room);
 	},
 
 	contime: function (App) {
