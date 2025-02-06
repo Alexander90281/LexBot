@@ -41,7 +41,7 @@ module.exports = {
         if (!target) return this.pmReply('Uso: ' + this.token + 'sprite [Dex] - Dex number from 1 to 1025.');
         const dexNumber = parseInt(target);
         if (Number.isNaN(dexNumber)) return this.pmReply('Uso: ' + this.token + 'sprite [Dex] - Dex number from 1 to 1025.');
-        if (dexNumber < 1 || dexNumber > 1025) return this.pmReply('Uso: ' + this.token + 'sprite [Dex] - Dex number from 1 to 1025.');
+        if (dexNumber < 0 || dexNumber > 1025) return this.pmReply('Uso: ' + this.token + 'sprite [Dex] - Dex number from 1 to 1025.');
         const coord = {x: dexToX(dexNumber), y: dexToY(dexNumber)};
         const htmlSpan = getHtmlIconFromDex(dexNumber);
         let html = `<div class="infobox">${htmlSpan} <b>Dex</b> #${dexNumber} | <b>X</b> -${coord.x} | <b>Y</b> -${coord.y}</div>`;
