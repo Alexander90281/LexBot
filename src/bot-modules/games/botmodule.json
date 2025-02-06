@@ -13,7 +13,7 @@
 	 "wordgames/commands.js"
   ],
   "permissions": {
-	"games": {"group": "owner"}
+	"games": {"group": "prizewinner"}
   },
   "handlers": [
     "trivia/server-handler.js",

@@ -7,14 +7,16 @@
   ],
   "commands": [
     "poke-trans/commands.js",
-	"poke-data/commands.js",
-	"usage/commands.js"
+	  "poke-data/commands.js",
+    "sprites/commands.js",
+	  "usage/commands.js"
   ],
   "permissions": {
 	"pokemon": {"group": "voice"},
 	"translate": {"group": "driver"},
 	"usage": {"group": "voice"},
-	"usagedata": {"group": "driver"}
+	"usagedata": {"group": "driver"},
+  "sprite": {"group": "voice"}
   },
   "langfiles": [
     "./poke-data/commands.translations",

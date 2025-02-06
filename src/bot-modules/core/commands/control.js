@@ -234,6 +234,7 @@ module.exports = {
 
 	memory: function (App) {
 		this.setLangFile(Lang_File);
+		if (!this.can('say', this.room)) return this.replyAccessDenied('say');
 		const memoryData = Process.memoryUsage();
 		const memoryUsage = {
 			rss: `<strong>RSS</strong>: ${formatMemoryUsage(memoryData.rss)} -> Resident Set Size - total memory allocated for the process execution`,
@@ -246,12 +247,7 @@ module.exports = {
 			html += `<li>${elem}</li>`;
 		}
 		html += '</ul></div>';
-
-		if (this.isPM) {
-			this.send("/pmuhtml " + this.byIdent.name + "," + Text.parseUserIdent(App.bot.getBotNick()).id + "," + html, Text.mainRoom(App));
-        } else {
-            this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html, this.room);
-        }
+        this.send('!htmlbox ' + html, this.room);
 	},
 
 	contime: function (App) {

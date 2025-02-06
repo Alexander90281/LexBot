@@ -12,6 +12,7 @@
 'use strict';
 
 const Path = require('path');
+const Pastie = Tools('pastie');
 const Text = Tools('text');
 const Chat = Tools('chat');
 const LineSplitter = Tools('line-splitter');
@@ -255,6 +256,30 @@ module.exports = {
             this.send('/adduhtml phbot' + ',' + html, this.room);
         }
     },
+
+	backuplb: function (App) {
+		this.setLangFile(Lang_File);
+		if (!this.can('tourldbconfig', this.room)) return this.replyAccessDenied('tourldbconfig');
+		const mod = App.modules.tourleaderboards.system;
+		const Config = App.config.modules.tourleaderboards;
+		const room = this.parseRoomAliases(Text.toRoomid(this.arg)) || this.room;
+        if (!room) return this.errorReply(this.usage({ desc: this.usageTrans('room') }));
+		if (!Config[room]) return this.errorReply(this.mlt(0) + " " + Chat.italics(room));
+		const top = mod.getTop(room);
+		const today = new Date();
+		const topResults = [];
+		topResults.push(today.toUTCString());
+		for (let i = 0; i < top.length; i++) {
+			topResults.push(`#${i + 1} ${top[i][0]} ${toDecimalFormat(top[i][6])}`);
+		}
+		Pastie.upload(topResults.join('\n'), function (link, err) {
+			if (err) {
+				this.pmReply('Error durante la creación de los datos. No fue posible disponer del servicio de pastie.');
+			} else {
+				this.pmReply(`Backup de los datos de la leaderboard a la fecha de __${today.toUTCString()}__: ${link}`);
+			}
+		}.bind(this));
+	},
 
 	top5: function (App) {
 		this.setLangFile(Lang_File);
