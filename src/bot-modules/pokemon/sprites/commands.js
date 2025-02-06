@@ -26,9 +26,17 @@ function getHtmlIconFromDex(dex) {
     return getHtmlIcon(dexToX(dex), dexToY(dex));
 }
 
+function escapeHTML(str) {
+    return str
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
+}
+
 module.exports = {
     sprite: function (App) {
-        if (!this.can('say', this.room)) return this.replyAccessDenied('say');
         const target = this.arg.trim();
         if (!target) return this.pmReply('Uso: ' + this.token + 'sprite [Dex] - Dex number from 1 to 1025.');
         const dexNumber = parseInt(target);
@@ -36,7 +44,8 @@ module.exports = {
         if (dexNumber < 1 || dexNumber > 1025) return this.pmReply('Uso: ' + this.token + 'sprite [Dex] - Dex number from 1 to 1025.');
         const coord = {x: dexToX(dexNumber), y: dexToY(dexNumber)};
         const htmlSpan = getHtmlIconFromDex(dexNumber);
-        const html = `<div class="infobox">${htmlSpan} <b>Dex</b> #${dexNumber} | <b>X</b> -${coord.x} | <b>Y</b> -${coord.y}</div>`;
+        let html = `<div class="infobox">${htmlSpan} <b>Dex</b> #${dexNumber} | <b>X</b> -${coord.x} | <b>Y</b> -${coord.y}</div>`;
+        html += `<details><summary>HTML code</summary> <code>${escapeHTML(htmlSpan)}</code></details>`;
         this.send('!htmlbox ' + html, this.room);
     }
 };
