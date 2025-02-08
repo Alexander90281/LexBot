@@ -34,6 +34,8 @@ function escapeHTML(str) {
 }
 
 module.exports = {
+    picon: 'icon',
+    pokeicon: 'icon',
     icon: function (App) {
         const target = this.arg.trim();
         if (!target) return this.pmReply('Uso: ' + this.token + 'icon [Dex] - Dex number from 1 to 1025.');
