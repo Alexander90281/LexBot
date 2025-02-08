@@ -462,6 +462,40 @@ module.exports = {
         this.restrictReply('El fondo personalizado de ' + target + ' fue eliminado.');
     },
 
+    /*setheadercolor: 'sethdcolor',
+    sethdcolor: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
+        console.log(roomData, roomData.users);
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
+        let target = this.arg.split(',');
+        if (!target || target.length < 2) return this.errorReply('Uso: ' + this.token + 'sethdcolor [usuario], [hex code]');
+        let user = Text.toId(target[0]).trim();
+        let profile = Db('profile').get(user, { data: { title: {}, music: {} } });
+        let color = target[1].trim();
+        if (color.charAt(0) !== "#") return this.errorReply('El color tiene que ser un hex que comience con "#". (Ej: #ff0000)');
+        profile.headerColor = color;
+        Db('profile').set(user, profile);
+        this.restrictReply('Has establecido el header color de perfil para ' + user + ' en ' + color + '.');
+    },
+
+    removeheadercolor: 'rmhdcolor',
+    rmhdcolor: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+        let roomData = App.bot.rooms[Text.mainRoom(App)];
+        if (!this.parser.equalOrHigherGroup({ group: roomData.users[this.byIdent.id] }, 'mod')) return this.replyAccessDenied('profile');
+        let target = this.arg.trim();
+        let userid = Text.toId(target);
+        let profile = Db('profile').get(userid, { data: { title: {}, music: {} } });
+        if (!target) return this.errorReply('Uso: ' + this.token + 'pcolortake [usuario]');
+        if (!profile.color) return this.errorReply(target + ' no tiene un color de perfil establecido.');
+        delete profile.color;
+        Db('profile').set(userid, profile);
+        let disp = Profile.nameColor(this.byIdent.name, true) + ' ha eliminado el color de tu perfil.';
+        this.send('/pmuhtml ' + userid + ',' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp, Text.mainRoom(App));
+        this.restrictReply('Has removido el color de perfil de ' + target + '.');
+    },*/
+
     musicadd: 'musicset',
     musicgive: 'musicset',
     musicset: function (App) {
@@ -755,11 +789,15 @@ module.exports = {
             }
         });
 
+        let headerColor = 'rgba(99, 155, 205 , 0.95)';
+        if (profile.headerColor && profile.headerColor !== '') {
+            headerColor = profile.headerColor;
+        }
         let profileData = '';
         if (profile.background) {
-            profileData += '<br><center><strong>Perfil de ' + userColor(username) + ' en Hispano</strong></center><br><div class="profile-box"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #004888 ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(99, 155, 205 , 0.95)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Avatar<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Perfil<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Contacto</th><tr style="background-image: url(' + profile.background + '); background-size: 100% 130%</tr>';
+            profileData += '<br><center><strong>Perfil de ' + userColor(username) + ' en Hispano</strong></center><br><div class="profile-box"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #004888 ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: ' + headerColor + '"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Avatar<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Perfil<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Contacto</th><tr style="background-image: url(' + profile.background + '); background-size: 100% 130%</tr>';
         } else {
-            profileData += '<br><center><strong>Perfil de ' + userColor(username) + ' en Hispano</strong></center><br><div class="profile-box"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #004888 ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(99, 155, 205 , 0.95)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Avatar<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Perfil<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Contacto</th><tr style="background-color: rgba(242,247,250,.98)></tr>';
+            profileData += '<br><center><strong>Perfil de ' + userColor(username) + ' en Hispano</strong></center><br><div class="profile-box"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #004888 ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: ' + headerColor + '"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Avatar<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Perfil<th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Contacto</th><tr style="background-color: rgba(242,247,250,.98)></tr>';
         }
         profileData += '<tr style="border: 1px solid #aaa ; padding: 4px"><td style="border: 1px solid #aaa ; text-align: center"><img src="' + avatar + '" height="80" width="80" style="border-radius: 10px"></td>';
         profileData += '<td style="border: 1px solid #aaa ; text-align: left"><br>';
