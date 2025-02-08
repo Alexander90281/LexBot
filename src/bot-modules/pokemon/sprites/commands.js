@@ -1,7 +1,5 @@
 'use strict';
 
-// const Text = Tools('text');
-
 const iconsURL = 'https://play.pokemonshowdown.com/sprites/pokemonicons-sheet.png?v19';
 const dexLimit = 1025;
 
@@ -36,13 +34,13 @@ function escapeHTML(str) {
 }
 
 module.exports = {
-    sprite: function (App) {
+    icon: function (App) {
         const target = this.arg.trim();
-        if (!target) return this.pmReply('Uso: ' + this.token + 'sprite [Dex] - Dex number from 1 to 1025.');
+        if (!target) return this.pmReply('Uso: ' + this.token + 'icon [Dex] - Dex number from 1 to 1025.');
         let dexNumber = parseInt(target);
-        if (Number.isNaN(dexNumber)) return this.pmReply('Uso: ' + this.token + 'sprite [Dex] - Dex number from 1 to 1025.');
+        if (Number.isNaN(dexNumber)) return this.pmReply('Uso: ' + this.token + 'icon [Dex] - Dex number from 1 to 1025.');
         if (dexNumber < 0) dexNumber *= -1;
-        if (dexNumber > 1025) return this.pmReply('Uso: ' + this.token + 'sprite [Dex] - Dex number from 1 to 1025.');
+        if (dexNumber > 1025) return this.pmReply('Uso: ' + this.token + 'icon [Dex] - Dex number from 1 to 1025.');
         const coord = {x: dexToX(dexNumber), y: dexToY(dexNumber)};
         const htmlSpan = getHtmlIconFromDex(dexNumber);
         let html = `<div class="infobox">${htmlSpan} <b>Dex</b> #${dexNumber} | <b>X</b> -${coord.x} | <b>Y</b> -${coord.y}</div>`;

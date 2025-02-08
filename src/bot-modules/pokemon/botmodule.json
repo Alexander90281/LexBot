@@ -12,11 +12,11 @@
 	  "usage/commands.js"
   ],
   "permissions": {
-	"pokemon": {"group": "voice"},
-	"translate": {"group": "driver"},
-	"usage": {"group": "voice"},
-	"usagedata": {"group": "driver"},
-  "sprite": {"group": "voice"}
+	  "pokemon": {"group": "voice"},
+	  "translate": {"group": "driver"},
+	  "usage": {"group": "voice"},
+	  "usagedata": {"group": "driver"},
+    "icon": {"group": "voice"}
   },
   "langfiles": [
     "./poke-data/commands.translations",
