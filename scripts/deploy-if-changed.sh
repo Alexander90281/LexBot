@@ -14,11 +14,11 @@ if [ $LOCAL = $REMOTE ]; then
 elif [ $LOCAL = $BASE ]; then
     BUILD_VERSION=$(git rev-parse HEAD)
     echo "$(date --utc +%FT%TZ): Changes detected, deploying new version: $BUILD_VERSION"
-    ./deploy.sh
+    $BOT_PATH/scripts/deploy.sh
 elif [ $REMOTE = $BASE ]; then
     echo "$(date --utc +%FT%TZ): Local changes detected, stashing"
     git stash
-    ./deploy.sh
+    $BOT_PATH/scripts/deploy.sh
 else
     echo "$(date --utc +%FT%TZ): Git is diverged, this is unexpected"
 fi

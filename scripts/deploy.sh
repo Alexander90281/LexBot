@@ -15,4 +15,4 @@ forever stopall
 sleep 1
 
 echo "$(date --utc +%FT%TZ): Launching bot..."
-forever start showdown-chatbot
+forever start $BOT_PATH/showdown-chatbot
