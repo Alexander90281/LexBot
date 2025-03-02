@@ -1,9 +1,8 @@
 version: '3.9'
 
 services:
-
   bot:
-    image: asanrom/showdown-chatbot
+    build: .
     ports:
       - '8080:8080'
       - '443:443'
