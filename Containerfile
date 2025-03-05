@@ -6,10 +6,7 @@ WORKDIR $DIR
 FROM base AS builder
 
 # Folders for persistent data and configuration
-RUN mkdir ./data
-RUN mkdir ./config
-RUN mkdir ./logs
-RUN mkdir ./instances
+RUN mkdir -p ./data ./config ./logs ./instances
 
 # Copy the necessary files
 COPY package*.json run-forever showdown-chatbot config-example.js ./
