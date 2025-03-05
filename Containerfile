@@ -1,27 +1,47 @@
-FROM node:20-alpine
+FROM node:20-alpine AS base
 
-RUN mkdir /bot
+ENV DIR /bot
+WORKDIR $DIR
 
-RUN mkdir /bot/data
-RUN mkdir /bot/config
-RUN mkdir /bot/logs
-RUN mkdir /bot/instances
+FROM base AS build
 
-WORKDIR /bot
+# Persistent data and configuration
+RUN mkdir $DIR/data
+RUN mkdir $DIR/config
+RUN mkdir $DIR/logs
+RUN mkdir $DIR/instances
 
-# Install dependencies
+COPY package*.json run-forever showdown-chatbot config-example.js ./
 
-ADD package.json /bot/package.json
-ADD package-lock.json /bot/package-lock.json
+COPY /src ./src
+COPY /static ./static
 
-RUN npm install
+# Deps
+RUN npm ci
+RUN npm prune --production
 
-# Add source files
+FROM base AS production
 
-ADD . /bot
+# Copy modules
+COPY --from=build $DIR/node_modules ./node_modules
+COPY --from=build $DIR/package.json ./package.json
+# Copy data
+COPY --from=build $DIR/config ./config
+COPY --from=build $DIR/data ./data
+COPY --from=build $DIR/logs ./logs
+COPY --from=build $DIR/instances ./instances
+# Copy source
+COPY --from=build $DIR/src ./src
+COPY --from=build $DIR/static ./static
+# Copy scripts
+COPY --from=build $DIR/run-forever ./run-forever
+COPY --from=build $DIR/showdown-chatbot ./showdown-chatbot
+COPY --from=build $DIR/config-example.js ./config-example.js
 
+# Permissions
+ENV USER node
 ENV NODE_ENV=production
 
-# Entry point
+USER $USER
 
 ENTRYPOINT ["node", "run-forever"]

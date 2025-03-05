@@ -9,10 +9,13 @@ echo "$(date --utc +%FT%TZ): Releasing new bot version. $BUILD_VERSION"
 
 echo "$(date --utc +%FT%TZ): Running build..."
 
-echo "$(date --utc +%FT%TZ): Scaling old process down..."
-forever stopall
+podman-compose down
+podman-compose build
+
+echo "$(date --utc +%FT%TZ): Launching bot..."
+
+podman-compose up -d --no-deps
 
 sleep 1
 
-echo "$(date --utc +%FT%TZ): Launching bot..."
-forever start showdown-chatbot
+podman-compose logs
