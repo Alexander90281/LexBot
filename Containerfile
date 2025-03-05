@@ -38,9 +38,7 @@ COPY --from=builder $DIR/showdown-chatbot ./showdown-chatbot
 COPY --from=builder $DIR/config-example.js ./config-example.js
 
 # Container environment permissions
-ENV USER node
 ENV NODE_ENV=production
-USER $USER
 
 # Expose ports
 EXPOSE 8080
