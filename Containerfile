@@ -22,20 +22,7 @@ RUN npm prune --production
 FROM base AS production
 
 # Copy packages
-COPY --from=builder $DIR/node_modules ./node_modules
-COPY --from=builder $DIR/package.json ./package.json
-# Copy data
-COPY --from=builder $DIR/config ./config
-COPY --from=builder $DIR/data ./data
-COPY --from=builder $DIR/logs ./logs
-COPY --from=builder $DIR/instances ./instances
-# Copy source files
-COPY --from=builder $DIR/src ./src
-COPY --from=builder $DIR/static ./static
-# Copy scripts
-COPY --from=builder $DIR/run-forever ./run-forever
-COPY --from=builder $DIR/showdown-chatbot ./showdown-chatbot
-COPY --from=builder $DIR/config-example.js ./config-example.js
+COPY --from=builder $DIR .
 
 # Container environment permissions
 ENV NODE_ENV=production
