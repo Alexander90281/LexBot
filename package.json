@@ -22,13 +22,12 @@
     "discord.js": "^12.2.0",
     "forever": "^1.0.1",
     "json5": "2.2.3",
-    "moment": "^2.27.0",
-    "origindb": "^2.5.2",
-    "probe-image-size": "7.1.0",
-    "request": "^2.88.2",
+    "moment": "^2.31.0",
+    "origindb": "^2.6.1",
+    "probe-image-size": "7.5.0",
     "sockjs-client": "1.6.1",
     "weather-js": "2.0.0",
-    "websocket": "1.0.34"
+    "websocket": "1.0.35"
   },
   "optionalDependencies": {
     "githubhook": "1.9.3",
