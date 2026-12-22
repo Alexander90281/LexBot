@@ -19,15 +19,11 @@ exports.setup = function (App) {
         let name = Text.parseUserIdent(by).name;
         let pokedex = App.data.getPokedex();
         if (/^https?:\/\/pokepast\.es\/[0-9a-z]+(?:\/json)?$/.test(msg)) {
-            let link = msg;
-            require('request')((link.endsWith('/json') ? link : (link + '/json')), (error, response, body) => {
-                if (error) return;
-                let obj;
-                try {
-                    obj = JSON.parse(body);
-                } catch (e) {
-                    return this.reply('Invalid paste.');
-                }
+            let link = msg.endsWith('/json') ? msg : (msg + '/json');
+            fetch(link).then(response => {
+                if (!response.ok) throw new Error('PokéPaste request failed with status ' + response.status);
+                return response.json();
+            }).then(obj => {
                 let me = obj.paste.split(/(?:^|\r?\n\r?\n)([^\r\n]*?)\r?\n/g).length;
                 me = me - 1;
                 me = me / 2;
@@ -46,6 +42,12 @@ exports.setup = function (App) {
                 pkmn = pkmn.map(m => `<psicon pokemon="${m}" style="veritcal-align: middle;">`).join('');
                 let display = '<b>Equipo de</b> ' + nameColor(name, true) + (!obj.author ? '' : ' (Author: ' + obj.author + ')') + '<details><summary><strong></strong> <small>(Haz click para exportar)</small><br><div style="display: inline ; width: 100%"><div style="text-align: center ; background-color: rgba(102 , 136 , 170 , 0.4) ; margin: 5px ; padding: 2px ; border: 1px solid #68a ; border-radius: 4px ; width: 264px ; height: 50px"><center><strong>' + obj.title + '</strong></center>' + pkmn + '</div></div></summary><br><hr><br>' + obj.paste.replace(/\n/g, '<br>') + '<hr></details>';
                 App.bot.sendTo(room, '/addhtmlbox ' + display);
+            }).catch(error => {
+                if (error instanceof SyntaxError) {
+                    App.bot.sendTo(room, 'Invalid paste.');
+                    return;
+                }
+                App.bot.sendTo(room, 'Unable to retrieve paste: ' + error.message);
             });
         }
     });
