@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node run-forever",
-    "test": "eslint --cache showdown-chatbot config-example.js src/ && node tests/profile-card-footer.test.js && node tests/trainer-sprites.test.js && node tests/tour-leaderboard-profile-card.test.js",
+    "test": "eslint --cache showdown-chatbot config-example.js src/ && node tests/profile-card-footer.test.js && node tests/trainer-sprites.test.js && node tests/tour-leaderboard-profile-card.test.js && node tests/clansplay.test.js",
     "fix-test": "eslint --fix --cache showdown-chatbot config-example.js src/"
   },
   "main": "showdown-chatbot",

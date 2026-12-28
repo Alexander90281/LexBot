@@ -24,6 +24,16 @@ if (!FileSystem.existsSync(warLogDataFile)) {
 let clans = JSON.parse(FileSystem.readFileSync(clanDataFile).toString());
 let warLog = JSON.parse(FileSystem.readFileSync(warLogDataFile).toString());
 
+for (let id in clans) {
+    if (!clans[id].requests) clans[id].requests = {};
+}
+
+function clearRequests(userId) {
+    for (let id in clans) {
+        if (clans[id].requests) delete clans[id].requests[userId];
+    }
+}
+
 exports.clans = clans;
 exports.warLog = warLog;
 
@@ -178,6 +188,7 @@ exports.setup = function (App) {
             leaders: {},
             oficials: {},
             invitations: {},
+            requests: {},
             logo: "https://i.imgur.com/m6wMUiW.png",
             lema: "Lema no establecido",
             medals: {},
@@ -408,6 +419,7 @@ exports.setup = function (App) {
         }
 
         clans[clanId].members[userId] = 1;
+        clearRequests(userId);
         return true;
     };
 
@@ -450,6 +462,7 @@ exports.setup = function (App) {
         if (!clans[clanId].invitations[userId]) return null;
         clans[clanId].members[userId] = 1;
         delete clans[clanId].invitations[userId];
+        clearRequests(userId);
 
         return true;
     };

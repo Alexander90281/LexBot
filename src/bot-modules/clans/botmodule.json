@@ -5,7 +5,8 @@
   "commands": [
     "wars/commands.js",
     "wars/customwar.js",
-    "clan/commands.js"
+    "clan/commands.js",
+    "clan/clansplay.js"
   ],
   "permissions": {
 	"alter": {"group": "owner"},
