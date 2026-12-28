@@ -16,7 +16,6 @@ const Pastie = Tools('pastie');
 const Text = Tools('text');
 const Chat = Tools('chat');
 const LineSplitter = Tools('line-splitter');
-const Db = require('origindb')('config/db');
 
 const Lang_File = Path.resolve(__dirname, 'commands.translations');
 
@@ -42,6 +41,39 @@ function botCanHtml(room, App) {
 }
 
 module.exports = {
+	lbhelp: function (App) {
+		const token = Text.escapeHTML(this.token);
+		let html = '<ul>';
+		html += '<li><details><summary><b>Comandos Generales</b> <font style="font-size: 8pt">(click para ver información)</font></summary><br>';
+		html += '<strong style="color:#8097ba;">' + token + 'lb</strong> [sala] - muestra la tabla de Tour Ladder.<br>';
+		html += '<strong style="color:#8097ba;">' + token + 'top</strong>, <strong>' + token + 'top5</strong>, <strong>' + token + 'top100</strong> [sala] - muestra los mejores puestos de Tour Ladder.<br>';
+		html += '<strong style="color:#8097ba;">' + token + 'toph</strong> [sala] - muestra el ranking histórico de Tour Ladder.<br>';
+		html += '<strong style="color:#8097ba;">' + token + 'rank</strong> / <strong>' + token + 'rankh</strong> [usuario], [sala] - consulta el ranking de Tour Ladder.<br>';
+		html += '<strong style="color:#8097ba;">' + token + 'tourldbcustom</strong> / <strong>' + token + 'tlbdc</strong> view|info|list - consulta las tablas personalizadas.<br>';
+		html += '<strong style="color:#8097ba;">' + token + 'annualpoints</strong> [usuario], [año] - consulta los puntos anuales de un usuario.<br>';
+		html += '<strong style="color:#8097ba;">' + token + 'annualrank</strong> [usuario], [año] - consulta su puesto en el ranking anual.<br>';
+		html += '<strong style="color:#8097ba;">' + token + 'annualtop</strong> [año] - muestra el ranking anual.<br>';
+		html += '<strong style="color:#8097ba;">' + token + 'lbhelp</strong> - muestra esta ayuda.<br>';
+		html += '</details></li>';
+		html += '<li><details><summary><b>Comandos Administrativos</b> <font style="font-size: 8pt">(click para ver información)</font></summary><br>';
+		html += '<strong style="color:#8097ba;">' + token + 'settoursrankconfig</strong> [sala, configuración] - administra el Tour Ladder mensual.<br>';
+		html += '<strong style="color:#8097ba;">' + token + 'resettourleaderboards</strong> [sala] - reinicia solo el Tour Ladder mensual de una sala.<br>';
+		html += '<strong style="color:#8097ba;">' + token + 'backuplb</strong> [sala] - genera una copia de seguridad del ranking.<br>';
+		html += '<strong style="color:#8097ba;">' + token + 'annualpointsadd</strong> [usuario, puntos, sala opcional, año opcional] - ajusta los puntos anuales.<br>';
+		html += '<strong style="color:#8097ba;">' + token + 'annualpointsreset</strong> [usuario], [año] - reinicia los puntos anuales de un usuario.<br>';
+		html += '<strong style="color:#8097ba;">' + token + 'annualpointsresetyear</strong> [año], confirm - reinicia el ranking anual y guarda una copia de seguridad.<br>';
+		html += 'El reinicio anual no modifica los datos mensuales de Tour Ladder.<br>';
+		html += '<strong style="color:#8097ba;">' + token + 'tourldbcustom</strong> create|config|reset|remove|rename - administra las tablas personalizadas.<br>';
+		html += '</details></li></ul>';
+		html += '<b>Créditos</b><small><ul>';
+		html += '<li><b><font color=#a631ba>AlfaStorm</font></b> — Desarrollo (código original para bot)</li>';
+		html += '<li><b><font color=#168be3>n128</font></b> — Contribuidor</li>';
+		html += '<li><b><font color=#b24a58>alexander90281</font></b> — Códigos, diseño y mantenimiento del bot</li>';
+		html += '</ul></small>';
+		const htmlNoNewlines = html.replace(/\r?\n/g, '');
+		this.send('/sendhtmlpage ' + Text.escapeHTML(this.byIdent.id) + ', lexbott-lbhelp, ' + htmlNoNewlines, Text.mainRoom(App));
+	},
+
 	rank: "toursrank",
 	toursrank: function (App) {
 		this.setLangFile(Lang_File);
@@ -478,6 +510,66 @@ module.exports = {
 			(Config[room].useratio ? (" " + this.mlt(24) + ".") : ""), "toursrank");
 	},
 
+	annualpoints: function (App) {
+		const mod = App.modules.tourleaderboards.system;
+		const parts = this.arg.split(',').map(part => part.trim());
+		const userid = Text.toId(parts[0]) || this.byIdent.id;
+		let year;
+		if (parts[1]) {
+			if (!/^\d{1,4}$/.test(parts[1])) {
+				return this.errorReply('Uso: ' + this.token + 'annualpoints [usuario opcional], [año opcional]');
+			}
+			year = Number(parts[1]);
+		}
+		try {
+			const points = mod.getTotalAnnualPoints(userid, year);
+			const annualYear = mod.getAnnualYear(year);
+			this.restrictReply('Puntos anuales de ' + Text.escapeHTML(userid) + ' en ' + annualYear + ': ' + points + '.');
+		} catch (err) {
+			return this.errorReply(err.message);
+		}
+	},
+
+	annualrank: function (App) {
+		const mod = App.modules.tourleaderboards.system;
+		const parts = this.arg.split(',').map(part => part.trim());
+		const userid = Text.toId(parts[0]) || this.byIdent.id;
+		let year;
+		if (parts[1]) {
+			if (!/^\d{1,4}$/.test(parts[1])) {
+				return this.errorReply('Uso: ' + this.token + 'annualrank [usuario opcional], [año opcional]');
+			}
+			year = Number(parts[1]);
+		}
+		try {
+			const annualYear = mod.getAnnualYear(year);
+			const entry = mod.getAnnualRank(userid, annualYear);
+			if (!entry) {
+				return this.restrictReply(Text.escapeHTML(userid) + ' no tiene puntos en el ranking anual de ' + annualYear + '.');
+			}
+			this.restrictReply(entry.rank + ' ' + Text.escapeHTML(entry.name) + ' | ' + entry.points + ' puntos en ' + annualYear + '.');
+		} catch (err) {
+			return this.errorReply(err.message);
+		}
+	},
+
+	annualtop: function (App) {
+		const mod = App.modules.tourleaderboards.system;
+		const yearText = this.arg.trim();
+		if (yearText && !/^\d{1,4}$/.test(yearText)) {
+			return this.errorReply('Uso: ' + this.token + 'annualtop [año opcional]');
+		}
+		try {
+			const year = mod.getAnnualYear(yearText ? Number(yearText) : undefined);
+			const ranking = mod.getAnnualRanking(year, 10);
+			if (!ranking.length) return this.restrictReply('El ranking anual de ' + year + ' está vacío.');
+			const results = ranking.map(entry => entry.rank + ' ' + Text.escapeHTML(entry.name) + ' (' + entry.points + ')');
+			this.restrictReply('Ranking anual ' + year + ': ' + results.join(', ') + '.');
+		} catch (err) {
+			return this.errorReply(err.message);
+		}
+	},
+
 	annualpointsset: 'annualpointsadd',
 	annualpointsadd: function (App) {
 		this.setLangFile(Lang_File);
@@ -490,15 +582,12 @@ module.exports = {
 		if (!userid || isNaN(points)) {
 			return this.errorReply('Uso: ' + this.token + 'annualpointsadd [usuario], [puntos], [sala opcional], [año opcional]');
 		}
-		let yearKey = String(year);
-		let annual = Db('annualTournamentPoints').get(yearKey, {});
-		if (!annual[room]) annual[room] = Object.create(null);
 		let isSet = Text.toId(this.cmd) === 'annualpointsset';
-		annual[room][userid] = isSet ?
-			points :
-			(annual[room][userid] || 0) + points;
-		Db('annualTournamentPoints').set(yearKey, annual);
-		this.restrictReply('Puntos anuales actualizados para ' + userid + ': ' + annual[room][userid] + '.');
+		const mod = App.modules.tourleaderboards.system;
+		const total = isSet ?
+			mod.setAnnualPoints(userid, points, year, room) :
+			mod.addAnnualPoints(userid, points, year, room);
+		this.restrictReply('Puntos anuales actualizados para ' + userid + ': ' + total + '.');
 	},
 
 	annualpointsreset: function (App) {
@@ -508,21 +597,23 @@ module.exports = {
 		let userid = Text.toId(parts[0]);
 		let year = parseInt(parts[1]) || new Date().getFullYear();
 		if (!userid) return this.errorReply('Uso: ' + this.token + 'annualpointsreset [usuario], [año opcional]');
-		let yearKey = String(year);
-		let annual = Db('annualTournamentPoints').get(yearKey, {});
-		for (let room in annual) {
-			if (annual[room]) delete annual[room][userid];
-		}
-		Db('annualTournamentPoints').set(yearKey, annual);
-		this.restrictReply('Puntos anuales reiniciados para ' + userid + ' en ' + yearKey + '.');
+		App.modules.tourleaderboards.system.resetAnnualPoints(userid, year);
+		this.restrictReply('Puntos anuales reiniciados para ' + userid + ' en ' + year + '.');
 	},
 
 	annualpointsresetyear: function (App) {
 		this.setLangFile(Lang_File);
 		if (!this.can('tourldbconfig', this.room)) return this.replyAccessDenied('tourldbconfig');
-		let year = parseInt(this.arg.trim()) || new Date().getFullYear();
-		Db('annualTournamentPoints').set(String(year), {});
-		this.restrictReply('Puntos anuales reiniciados para el año ' + year + '.');
+		const parts = this.arg.split(',').map(part => part.trim());
+		if (!/^\d{1,4}$/.test(parts[0]) || parts.length !== 2 || parts[1].toLowerCase() !== 'confirm') {
+			return this.errorReply('Uso: ' + this.token + 'annualpointsresetyear [año], confirm');
+		}
+		const year = Number(parts[0]);
+		if (year < 1 || year > 9999) {
+			return this.errorReply('Uso: ' + this.token + 'annualpointsresetyear [año], confirm');
+		}
+		const backupKey = App.modules.tourleaderboards.system.resetAnnualRanking(year);
+		this.restrictReply('Puntos anuales reiniciados para el año ' + year + '. Copia de seguridad: ' + backupKey + '.');
 	},
 
 	resettourleaderboards: function (App) {
