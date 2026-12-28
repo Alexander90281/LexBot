@@ -8,7 +8,7 @@ $and = and
 
 $final = Watch the tournament finals: <<${BATTLE}>>!
 
-$winner = Congratulations to **${WINNERS}** for winning the tournament!
+$winner = ¡Felicidades **${WINNERS}** por haber ganado el torneo!
 
 %spanish
 
