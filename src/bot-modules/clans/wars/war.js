@@ -9,12 +9,9 @@
 const FileSystem = require('fs');
 const Text = Tools('text');
 const randomize = Tools('randomize');
+const renderWarCard = require('./war-card.js');
 
 const clans = require('../clan/clan.js');
-
-function capitalizeFirst(str) {
-    return str[0].toUpperCase() + str.substring(1);
-}
 
 const warDataFile = 'config/wars.json';
 if (!FileSystem.existsSync(warDataFile)) {
@@ -26,6 +23,11 @@ let wars = JSON.parse(FileSystem.readFileSync(warDataFile).toString());
 exports.wars = wars;
 
 exports.setup = function (App) {
+    function displayName(user) {
+        let seen = App.userdata && App.userdata.getLastSeen(user);
+        return seen && seen.name || user;
+    }
+
     exports.writeWarData = function () {
         FileSystem.writeFileSync(warDataFile, JSON.stringify(wars));
     };
@@ -404,24 +406,6 @@ exports.setup = function (App) {
         App.bot.sendTo(room, '/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp);
     };
 
-    exports.isCustomWar = function (room, teamA, teamB, scoreA, scoreB, custom) {
-        let roomId = Text.toId(room);
-        let disp = '';
-        if (custom) {
-            if (scoreA > scoreB) {
-                disp = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><font size=3><strong><font color=green>' + capitalizeFirst(wars[roomId].teamA) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; vs &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=red>' + capitalizeFirst(wars[roomId].teamB) + '</font></strong></font></center><hr><br><center><font size=3><strong><font color=green>' + scoreA + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=red>' + scoreB + '</font></strong></font></center><br><center><b>¡Felicidades ' + capitalizeFirst(wars[roomId].teamA) + ', han ganado la Guerra ' + wars[roomId].format + ' vs ' + capitalizeFirst(wars[roomId].teamB) + '!</b><br><br></center><hr></div><br><br>';
-            } else if (scoreA < scoreB) {
-                disp = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><font size=3><strong><font color=red>' + capitalizeFirst(wars[roomId].teamA) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; vs &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green>' + capitalizeFirst(wars[roomId].teamB) + '</font></strong></font></center><hr><br><center><font size=3><strong><font color=red>' + scoreA + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green>' + scoreB + '</font></strong></font></center><br><center><b>¡Felicidades ' + capitalizeFirst(wars[roomId].teamB) + ', han ganado la Guerra ' + wars[roomId].format + ' vs ' + capitalizeFirst(wars[roomId].teamA) + '!</b><br><br></center><hr></div><br><br>';
-            }
-            let display = exports.viewTourStatus(roomId) + '<br>' + disp;
-            App.bot.sendTo(room, '/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display);
-            if (wars[roomId].roomType === 'groupchat') App.bot.sendTo(room, '/deletegroupchat');
-            exports.endTeamTour(roomId);
-            return;
-        }
-        return null;
-    };
-
     exports.autoEnd = function (room) {
         let roomId = Text.toId(room);
         if (!wars[roomId]) return null;
@@ -473,24 +457,19 @@ exports.setup = function (App) {
             App.bot.sendTo(room, '/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp);
             return;
         }
-        //raw of end
-        let addpoints = clans.setWarResult(wars[roomId].teamA, wars[roomId].teamB, scoreA, scoreB, wars[roomId].type, wars[roomId].size);
-        let htmlEndTour = '';
-        if (scoreA > scoreB) {
-            if (wars[roomId].custom === true) return exports.isCustomWar(room, wars[roomId].teamB, wars[roomId].teamA, scoreA, scoreB, true);
-            htmlEndTour = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><font size=3><strong><font color=green>' + wars[roomId].teamA + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vs&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=red>' + wars[roomId].teamB + '</font></strong></font></center><hr><br><center><font size=3><strong><font color=green>' + scoreA + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=red>' + scoreB + '</font></strong></font></center><br><center><b>¡Felicidades ' + wars[roomId].teamA + ', han ganado la Guerra ' + wars[roomId].format + ' vs ' + wars[roomId].teamB + '!</b></center><br><center>Prestigio ganado por <b>' + wars[roomId].teamA + '</b>: <font color=green>+<b>' + addpoints['A'] + '</b></font> | Prestigio perdido por <b>' + wars[roomId].teamB + '</b>: <font color=red><b>' + addpoints['B'] + '</b></font></center><br><hr></div><br><strong>La guerra ha terminado!</strong> Usa el comando <b>.war request</b> para solicitar otra.<br><br>';
-        } else if (scoreA < scoreB) {
-            if (wars[roomId].custom === true) return exports.isCustomWar(room, wars[roomId].teamB, wars[roomId].teamA, scoreA, scoreB, true);
-            htmlEndTour = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><font size=3><strong><font color=red>' + wars[roomId].teamA + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vs&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green>' + wars[roomId].teamB + '</font></strong></font></center><hr><br><center><font size=3><strong><font color=red>' + scoreA + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green>' + scoreB + '</font></strong></font></center><br><center><b>¡Felicidades' + wars[roomId].teamB + ', han ganado la Guerra ' + wars[roomId].format + ' vs ' + wars[roomId].teamA + '!</b></center><br><center>Prestigio ganado por <b>' + wars[roomId].teamB + '</b>: <font color=green>+<b>' + addpoints['B'] + '</b></font> | Prestigio perdido por <b>' + wars[roomId].teamA + '</b>: <font color=red><b>' + addpoints['A'] + '</b></font></center><br><hr></div><br><strong>La guerra ha terminado!</strong> Usa el comando <b>.war request</b> para solicitar otra.<br><br>';
-        } else if (scoreA === scoreB) {
-            htmlEndTour = '<div class="broadcast-green"><strong>La Guerra ' + wars[roomId].format + ' entre ' + wars[roomId].teamA + ' y ' + wars[roomId].teamB + ' ha terminado en empate!</strong><br>Usa el comando <b>.war request</b> para solicitar otra guerra.</div><br>';
-        }
-        let disp = exports.viewTourStatus(roomId) + '<br>' + htmlEndTour;
+        let custom = wars[roomId].custom;
+        let addpoints = custom ? null : clans.setWarResult(wars[roomId].teamA, wars[roomId].teamB,
+            scoreA, scoreB, wars[roomId].type, wars[roomId].size);
+        if (!custom && !addpoints) throw new Error('No se puede registrar el resultado: falta un clan.');
+        let disp = renderWarCard(wars[roomId], { A: scoreA, B: scoreB, points: addpoints }, null, displayName);
         App.bot.sendTo(room, '/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp);
-        clans.logWarData(wars[roomId].teamA, wars[roomId].teamB, scoreA, scoreB, wars[roomId].type, wars[roomId].format, addpoints['A'], wars[roomId].tourRound);
-        clans.logWarData(wars[roomId].teamB, wars[roomId].teamA, scoreB, scoreA, wars[roomId].type, wars[roomId].format, addpoints['B'], wars[roomId].tourRound);
+        if (!custom) {
+            clans.logWarData(wars[roomId].teamA, wars[roomId].teamB, scoreA, scoreB, wars[roomId].type, wars[roomId].format, addpoints.A, wars[roomId].tourRound);
+            clans.logWarData(wars[roomId].teamB, wars[roomId].teamA, scoreB, scoreA, wars[roomId].type, wars[roomId].format, addpoints.B, wars[roomId].tourRound);
+        }
         if (wars[roomId].roomType === 'groupchat') App.bot.sendTo(room, '/deletegroupchat');
         exports.endTeamTour(roomId);
+        exports.writeWarData();
     };
 
     exports.isRoundEnded = function (room) {
@@ -564,10 +543,22 @@ exports.setup = function (App) {
     exports.replaceParticipant = function (room, p1, p2) {
         let roomId = Text.toId(room);
         if (!wars[roomId]) return 'No había ninguna guerra en esta sala.';
-        if (!wars[roomId].tourRound === 0) return 'La guerra no habia empezado';
+        p1 = Text.toId(p1);
+        p2 = Text.toId(p2);
+        if (wars[roomId].tourRound === 0) return 'La guerra no ha empezado.';
         let matchupId = exports.findMatchup(room, p1);
         if (!matchupId) return 'El usuario no participaba en nungún combate de esta guerra.';
         if (wars[roomId].matchups[matchupId].result > 0) return 'No se puede reemplazar si el combate ya ha empezado.';
+        let isTeamA = Text.toId(wars[roomId].matchups[matchupId].from) === p1;
+        let team = isTeamA ? wars[roomId].teamA : wars[roomId].teamB;
+        let members = clans.getMembers(team);
+        if (!p2 || (!wars[roomId].custom && (!members || !members.includes(p2)))) {
+            return 'El reemplazo debe pertenecer al mismo clan.';
+        }
+        if (wars[roomId].teamAMembers[p2] || wars[roomId].teamBMembers[p2] ||
+            wars[roomId].byes[p2] || exports.findMatchup(room, p2)) {
+            return 'El reemplazo ya participa en esta guerra.';
+        }
         if (wars[roomId].teamAMembers[p1]) {
             delete wars[roomId].teamAMembers[p1];
             wars[roomId].teamAMembers[p2] = 1;
@@ -588,55 +579,9 @@ exports.setup = function (App) {
         return true;
     };
 
-    exports.viewTourStatus = function (room) {
+    exports.viewTourStatus = function (room, linkRoom) {
         let roomId = Text.toId(room);
         if (!wars[roomId]) return 'No había ninguna guerra en esta sala.';
-        let rawStatus = '';
-        if (wars[roomId].tourRound === 0) {
-            switch (wars[roomId].type) {
-                case 'standard':
-                    rawStatus = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><h3>Recordatorio de Guerra entre <font color=green>' + wars[roomId].teamA + '</font> y <font color=green>' + wars[roomId].teamB + '</font></h3></center><hr><ul><li><b>Formato</b>: ' + wars[roomId].format + '<br><li><b>Modo</b>: Standard<br><b><li>Jugadores</b>: ' + wars[roomId].size + ' vs ' + wars[roomId].size + '</li><li><b>Para participar</b>: <code><b>.war join</li></b></code></ul></div><br>';
-                    break;
-                case 'total':
-                    rawStatus = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><h3>Recordatorio de Guerra entre <font color=green>' + wars[roomId].teamA + '</font> y <font color=green>' + wars[roomId].teamB + '</font></h3></center><hr><ul><li><b>Formato</b>: ' + wars[roomId].format + '<br><li><b>Modo</b>: Total<br><b><li>Jugadores</b>: ' + wars[roomId].size + ' vs ' + wars[roomId].size + '</li><li><b>Para participar</b>: <code><b>.war join</li></b></code></ul></div><br>';
-                    break;
-                case 'lineups':
-                    rawStatus = '<div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><h3>Recordatorio de Guerra entre <font color=green>' + wars[roomId].teamA + '</font> y <font color=green>' + wars[roomId].teamB + '</font></h3></center><hr><ul><li><b>Formato</b>: ' + wars[roomId].format + '<br><li><b>Modo</b>: Clásica<br><b><li>Capitanes</b>: ' + wars[roomId].authA + ' y ' + wars[roomId].authB + '</li><b><li>Jugadores</b>: ' + wars[roomId].size + ' vs ' + wars[roomId].size + '</li><li><b>Para registrar alineaciones</b>: <code><b>.war reg, Miembro 1, Miembro2, ...</li></b></code></ul></div><br>';
-            }
-            return rawStatus;
-        } else {
-            //round
-            let htmlSource = '<br><div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><font size=3><strong><font color=green>' + capitalizeFirst(wars[roomId].teamA) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vs&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green>' + capitalizeFirst(wars[roomId].teamB) + '</font></strong></font></center><hr><center><font style="font-size: 8pt"><font color=red><b>Rojo</b></font> = Perdió | <font color=green><b>Verde</b></font> = Ganó</font></center><center><font style="font-size: 8pt"><b><font color=#728BB3>¡Asegúrate de publicar el link de tu batalla en el chat!</font></b><br>(Haz click sobre el nombre del rival para retarlo directamente)</font></center><br />';
-            if (wars[roomId].type === 'total') htmlSource = '<br><div style="background-size: 100% 100% ; box-sizing: border-box ; min-height: 150px ; padding: 10px 20px ; border-radius: 8px ; box-shadow: inset 0 0 20px 5px rgba(0 , 0 , 0 , 0.2) , 0 0 0 1px rgba(0 , 0 , 0 , 0.35) ; border: 1px dashed #555 ; position: relative ; overflow-y: hidden"><hr><center><font size=3><strong><font color=green>' + capitalizeFirst(wars[roomId].teamA) + '</font>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vs&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color=green>' + capitalizeFirst(wars[roomId].teamB) + '</font></strong></font></center><hr><center><font style="font-size: 8pt"><font color=red><b>Rojo</b></font> = Perdió | <font color=green><b>Verde</b></font> = Ganó</font></center><center><font style="font-size: 8pt"><b><font color=#728BB3>¡Asegúrate de publicar el link de tu batalla en el chat!</font></b><br>(Haz click sobre el nombre del rival para retarlo directamente)</font></center><br />';
-            for (let t in wars[roomId].byes) {
-                let userFreeBye = App.userdata.getLastSeen(t);
-                if (!userFreeBye) { userFreeBye = t; } else { userFreeBye = userFreeBye.name; }
-                htmlSource += '<center><font color=green><b>' + userFreeBye + '</b></font> ha pasado a la siguiente ronda</center>';
-            }
-            let matchupsTable = '<table  align="center" border="0" cellpadding="0" cellspacing="0"><tr><td align="right">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td><td align="center"><table  align="center" border="0" cellpadding="0" cellspacing="0">';
-            for (let i in wars[roomId].matchups) {
-                let userk = App.userdata.getLastSeen(wars[roomId].matchups[i].from);
-                if (!userk) { userk = wars[roomId].matchups[i].from; } else { userk = userk.name; }
-                let userf = App.userdata.getLastSeen(wars[roomId].matchups[i].to);
-                if (!userf) { userf = wars[roomId].matchups[i].to; } else { userf = userf.name; }
-                switch (wars[roomId].matchups[i].result) {
-                    case 0:
-                        matchupsTable += '<tr><td  align="right"><b><span class="username">' + userk + '</span></b></td><td>&nbsp; vs &nbsp;</td><td><b><span class="username">' + userf + "</span></b></td></tr>";
-                        break;
-                    case 1:
-                        matchupsTable += '<tr><td  align="right"><a href="/' + wars[roomId].matchups[i].battleLink + '" room ="' + wars[roomId].matchups[i].battleLink + '" class="ilink"><b>' + userk + '</b></a></td><td>&nbsp;<a href="/' + wars[roomId].matchups[i].battleLink + '" room ="' + wars[roomId].matchups[i].battleLink + '" class="ilink"> vs </a>&nbsp;</td><td><a href="/' + wars[roomId].matchups[i].battleLink + '" room ="' + wars[roomId].matchups[i].battleLink + '" class="ilink"><b>' + userf + "</b></a></td></tr>";
-                        break;
-                    case 2:
-                        matchupsTable += '<tr><td  align="right"><font color="green"><b><span class="username">' + userk + '</span></b></font></td><td>&nbsp; vs &nbsp;</td><td><font color="red"><b><span class="username">' + userf + "</span></b></font></td></tr>";
-                        break;
-                    case 3:
-                        matchupsTable += '<tr><td  align="right"><font color="red"><b><span class="username">' + userk + '</span></b></font></td><td>&nbsp; vs &nbsp;</td><td><font color="green"><b><span class="username">' + userf + "</span></b></font></td></tr>";
-                        break;
-                }
-            }
-            matchupsTable += '</table></td><td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td></tr></table><br><hr></div><br>';
-            htmlSource += matchupsTable;
-            return htmlSource;
-        }
+        return renderWarCard(wars[roomId], null, linkRoom, displayName);
     };
 };
