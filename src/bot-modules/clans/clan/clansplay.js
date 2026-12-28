@@ -17,7 +17,7 @@ const CAPTAIN = 3;
 const SUB_CAPTAIN = 2;
 const MAX_POINTS = 10000000;
 
-const ROLE_NAMES = { 3: 'Capitán', 2: 'Subcapitán', 1: 'Oficial', 0: 'Miembro' };
+const ROLE_NAMES = { 3: 'Capitán', 2: 'Subcapitán', 1: 'Miembro', 0: 'Miembro' };
 
 const has = (obj, key) => !!obj && Object.prototype.hasOwnProperty.call(obj, key);
 const esc = value => Text.escapeHTML(value);
@@ -100,9 +100,7 @@ function requireStaff(App, context) {
 function save(App, context, staffNote) {
     clanes.writeClanData();
     App.logCommandAction(context);
-    if (staffNote && isStaff(App, context.byIdent.id)) {
-        context.send('/modnote ' + staffNote + ' (por ' + context.byIdent.name + ')', ROOM);
-    }
+    if (staffNote) App.log(staffNote + ' (por ' + context.byIdent.name + ')');
 }
 
 /*
@@ -110,7 +108,10 @@ function save(App, context, staffNote) {
  */
 const actions = {
     view: function (App, context, args) {
-        return { view: manageClan(App, context, args[0]).clanId };
+        let view = Text.toId(args[0]);
+        if (view === 'clan') return { view: 'manage', clanId: manageClan(App, context, args[1]).clanId };
+        if (['my', 'manage', 'clans', 'create'].includes(view)) return { view: view };
+        return { view: 'manage', clanId: manageClan(App, context, view).clanId };
     },
 
     join: function (App, context, args) {
@@ -125,6 +126,7 @@ const actions = {
     },
 
     cancel: function (App, context, args) {
+        check(!findClanId(context.byIdent.id), 'Ya perteneces a un clan.');
         let clanId = getClan(args[0]);
         check(has(clanes.clans[clanId].requests, context.byIdent.id), 'No tienes una solicitud pendiente en ese clan.');
         delete clanes.clans[clanId].requests[context.byIdent.id];
@@ -142,6 +144,7 @@ const actions = {
     },
 
     declineinvite: function (App, context, args) {
+        check(!findClanId(context.byIdent.id), 'Ya perteneces a un clan.');
         let clanId = getClan(args[0]);
         check(has(clanes.clans[clanId].invitations, context.byIdent.id), 'No tienes una invitación de ese clan.');
         delete clanes.clans[clanId].invitations[context.byIdent.id];
@@ -298,8 +301,7 @@ const actions = {
     },
 
     publish: function (App, context, args) {
-        requireStaff(App, context);
-        let clanId = getClan(args[0]);
+        let clanId = manageClan(App, context, args[0]).clanId;
         context.send('/addhtmlbox ' + boxes.infoBox(clanId, clanLabel(clanId)).replace(/[\r\n]/g, ''), ROOM);
         App.logCommandAction(context);
         return { msg: 'Ficha publicada en ' + ROOM + '.', view: clanId };
@@ -325,19 +327,39 @@ function makeUi(App) {
     let command = parts => attr(prefix + (parts.length ? ' ' + parts.join(', ') : ''));
     return {
         button: (label, ...parts) => '<button class="button" name="send" value="' + command(parts) + '">' + label + '</button> ',
+        tab: (label, active, view) => active ?
+            '<button class="button" disabled><b>' + label + '</b></button> ' :
+            '<button class="button" name="send" value="' + command(['view', view]) + '">' + label + '</button> ',
         form: (parts, fields, label) => '<form data-submitsend="' + command(parts) + '">' +
             fields.map(f => esc(f[1]) + ': <input name="' + f[0] + '" maxlength="' + f[2] + '" /> ').join('') +
             '<button class="button" type="submit">' + label + '</button></form>',
+        createForm: () => '<form data-submitsend="' + command(['create', '{abbr}', '{name}', '{logo}', '{lema}']) +
+            '"><table><tr><td>Abreviatura</td><td><input name="abbr" maxlength="20" /></td></tr>' +
+            '<tr><td>Nombre (sin comas)</td><td><input name="name" maxlength="80" /></td></tr>' +
+            '<tr><td>Logo URL</td><td><input name="logo" maxlength="200" /></td></tr>' +
+            '<tr><td>Lema</td><td><input name="lema" maxlength="80" /></td></tr>' +
+            '<tr><td colspan="2"><button class="button" type="submit" style="width:100%">Crear clan</button></td></tr></table></form>',
     };
 }
 
 function clanCard(clanId) {
     let clan = clanes.clans[clanId];
     let logo = String(clan.logo || '');
+    let count = Object.keys(clan.members).length;
     return (isImageUrl(logo) ? '<img src="' + attr(logo) + '" width="40" height="40" /> ' : '') +
         '<b>' + esc(clanLabel(clanId)) + '</b> [' + esc(clan.name) + '] — <i>' + esc(clan.lema) + '</i><br />' +
-        '<small>' + Object.keys(clan.members).length + ' miembros · ' + esc(clan.rating) + ' puntos · ' +
-        esc(clan.wins) + 'V/' + esc(clan.losses) + 'D/' + esc(clan.draws) + 'E</small>';
+        '<small>' + count + (count === 1 ? ' miembro' : ' miembros') + ' · ' + esc(clan.rating) + ' puntos · ' +
+        esc(clan.wins) + 'V/' + esc(clan.losses) + 'D/' + esc(clan.draws) + 'E · Medallas: ' +
+        Object.keys(clan.medals || {}).length + '</small>';
+}
+
+function renderMedals(clanId) {
+    let medals = Object.values(clanes.clans[clanId].medals || {});
+    return '<b>Medallas</b>: ' + (medals.length ? medals.map(medal => {
+        let logo = String(medal.logo || '');
+        return (isImageUrl(logo) ? '<img src="' + attr(logo) + '" width="16" height="16" /> ' : '') +
+            esc(medal.name);
+    }).join(', ') : 'Ninguna') + '<br />';
 }
 
 function renderMembers(App, ui, clanId, perms) {
@@ -373,8 +395,9 @@ function renderManagement(App, ui, clanId, perms) {
         html += ui.form(['add', clanId, '{user}'], [['user', 'Añadir miembro', 18]], 'Añadir');
         html += ui.form(['captain', clanId, '{user}'], [['user', 'Asignar capitán', 18]], 'Asignar');
         html += ui.form(['points', clanId, '{points}'], [['points', 'Puntuación', 8]], 'Guardar');
-        html += ui.button('Publicar ficha', 'publish', clanId) + ui.button('Eliminar clan', 'delete', clanId);
+        html += ui.button('Eliminar clan', 'delete', clanId);
     }
+    html += ui.button('Publicar ficha', 'publish', clanId);
     return html;
 }
 
@@ -382,38 +405,54 @@ function renderPage(App, context, result) {
     let ui = makeUi(App);
     let userid = context.byIdent.id;
     let staff = isStaff(App, userid);
-    let html = '<div class="pad"><h2>Clanes Hispano</h2>';
+    let ownId = findClanId(userid);
+    let ownRole = ownId ? roleIn(ownId, userid) : -1;
+    let fallback = ownId ? 'my' : 'clans';
+    let view = result.view || fallback;
+    let managedId = null;
+    if (view === 'manage') {
+        let target = result.clanId || ownId;
+        if (target && has(clanes.clans, target) && access(App, userid, target).manage) managedId = target;
+    }
+    if ((view === 'my' && !ownId) || (view === 'clans' && ownId && !staff) ||
+        (view === 'create' && !staff) || (view === 'manage' && !managedId) ||
+        !['my', 'clans', 'create', 'manage'].includes(view)) view = fallback;
+    let role = staff ? 'Staff' : ownId ? ROLE_NAMES[ownRole] : 'Usuario sin clan';
+    let html = '<div class="pad"><h2>Clanes Hispano <small>' + role + '</small></h2>';
     if (result.msg) {
         html += '<div class="' + (result.error ? 'message-error' : 'broadcast-green') + '">' +
             (result.error ? 'Error: ' : '') + esc(result.msg) + '</div>';
     }
-    html += ui.button('Inicio');
-
-    if (result.confirmDelete) {
+    if (ownId) html += ui.tab('Mi clan', view === 'my', 'my');
+    if (staff) {
+        html += ui.tab('Gestionar clanes', view === 'clans' || view === 'manage', 'clans');
+        html += ui.tab('Crear clan', view === 'create', 'create');
+        html += ui.button('Publicar ranking', 'publishrank');
+    } else if (ownRole >= SUB_CAPTAIN) {
+        html += ui.tab('Gestionar mi clan', view === 'manage', 'manage');
+    }
+    if (result.confirmDelete && staff && has(clanes.clans, result.confirmDelete)) {
         html += '<hr />¿Eliminar definitivamente <b>' + esc(clanLabel(result.confirmDelete)) + '</b>?<br />' +
-            ui.button('Sí, eliminar', 'delete', result.confirmDelete, 'confirm') + ui.button('Cancelar', 'view', result.confirmDelete);
-    } else if (result.view && has(clanes.clans, result.view) && access(App, userid, result.view).manage) {
-        html += renderManagement(App, ui, result.view, access(App, userid, result.view));
+            ui.button('Sí, eliminar', 'delete', result.confirmDelete, 'confirm') + ui.button('Cancelar', 'view', 'clan', result.confirmDelete);
+    } else if (view === 'manage') {
+        if (staff) html += '<br />' + ui.button('← Volver a clanes', 'view', 'clans');
+        html += renderManagement(App, ui, managedId, access(App, userid, managedId));
+    } else if (view === 'my') {
+        html += '<hr /><b>Mi clan</b><br />' + clanCard(ownId) + '<br />' + renderMedals(ownId) + '<b>Miembros</b><br />' +
+            renderMembers(App, ui, ownId) + ui.button('Abandonar clan', 'leave');
+    } else if (view === 'create') {
+        html += '<hr /><b>Crear clan</b>' + ui.createForm();
     } else {
-        html += renderHome(App, ui, userid, staff);
+        html += renderDirectory(App, ui, userid, staff);
     }
     return (html + '</div>').replace(/[\r\n]/g, '');
 }
 
-function renderHome(App, ui, userid, staff) {
+function renderDirectory(App, ui, userid, staff) {
     let html = '';
-    let ownId = findClanId(userid);
     let clanIds = Object.keys(clanes.clans).sort((a, b) => clanes.clans[b].rating - clanes.clans[a].rating);
     let pending = clanIds.filter(id => has(clanes.clans[id].requests, userid));
-    if (ownId) {
-        let perms = access(App, userid, ownId);
-        html += '<hr /><b>Tu clan</b> (' + ROLE_NAMES[perms.role] + ') ' + ui.button('Salir del clan', 'leave') + '<br />';
-        if (perms.role >= SUB_CAPTAIN) {
-            html += renderManagement(App, ui, ownId, perms);
-        } else {
-            html += clanCard(ownId) + '<details><summary>Miembros</summary>' + renderMembers(App, ui, ownId) + '</details>';
-        }
-    } else {
+    if (!staff) {
         clanIds.filter(id => has(clanes.clans[id].invitations, userid)).forEach(id => {
             html += '<br />Invitación de <b>' + esc(clanLabel(id)) + '</b> ' +
                 ui.button('Aceptar', 'acceptinvite', id) + ui.button('Rechazar', 'declineinvite', id);
@@ -424,21 +463,15 @@ function renderHome(App, ui, userid, staff) {
     if (!clanIds.length) html += '<i>Todavía no hay clanes.</i><br />';
     clanIds.forEach(id => {
         html += clanCard(id) + '<br />';
-        if (pending.includes(id)) {
+        if (!staff && pending.includes(id)) {
             html += '<small>Solicitud pendiente</small> ' + ui.button('Cancelar solicitud', 'cancel', id);
-        } else if (!ownId && !pending.length) {
+        } else if (!staff && !pending.length) {
             html += ui.button('Solicitar unirse', 'join', id);
         }
-        if (staff) html += ui.button('Gestionar', 'view', id) + ui.button('Publicar ficha', 'publish', id);
+        if (staff) html += ui.button('Gestionar', 'view', 'clan', id) + ui.button('Publicar ficha', 'publish', id);
         html += '<br />';
     });
 
-    if (staff) {
-        html += '<hr /><b>Staff</b> ' + ui.button('Publicar ranking', 'publishrank');
-        html += ui.form(['create', '{abbr}', '{name}', '{logo}', '{lema}'], [
-            ['abbr', 'Abreviatura', 20], ['name', 'Nombre (sin comas)', 80], ['logo', 'Logo URL', 200], ['lema', 'Lema', 80],
-        ], 'Crear clan');
-    }
     return html;
 }
 
@@ -451,14 +484,17 @@ module.exports = {
             try {
                 check(has(actions, action), 'Acción desconocida.');
                 result = actions[action](App, this, args);
+                if (action !== 'view' && result.view && has(clanes.clans, result.view)) {
+                    result.clanId = result.view;
+                    result.view = 'manage';
+                }
             } catch (err) {
                 if (!(err instanceof ActionError)) throw err;
                 // Keep the user on the clan they were managing
                 let clanId = Text.toId(args[0]);
-                result = { msg: err.message, error: true, view: has(clanes.clans, clanId) ? clanId : null };
+                result = { msg: err.message, error: true, view: 'manage', clanId: has(clanes.clans, clanId) ? clanId : null };
             }
         }
-        if (result.view && result.view === findClanId(this.byIdent.id) && !isStaff(App, this.byIdent.id)) result.view = null;
         this.send('/sendhtmlpage ' + this.byIdent.id + ', ' + PAGE_ID + ', ' + renderPage(App, this, result), ROOM);
     },
 };

@@ -571,7 +571,7 @@ module.exports = {
         }
         this.restrictReply("Has enviado un mensaje a todos los miembros del clan.");
         let display = this.byIdent.name + " ha enviado un mensaje a todos los miembros del clan " + params[0] + ".";
-        this.send('/modnote ' + display, Text.mainRoom(App));
+        App.log(display);
     },
 
     clancreate: function (App) {
@@ -589,7 +589,7 @@ module.exports = {
                 App.logCommandAction(this);
                 this.pmReply("Clan " + target + " creado con éxito.");
                 let display = "Clan " + target + " creado por " + this.byIdent.name + ".";
-                this.send('/modnote ' + display, Text.mainRoom(App));
+                App.log(display);
             }
         }
     },
@@ -606,7 +606,7 @@ module.exports = {
             App.logCommandAction(this);
             this.pmReply("Clan " + target + " eliminado con éxito.");
             let display = "Clan " + target + " eliminado por " + this.byIdent.name + ".";
-            this.send('/modnote ' + display, Text.mainRoom(App));
+            App.log(display);
         }
     },
 
@@ -712,7 +712,7 @@ module.exports = {
             App.logCommandAction(this);
             this.pmReply("El nuevo GXE para " + params[0] + " ha sido establecido con éxito.");
             let display = "Nuevo GXE para " + params[0] + " establecido por " + this.byIdent.name + ".";
-            this.send('/modnote ' + display, Text.mainRoom(App));
+            App.log(display);
         }
     },
 
@@ -730,7 +730,7 @@ module.exports = {
             App.logCommandAction(this);
             this.pmReply("La nueva puntación para " + params[0] + " ha sido establecida con éxito.");
             let display = "Nueva puntación para " + params[0] + " establecido por " + this.byIdent.name + ".";
-            this.send('/modnote ' + display, Text.mainRoom(App));
+            App.log(display);
         }
     },
 
@@ -751,7 +751,7 @@ module.exports = {
             App.logCommandAction(this);
             this.pmReply("Has entregado una medalla a " + params[0] + ".");
             let display = "Medalla para " + params[0] + " entregada por " + this.byIdent.name + ".";
-            this.send('/modnote ' + display, Text.mainRoom(App));
+            App.log(display);
         }
     },
 
@@ -769,7 +769,7 @@ module.exports = {
             App.logCommandAction(this);
             this.pmReply("Has removido una medalla a " + params[0] + ".");
             let display = "Medalla para " + params[0] + " removida por " + this.byIdent.name + ".";
-            this.send('/modnote ' + display, Text.mainRoom(App));
+            App.log(display);
         }
     },
 
@@ -782,7 +782,7 @@ module.exports = {
         App.logCommandAction(this);
         this.restrictReply(this.byIdent.name + " ha reiniciado el Ranking de Clanes.");
         let display = "Ranking de Clanes reiniciado por " + this.byIdent.name + ".";
-        this.send('/modnote ' + display, Text.mainRoom(App));
+        App.log(display);
     },
 
     clansdatahastebin: function (App) {
@@ -816,7 +816,7 @@ module.exports = {
         clanes.resetWarLog();
         this.restrictReply(this.byIdent.name + " ha reiniciado el Warlog.");
         let display = "Warlog reiniciado por " + this.byIdent.name + ".";
-        this.send('/modnote ' + display, Text.mainRoom(App));
+        App.log(display);
     },
 
     //warlog page command
@@ -950,7 +950,7 @@ module.exports = {
         App.logCommandAction(this);
         this.pmReply("Los resultados de guerra han sido establecidos con éxito.");
         let display = "Resultados de guerra entre " + params[0] + " y " + params[1] + " establecido por " + this.byIdent.name + ".";
-        this.send('/modnote ' + display, Text.mainRoom(App));
+        App.log(display);
     },
 
     clanshelp: function (App) {
