@@ -456,7 +456,7 @@ exports.setup = function (App) {
 			let monthlyEligible = canScoreMonthly && config && (!config.onlyOfficial || this.isOfficial[room]) &&
 				format && format.name && !tooSmall;
 			let header = `<div align="center" style="padding:5px; overflow: hidden;" class="infobox-limited">`;
-			header += `<p><h2>Resultados del Torneo</h2><h4 style="font-weight: normal;"><strong style="font-weight: bold;">Tier Favorita:</strong> ${Text.escapeHTML(tier)}</h4></p>`;
+			header += `<p><h2>Resultados del Torneo</h2><h4 style="font-weight: normal;"><strong style="font-weight: bold;">Formato:</strong> ${Text.escapeHTML(tier)}</h4></p>`;
 			if (monthlyEligible) {
 				if (!this.data[room]) this.data[room] = Object.create(null);
 				for (let i = 0; i < results.players.length; i++) {
@@ -500,9 +500,13 @@ exports.setup = function (App) {
 				App.log('Skipped tournament result announcement in ' + room + ': no winner.');
 				return;
 			}
-			let profile = App.modules.profile && App.modules.profile.system;
+			let system = App.modules.profile && App.modules.profile.system;
+			let profile = system && system.templates && system.templates.profile;
+			if (!profile || typeof profile.renderProfileCard !== 'function') profile = system;
+			if (!profile || typeof profile.renderProfileCard !== 'function') profile = require('../profile/profile/profiles.js');
 			let winnerCard = profile && typeof profile.renderProfileCard === 'function' ?
 				profile.renderProfileCard(winner, { name: winner, room: room }) : '';
+			if (winnerCard) winnerCard = winnerCard.replace(/[\r\n]/g, '');
 			if (!winnerCard) {
 				App.log('Tournament winner profile card is empty or profile module is unavailable in ' + room + '.');
 				winnerCard = '<p>Perfil del ganador no disponible.</p>';
