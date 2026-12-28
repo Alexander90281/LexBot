@@ -1429,6 +1429,16 @@ module.exports = {
     },
 
     profilehelp: function (App) {
+        try {
+            return sendProfileEditor(this, App, 'trainer', 'default', 0,
+                isProfileModerator(this, App));
+        } catch (err) {
+            App.reportCrash(err);
+            return this.errorReply('No se pudo abrir el editor de perfil. El error fue registrado.');
+        }
+    },
+
+    profilecommands: function (App) {
         let display = "<br><center><b>Perfil & Medallas de Hispano</b></center>";
         display += "<br>&nbsp;&nbsp;<b>Comandos</b>";
         display += "<br><small>";
