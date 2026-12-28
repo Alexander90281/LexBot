@@ -6,11 +6,69 @@
 
 const Text = Tools('text');
 const clanes = require('./clan.js');
+const normalizeHex = require('../../../tools/card-colors.js').normalizeHex;
+
+const DEFAULT_PRIMARY = '#e8f4f2';
+const DEFAULT_SECONDARY = '#d9e8f5';
+const esc = value => Text.escapeHTML(value);
 
 function imageUrl(value) {
     let url = String(value || '');
-    return url.length <= 200 && /^https?:\/\/[^\s"'<>\\]+$/i.test(url) ? url : '';
+    if (url.length > 200 || !/^https?:\/\/[^\s"'<>\\]+$/i.test(url)) return '';
+    try {
+        let parsed = new URL(url);
+        return parsed.hostname && (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? url : '';
+    } catch (err) {
+        if (!(err instanceof TypeError)) throw err;
+        return '';
+    }
 }
+
+function luminance(hex) {
+    let digits = hex.slice(1);
+    if (digits.length === 3) digits = digits.split('').map(c => c + c).join('');
+    let rgb = [0, 2, 4].map(i => parseInt(digits.slice(i, i + 2), 16) / 255)
+        .map(c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+}
+
+function contrast(primary, secondary) {
+    let light = (luminance(primary) + luminance(secondary)) / 2;
+    return light > 0.179 ? '#000000' : '#ffffff';
+}
+
+exports.colors = function (clan) {
+    let primary = normalizeHex(clan.primaryColor, normalizeHex(clan.cardColor, DEFAULT_PRIMARY));
+    let secondary = normalizeHex(clan.secondaryColor, DEFAULT_SECONDARY);
+    let customText = normalizeHex(clan.textColor, '');
+    return { primary: primary, secondary: secondary, customText: customText,
+        text: customText || contrast(primary, secondary) };
+};
+
+exports.card = function (target) {
+    let clan = clanes.clans[Text.toId(target)];
+    let colors = exports.colors(clan);
+    let logo = imageUrl(clan.logo);
+    let count = Object.keys(clan.members).length;
+    let wars = Number(clan.wins) + Number(clan.draws) + Number(clan.losses);
+    return ('<div class="fichaclan" style="border-radius:8px;overflow:hidden;background:linear-gradient(120deg, ' +
+        colors.primary + ', ' + colors.secondary + ');color:' + colors.text + '">' +
+        '<div style="padding:3px 8px;background:rgba(127,127,127,0.12)"><b>' + esc(clan.compname || clan.name) +
+        ' [' + esc(clan.name) + ']</b></div><div style="display:flex;align-items:center;gap:8px;padding:4px 8px">' +
+        (logo ? '<img src="' + esc(logo) + '" width="54" height="54" style="width:54px;height:54px;object-fit:contain">' : '') +
+        '<div style="font-size:11.5px;line-height:1.2">' + esc(clan.rating) + ' Pr. · ' + count +
+        (count === 1 ? ' miembro' : ' miembros') + '<br>Guerras: ' + esc(wars) + ' · Medallas: ' +
+        Object.keys(clan.medals || {}).length + '<br>Récord: ' + esc(clan.wins) + 'V / ' +
+        esc(clan.draws) + 'E / ' + esc(clan.losses) + 'D</div></div>' +
+        '<div style="padding:3px 8px;background:rgba(127,127,127,0.12)"><i>&quot;' +
+        esc(clan.lema) + '&quot;</i></div></div>').replace(/[\r\n]/g, '');
+};
+
+exports.infoBox = function (target) {
+    let clan = clanes.clans[Text.toId(target)];
+    return ('<details><summary>Ficha de ' + esc(clan.compname || clan.name) + '</summary>' +
+        exports.card(target) + '</details>').replace(/[\r\n]/g, '');
+};
 
 exports.rankingBox = function (order, title) {
     let clansTable = '<details><summary><b>' + title + '</b> <font style="font-size: 8pt">(Click para ver ranking)</font></summary><table class="clanstable" style=" border-radius: 5px 5px 0 0;" width="100%" border="1" cellspacing="3" cellpadding="2" target="_blank"><tr style="background-color: rgba(238, 58, 58, .95) ; color: #fff;"><td style="border-radius: 5px 0 0 0;"><center><strong>Clan</strong></center></td><td><center><strong>Nombre</strong></center></td><td><center><strong>Miembros</strong></center></td><td><center><strong>Guerras</strong></center></td><td><center><strong>Prestigio</strong></center></td></tr>';
@@ -23,21 +81,4 @@ exports.rankingBox = function (order, title) {
     }
     clansTable += '<br></table><br></details>';
     return clansTable;
-};
-
-exports.infoBox = function (target, title) {
-    let clan = clanes.getProfile(target);
-    let numMembers = clanes.getMembers(target).length;
-    let wars = Text.escapeHTML(clan.wins + clan.losses + clan.draws);
-    let medalImages = Object.values(clan.medals || {}).map(medal => {
-        let url = imageUrl(medal.logo);
-        return url ? '&nbsp;<img src="' + Text.escapeHTML(url) + '" title="#' +
-            Text.escapeHTML(medal.name) + ' - ' + Text.escapeHTML(medal.desc) + '" width="16" height="16">&nbsp;' : '';
-    }).join('');
-    clan.logo = imageUrl(clan.logo);
-    clan.rating = Text.escapeHTML(clan.rating);
-    clan.wins = Text.escapeHTML(clan.wins);
-    clan.losses = Text.escapeHTML(clan.losses);
-    clan.draws = Text.escapeHTML(clan.draws);
-    return '<details><summary><b>Ficha de ' + Text.escapeHTML(title) + '</b> <font style="font-size: 8pt">(Click para ver ficha)</font></summary><div class="fichaclan"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #A30000   ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(238, 58, 58, .95)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Logo</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">' + Text.escapeHTML(clan.compname) + '</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Información</th></tr><tr style="border: 1px solid #aaa ; text-align: center ; padding: 4px"><td style="border: 1px solid #aaa ; text-align: center ; padding: 0px ; width: 100px ; background-color: rgba(242,247,250,.98)"><br><img src="' + Text.escapeHTML(clan.logo) + '" width="80" height="80" style="border-radius: 10px"><br><br></td><br><td style="border: 1px solid #aaa ; text-align: left ; padding: 7px 8px 8px 6px ; color: black ; background-color: rgba(242,247,250,.98)"><b>Puntuación:</b><ul><li><b><font color=green> ' + clan.rating + '</font></b> Pr.</li></ul><b>Récord:</b><ul><li>Victorias:<b><font color=green> ' + clan.wins + '</font></b></li><li>Empates:<b> <font color=darkblue>' + clan.draws + '</font></b></li><li>Derrotas:<font color=red><b> ' + clan.losses + '</b></font></li><li>Medallas: <b>' + Text.escapeHTML(clanes.getMedalNumber(target)) + '</b></li></ul><center>' + medalImages + '</center></td><td style="border: 1px solid #aaa ; text-align: center ; padding: 4px ; width: 100px ; background-color: rgba(242,247,250,.98)"><font color=black><i class="fa fa-users fa-lg" title="Autoridades y Miembros" color=" black"></i><br><br><b>' + numMembers + '</b> Miembros<br><br><hr><br><i class="fa fa-shield fa-lg" title="Medallas y Trofeos" color=" black"></i><br><br><b>' + wars + '</b> Guerras</font></td></tr><td style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; border: 1px solid #A30000   ; background-color: rgba(238, 58, 58, .95) ; text-align: center ; padding: 4px ; text-align: left; color: #fff" colspan="3"><center><i><b>"' + Text.escapeHTML(clan.lema) + '"</b></i></center></td></tbody></table><br></div></details>';
 };

@@ -9,6 +9,7 @@ const Text = Tools('text');
 const clanes = require('./clan.js');
 const wars = require('../wars/war.js');
 const boxes = require('./boxes.js');
+const normalizeHex = require('../../../tools/card-colors.js').normalizeHex;
 
 const ROOM = 'hispano';
 const PAGE_ID = 'Clanes Hispano';
@@ -107,6 +108,35 @@ function save(App, context, staffNote) {
  * Actions: each returns { msg, view } and throws ActionError on failure
  */
 const actions = {
+    colors: function (App, context, args) {
+        let clanId = getClan(args[0]);
+        check(access(App, context.byIdent.id, clanId).lead, 'Solo el capitán o el staff pueden cambiar los colores.');
+        check(args.length === 4, 'Indica los tres campos de color.');
+        let primary = normalizeHex(args[1], '');
+        let secondary = normalizeHex(args[2], '');
+        let text = normalizeHex(args[3], '');
+        check(primary && secondary && (!args[3] || text), 'Usa colores hexadecimales #RGB o #RRGGBB válidos.');
+        let clan = clanes.clans[clanId];
+        clan.primaryColor = primary;
+        clan.secondaryColor = secondary;
+        if (text) clan.textColor = text;
+        else delete clan.textColor;
+        save(App, context);
+        return { msg: 'Colores actualizados.', view: 'my' };
+    },
+
+    clearcolors: function (App, context, args) {
+        let clanId = getClan(args[0]);
+        check(access(App, context.byIdent.id, clanId).lead, 'Solo el capitán o el staff pueden cambiar los colores.');
+        let clan = clanes.clans[clanId];
+        delete clan.primaryColor;
+        delete clan.secondaryColor;
+        delete clan.textColor;
+        delete clan.cardColor;
+        save(App, context);
+        return { msg: 'Colores restablecidos.', view: 'my' };
+    },
+
     view: function (App, context, args) {
         let view = Text.toId(args[0]);
         if (view === 'clan') return { view: 'manage', clanId: manageClan(App, context, args[1]).clanId };
@@ -333,6 +363,14 @@ function makeUi(App) {
         form: (parts, fields, label) => '<form data-submitsend="' + command(parts) + '">' +
             fields.map(f => esc(f[1]) + ': <input name="' + f[0] + '" maxlength="' + f[2] + '" /> ').join('') +
             '<button class="button" type="submit">' + label + '</button></form>',
+        colorForm: (clanId, colors) => '<form data-submitsend="' +
+            command(['colors', clanId, '{primary}', '{secondary}', '{text}']) + '">' +
+            'Primario hex: <input name="primary" maxlength="7" size="7" value="' + attr(colors.primary) + '"> ' +
+            'Secundario hex: <input name="secondary" maxlength="7" size="7" value="' + attr(colors.secondary) + '"> ' +
+            'Texto hex: <input name="text" maxlength="7" size="7" value="' + attr(colors.customText) + '"> ' +
+            '<button class="button" type="submit">Guardar</button> ' +
+            '<button class="button" type="button" name="send" value="' + command(['clearcolors', clanId]) +
+            '">Limpiar</button></form>',
         createForm: () => '<form data-submitsend="' + command(['create', '{abbr}', '{name}', '{logo}', '{lema}']) +
             '"><table><tr><td>Abreviatura</td><td><input name="abbr" maxlength="20" /></td></tr>' +
             '<tr><td>Nombre (sin comas)</td><td><input name="name" maxlength="80" /></td></tr>' +
@@ -342,24 +380,13 @@ function makeUi(App) {
     };
 }
 
-function clanCard(clanId) {
-    let clan = clanes.clans[clanId];
-    let logo = String(clan.logo || '');
-    let count = Object.keys(clan.members).length;
-    return (isImageUrl(logo) ? '<img src="' + attr(logo) + '" width="40" height="40" /> ' : '') +
-        '<b>' + esc(clanLabel(clanId)) + '</b> [' + esc(clan.name) + '] — <i>' + esc(clan.lema) + '</i><br />' +
-        '<small>' + count + (count === 1 ? ' miembro' : ' miembros') + ' · ' + esc(clan.rating) + ' puntos · ' +
-        esc(clan.wins) + 'V/' + esc(clan.losses) + 'D/' + esc(clan.draws) + 'E · Medallas: ' +
-        Object.keys(clan.medals || {}).length + '</small>';
-}
-
-function renderMedals(clanId) {
-    let medals = Object.values(clanes.clans[clanId].medals || {});
-    return '<b>Medallas</b>: ' + (medals.length ? medals.map(medal => {
-        let logo = String(medal.logo || '');
-        return (isImageUrl(logo) ? '<img src="' + attr(logo) + '" width="16" height="16" /> ' : '') +
-            esc(medal.name);
-    }).join(', ') : 'Ninguna') + '<br />';
+function colorEditor(ui, clanId) {
+    let colors = boxes.colors(clanes.clans[clanId]);
+    return '<table width="100%" cellspacing="0" cellpadding="3"><tr><td style="background:' + colors.primary +
+        ';color:' + boxes.colors({ primaryColor: colors.primary, secondaryColor: colors.primary }).text +
+        '">Vista previa primario</td><td style="background:' + colors.secondary + ';color:' +
+        boxes.colors({ primaryColor: colors.secondary, secondaryColor: colors.secondary }).text +
+        '">Vista previa secundario</td></tr></table>' + ui.colorForm(clanId, colors);
 }
 
 function renderMembers(App, ui, clanId, perms) {
@@ -381,7 +408,7 @@ function renderMembers(App, ui, clanId, perms) {
 
 function renderManagement(App, ui, clanId, perms) {
     let clan = clanes.clans[clanId];
-    let html = '<hr /><b>Gestión de ' + esc(clanLabel(clanId)) + '</b><br />' + clanCard(clanId) + '<br />';
+    let html = '<hr /><b>Gestión de ' + esc(clanLabel(clanId)) + '</b><br />' + boxes.card(clanId) + '<br />';
     html += '<b>Solicitudes</b><br />';
     let requests = Object.keys(clan.requests);
     html += requests.length ? requests.map(userid => esc(userName(App, userid)) + ' ' +
@@ -438,7 +465,9 @@ function renderPage(App, context, result) {
         if (staff) html += '<br />' + ui.button('← Volver a clanes', 'view', 'clans');
         html += renderManagement(App, ui, managedId, access(App, userid, managedId));
     } else if (view === 'my') {
-        html += '<hr /><b>Mi clan</b><br />' + clanCard(ownId) + '<br />' + renderMedals(ownId) + '<b>Miembros</b><br />' +
+        html += '<hr /><b>Mi clan</b><br />' + boxes.card(ownId);
+        if (access(App, userid, ownId).lead) html += colorEditor(ui, ownId);
+        html += '<b>Miembros</b><br />' +
             renderMembers(App, ui, ownId) + ui.button('Abandonar clan', 'leave');
     } else if (view === 'create') {
         html += '<hr /><b>Crear clan</b>' + ui.createForm();
@@ -462,7 +491,7 @@ function renderDirectory(App, ui, userid, staff) {
     html += '<hr /><b>Clanes</b><br />';
     if (!clanIds.length) html += '<i>Todavía no hay clanes.</i><br />';
     clanIds.forEach(id => {
-        html += clanCard(id) + '<br />';
+        html += boxes.card(id) + '<br />';
         if (!staff && pending.includes(id)) {
             html += '<small>Solicitud pendiente</small> ' + ui.button('Cancelar solicitud', 'cancel', id);
         } else if (!staff && !pending.length) {
@@ -492,7 +521,8 @@ module.exports = {
                 if (!(err instanceof ActionError)) throw err;
                 // Keep the user on the clan they were managing
                 let clanId = Text.toId(args[0]);
-                result = { msg: err.message, error: true, view: 'manage', clanId: has(clanes.clans, clanId) ? clanId : null };
+                result = { msg: err.message, error: true, view: action === 'colors' || action === 'clearcolors' ? 'my' : 'manage',
+                    clanId: has(clanes.clans, clanId) ? clanId : null };
             }
         }
         this.send('/sendhtmlpage ' + this.byIdent.id + ', ' + PAGE_ID + ', ' + renderPage(App, this, result), ROOM);

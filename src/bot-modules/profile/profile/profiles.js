@@ -7,6 +7,7 @@
 
 const Text = Tools('text');
 const color = Tools('util');
+const normalizeHex = require('../../../tools/card-colors.js').normalizeHex;
 const FileSystem = require('fs');
 const https = require('https');
 const Db = require('origindb')('config/db');
@@ -150,9 +151,8 @@ const SAFE_COLORS = new Set([
 function normalizeCardColor(value, fallback) {
     if (typeof value !== 'string') return fallback;
     value = value.trim();
-    if (/^#[0-9a-f]{3}$/i.test(value) || /^#[0-9a-f]{6}$/i.test(value)) {
-        return value;
-    }
+    let hex = normalizeHex(value, '');
+    if (hex) return hex;
     if (SAFE_COLORS.has(value.toLowerCase())) return value.toLowerCase();
     return fallback;
 }
