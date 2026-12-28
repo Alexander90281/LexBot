@@ -14,6 +14,135 @@ const Profile = require('./profiles.js');
 const Clans = require('../../clans/clan/clan.js');
 
 const COOLDOWN = 1 * 60 * 1000;
+const TRAINER_SPRITE_PAGE_SIZE = 12;
+const TRAINER_SPRITES = {
+    default: ['unknown', 'red', 'blue', 'ethan', 'lyra', 'brendan', 'may', 'lucas', 'dawn', 'hilbert', 'hilda', 'nate', 'rosa', 'calem', 'serena', 'elio', 'selene', 'victor', 'gloria'],
+    gen1: ['acetrainer-gen1', 'agatha-gen1', 'beauty-gen1', 'biker-gen1', 'birdkeeper-gen1', 'blackbelt-gen1', 'blaine-gen1', 'blue-gen1', 'brock-gen1', 'bruno-gen1', 'bugcatcher-gen1', 'erika-gen1', 'giovanni-gen1', 'hiker-gen1', 'juggler-gen1', 'koga-gen1', 'lass-gen1', 'lance-gen1', 'lorelei-gen1', 'ltsurge-gen1', 'misty-gen1', 'psychic-gen1', 'sabrina-gen1', 'scientist-gen1', 'swimmer-gen1', 'youngster-gen1'],
+    gen2: ['acetrainer-gen2', 'beauty-gen2', 'boarder-gen2', 'bugcatcher-gen2', 'bugsy-gen2', 'camper-gen2', 'chuck-gen2', 'clair-gen2', 'ethan-gen2', 'gentleman-gen2', 'hiker-gen2', 'karen-gen2', 'kimonogirl-gen2', 'kris-gen2', 'lance-gen2', 'lyra', 'pokefan-gen2', 'psychic-gen2', 'sailor-gen2', 'silver', 'will', 'youngster-gen2'],
+    gen3: ['anabel-gen3', 'archie-gen3', 'brendan', 'acetrainer-gen3', 'drake-gen3', 'flannery', 'glacia', 'juggler-gen3', 'lucy-gen3', 'maxie-gen3', 'may-gen3', 'norman', 'phoebe-gen3', 'shelly-gen3', 'steven-gen3', 'tate', 'wallace', 'winona', 'wally'],
+    gen4: ['acetrainer-gen4', 'barry', 'candice', 'cynthia', 'dawn', 'flint', 'gardenia', 'jupiter', 'lucas', 'lucian', 'mars', 'maylene', 'roark', 'saturn', 'volkner', 'acetrainer-gen4dp'],
+    gen5: ['alder', 'burgh', 'caitlin', 'cheren', 'clay', 'ghetsis', 'hilbert', 'hilda', 'hugh', 'iris', 'marshal', 'n', 'nate', 'rosa', 'roxie', 'shauntal', 'skyla', 'elesa'],
+    gen6: ['alain', 'calem', 'diantha', 'grant', 'malva', 'olympia', 'sycamore', 'serena', 'shauna', 'trevor', 'tierno', 'valerie', 'wulfric', 'lysandre', 'korrina'],
+    gen7: ['acerola', 'elio', 'gladion', 'guzma', 'hau', 'ilima', 'kahili', 'kukui', 'lillie', 'lusamine', 'mallow', 'mina', 'olivia', 'selene', 'sophocles', 'pokemonbreederf-gen7'],
+    gen8: ['bea', 'bede', 'gloria', 'hop', 'leon', 'marnie', 'nessa', 'oleana', 'piers', 'raihan', 'rose', 'sonia', 'victor', 'allister', 'melony'],
+    gen9: ['artist-gen9', 'backpacker-gen9', 'beauty-gen9', 'blackbelt-gen9', 'bodybuilder-gen9', 'bodybuilderf-gen9', 'cabbie-gen9', 'cook-gen9', 'delinquent-gen9', 'delinquentf-gen9', 'dragontamer-gen9', 'hiker-gen9', 'janitor-gen9', 'musician-gen9', 'officeworker-gen9', 'officeworkerf-gen9', 'pokemaniac-gen9', 'scientist-gen9', 'waiter-gen9', 'waitress-gen9', 'worker-gen9'],
+    masters: ['lillie-masters4', 'marnie-masters4', 'perrin-masters', 'poppy-masters', 'red-masters4', 'rei-masters', 'rika-masters', 'rosa-masters4', 'silver-masters2', 'skyla-masters3', 'sonia-masters2', 'steven-masters5', 'tricia-masters', 'trinnia-masters', 'trista-masters', 'willem', 'phoebe-masters', 'scottie-masters'],
+};
+
+function isProfileModerator(context, App) {
+    let roomData = App.bot && App.bot.rooms && App.bot.rooms[Text.mainRoom(App)];
+    let rank = roomData && roomData.users && roomData.users[context.byIdent.id];
+    return !!rank && context.parser.equalOrHigherGroup({ group: rank }, 'mod');
+}
+
+function editorButton(botId, command, label) {
+    return '<button class="button" name="send" value="/msg ' + botId + ', .profileedit ' +
+        command + '">' + label + '</button>';
+}
+
+function renderProfileEditor(context, App, tab, category, page, canSetCustomAvatar) {
+    let userid = context.byIdent.id;
+    let profile = Db('profile').get(userid, { data: { title: {}, music: {} } }) || {};
+    let botId = Text.parseUserIdent(App.bot.getBotNick()).id;
+    let html = Profile.renderProfileCard(userid, {
+        name: context.byIdent.name,
+        room: Text.mainRoom(App),
+    });
+
+    html += '<br><center><b>Options:</b><br>';
+    [
+        ['trainer', 'Trainer'],
+        ['header', 'Header'],
+        ['table', 'Table'],
+        ['footer', 'Footer'],
+        ['format', 'Format'],
+        ['pokemon', 'Pokemon'],
+    ].forEach(tabInfo => {
+        html += editorButton(botId, tabInfo[0], tabInfo[1]) + ' ';
+    });
+    html += '</center><hr>';
+
+    if (tab === 'trainer') {
+        category = TRAINER_SPRITES[category] ? category : 'default';
+        let sprites = TRAINER_SPRITES[category];
+        let pageCount = Math.ceil(sprites.length / TRAINER_SPRITE_PAGE_SIZE);
+        page = Math.max(0, Math.min(Number.isInteger(page) ? page : 0, pageCount - 1));
+        html += '<center>';
+        Object.keys(TRAINER_SPRITES).forEach(group => {
+            let label = group === 'default' ? 'Default' :
+                group === 'masters' ? 'Masters' : 'Gen ' + group.slice(3);
+            html += editorButton(botId, 'trainer, ' + group + ', 0', label) + ' ';
+        });
+        html += '</center><br><center>';
+        let start = page * TRAINER_SPRITE_PAGE_SIZE;
+        sprites.slice(start, start + TRAINER_SPRITE_PAGE_SIZE).forEach(sprite => {
+            html += '<form data-submitsend="/msg ' + botId + ', .profileedit set, trainer, ' +
+                Text.escapeHTML(sprite) + '" style="display:inline-block;margin:4px;">' +
+                '<button type="submit" class="button"><img src="https://play.pokemonshowdown.com/sprites/trainers/' +
+                encodeURIComponent(sprite) + '.png" width="48" height="48" alt="' + Text.escapeHTML(sprite) +
+                '"><br>' + Text.escapeHTML(sprite) + '</button></form>';
+        });
+        html += '</center><br><center>';
+        if (page > 0) html += editorButton(botId, 'trainer, ' + category + ', ' + (page - 1), 'Previous') + ' ';
+        html += 'Page ' + (page + 1) + ' of ' + pageCount;
+        if (page + 1 < pageCount) html += ' ' + editorButton(botId, 'trainer, ' + category + ', ' + (page + 1), 'Next');
+        html += ' ' + editorButton(botId, 'clear, trainer', 'Clear / Default') + '</center>';
+        if (canSetCustomAvatar) {
+            html += '<hr><b>Custom avatar (HTTPS; staff only)</b>' +
+                '<form data-submitsend="/msg ' + botId + ', .profileedit set, customavatar, {avatar}">' +
+                '<input name="avatar" type="text" placeholder="https://example.com/avatar.png">' +
+                '<button type="submit" class="button">Save custom avatar</button></form>' +
+                editorButton(botId, 'clear, trainer', 'Use default trainer sprite');
+        }
+    } else if (tab === 'header' || tab === 'table') {
+        let isHeader = tab === 'header';
+        let primaryName = isHeader ? 'headerPrimary' : 'tablePrimary';
+        let secondaryName = isHeader ? 'headerSecondary' : 'tableSecondary';
+        let primaryDefault = isHeader ? '#0f766e' : '#f0fdfa';
+        let secondaryDefault = isHeader ? '#ffffff' : '#ccfbf1';
+        let primary = Profile.normalizeCardColor(profile[primaryName], primaryDefault);
+        let secondary = Profile.normalizeCardColor(profile[secondaryName], secondaryDefault);
+        let tabLabel = isHeader ? 'header' : 'table';
+        html += '<table width="100%" border="1" cellspacing="0" cellpadding="8"><tr><td bgcolor="' +
+            primary + '"><font color="' + secondary + '">Primary preview</font></td><td bgcolor="' +
+            secondary + '">Secondary preview</td></tr></table><br>';
+        html += '<form data-submitsend="/msg ' + botId + ', .profileedit set, ' + tabLabel +
+            ', {primary}, {secondary}">Primary hex: <input name="primary" value="' + primary +
+            '"> Secondary hex: <input name="secondary" value="' + secondary +
+            '"> <button type="submit" class="button">Save</button></form>';
+        html += editorButton(botId, 'clear, ' + tabLabel, 'Clear');
+    } else if (tab === 'footer') {
+        let footerColor = Profile.normalizeCardColor(profile.footerColor, '#d1fae5');
+        html += '<table width="100%" border="1"><tr><td bgcolor="' + footerColor +
+            '" align="center">Medallas / Sin Medallas</td></tr></table><br>';
+        html += '<form data-submitsend="/msg ' + botId + ', .profileedit set, footer, {primary}">' +
+            'Footer hex: <input name="primary" value="' + footerColor +
+            '"> <button type="submit" class="button">Save</button></form>';
+        html += editorButton(botId, 'clear, footer', 'Clear');
+    } else if (tab === 'format') {
+        html += '<form data-submitsend="/msg ' + botId + ', .profileedit set, format, {format}">' +
+            'Formato favorito: <input name="format" maxlength="40" value="' +
+            Text.escapeHTML(profile.favoriteFormat || '') + '">' +
+            '<button type="submit" class="button">Save</button></form>';
+        html += editorButton(botId, 'clear, format', 'Clear');
+    } else if (tab === 'pokemon') {
+        let team = Array.isArray(profile.team) ? profile.team.slice(0, 6) : [];
+        if (!team.length && profile.pokemon) team = [Text.toId(profile.pokemon)];
+        html += '<form data-submitsend="/msg ' + botId + ', .profileedit set, pokemon, {team}">' +
+            'Pokémon (up to 6, comma-separated):<br><textarea name="team" rows="3" cols="60">' +
+            Text.escapeHTML(team.join(', ')) + '</textarea><br>' +
+            '<button type="submit" class="button">Save team</button></form>';
+        html += editorButton(botId, 'clear, pokemon', 'Clear team');
+    }
+
+    return html;
+}
+
+function sendProfileEditor(context, App, tab, category, page, canSetCustomAvatar) {
+    let html = renderProfileEditor(context, App, tab, category, page, canSetCustomAvatar);
+    return context.send('/sendprivatehtmlpage ' + context.byIdent.id +
+        ', Trainer Profile Editor, ' + html, Text.mainRoom(App));
+}
 
 function pColor(user) {
     let color = Db('profile').get(user, { data: { title: {}, music: {} } }).color;
@@ -778,10 +907,15 @@ module.exports = {
             profile.avatar = target[1];
             Db('profile').set(target[2], profile);
             this.restrictReply('El Avatar de Perfil para ' + target[2] + ' ha sido almacenado en el bot.');
-        } else {
+        } else if (target[0] === 'normal') {
+            if (!/^[a-z0-9_-]+$/i.test(target[1])) {
+                return this.errorReply('Los sprites de entrenador normales deben ser un nombre de sprite válido.');
+            }
             profile.avatar = target[1];
             Db('profile').set(this.byIdent.id, profile);
             this.restrictReply('Tu Profile Avatar ha sido almacenado en nuestro sistema.');
+        } else {
+            return this.errorReply('El tipo de avatar debe ser "normal" o "custom".');
         }
     },
 
@@ -1152,6 +1286,148 @@ module.exports = {
         }
     },
 
+    trainercard: 'profileedit',
+    profileedit: function (App) {
+        try {
+            if (!this.isPM) {
+                return this.pmReply('Este comando solo funciona desde el mensaje privado de ' +
+                    Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+            }
+
+            let args = this.arg.split(',').map(part => part.trim());
+            let action = Text.toId(args[0]);
+            let tab = action || 'trainer';
+            let category = Text.toId(args[1]) || 'default';
+            let page = parseInt(args[2]) || 0;
+            let canSetCustomAvatar = isProfileModerator(this, App);
+
+            if (action === 'set' || action === 'clear') {
+                let field = Text.toId(args[1]);
+                let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } }) || {};
+                if (!profile.data) profile.data = { title: {}, music: {} };
+                if (!profile.data.title) profile.data.title = {};
+                if (!profile.data.music) profile.data.music = {};
+
+                if (action === 'clear') {
+                    switch (field) {
+                    case 'trainer':
+                        delete profile.avatar;
+                        tab = 'trainer';
+                        break;
+                    case 'header':
+                        delete profile.headerPrimary;
+                        delete profile.headerSecondary;
+                        tab = 'header';
+                        break;
+                    case 'table':
+                        delete profile.tablePrimary;
+                        delete profile.tableSecondary;
+                        tab = 'table';
+                        break;
+                    case 'footer':
+                        delete profile.footerColor;
+                        tab = 'footer';
+                        break;
+                    case 'format':
+                        delete profile.favoriteFormat;
+                        tab = 'format';
+                        break;
+                    case 'pokemon':
+                        delete profile.team;
+                        delete profile.pokemon;
+                        tab = 'pokemon';
+                        break;
+                    default:
+                        return this.errorReply('No se reconoce la opción que quieres limpiar.');
+                    }
+                } else {
+                    let value = args.slice(2).join(',').trim();
+                    switch (field) {
+                    case 'trainer': {
+                        let sprite = value.toLowerCase();
+                        let allSprites = Object.keys(TRAINER_SPRITES).flatMap(group => TRAINER_SPRITES[group]);
+                        if (!allSprites.includes(sprite)) return this.errorReply('No se reconoce ese sprite de entrenador.');
+                        profile.avatar = sprite;
+                        tab = 'trainer';
+                        break;
+                    }
+                    case 'customavatar': {
+                        if (!isProfileModerator(this, App)) return this.replyAccessDenied('profile');
+                        if (!/^https:\/\/[^"'<> \t\r\n]+\.(?:png|gif|jpe?g)(?:\?[^"'<> \t\r\n]*)?$/i.test(value)) {
+                            return this.errorReply('El avatar personalizado debe ser una URL HTTPS válida que termine en .png, .gif o .jpg.');
+                        }
+                        profile.avatar = value;
+                        tab = 'trainer';
+                        break;
+                    }
+                    case 'header':
+                    case 'table': {
+                        let colors = args.slice(2).map(part => part.trim());
+                        if (colors.length !== 2 || !colors.every(color => /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color))) {
+                            return this.errorReply('Indica dos colores hexadecimales válidos, por ejemplo #0f766e, #ffffff.');
+                        }
+                        let prefix = field === 'header' ? 'header' : 'table';
+                        profile[prefix + 'Primary'] = colors[0];
+                        profile[prefix + 'Secondary'] = colors[1];
+                        tab = field;
+                        break;
+                    }
+                    case 'footer':
+                        if (!/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)) {
+                            return this.errorReply('Indica un color hexadecimal válido, por ejemplo #d1fae5.');
+                        }
+                        profile.footerColor = value;
+                        tab = 'footer';
+                        break;
+                    case 'format':
+                        if (!value || value.length > 40 || /[<>{}]/.test(value)) {
+                            return this.errorReply('El formato favorito debe tener entre 1 y 40 caracteres y no incluir HTML.');
+                        }
+                        profile.favoriteFormat = value;
+                        tab = 'format';
+                        break;
+                    case 'pokemon': {
+                        let pokemonNames = args.slice(2).join(',').split(',').map(name => name.trim()).filter(Boolean);
+                        if (!pokemonNames.length || pokemonNames.length > 6) {
+                            return this.errorReply('Indica entre 1 y 6 Pokémon, separados por comas.');
+                        }
+                        let team = [];
+                        for (let pokemonName of pokemonNames) {
+                            let resolved = Pkmn.safeResolve(App, pokemonName, { pokemon: 1, others: 0 });
+                            if (resolved === null) return this.errorReply('No se reconoce el Pokémon "' + Text.escapeHTML(pokemonName) + '".');
+                            team.push(Text.toId(resolved));
+                        }
+                        profile.team = team;
+                        delete profile.pokemon;
+                        tab = 'pokemon';
+                        break;
+                    }
+                    default:
+                        return this.errorReply('No se reconoce la opción que quieres guardar.');
+                    }
+                }
+
+                Db('profile').set(this.byIdent.id, profile);
+                category = Text.toId(args[3]) || 'default';
+                page = parseInt(args[4]) || 0;
+            }
+
+            if (!['trainer', 'header', 'table', 'footer', 'format', 'pokemon'].includes(tab)) {
+                tab = 'trainer';
+            }
+            if (action === 'set' || action === 'clear') {
+                if (tab === 'trainer') {
+                    category = Text.toId(args[3]) || 'default';
+                    page = parseInt(args[4]) || 0;
+                }
+            }
+            return sendProfileEditor(this, App, tab, category, page, canSetCustomAvatar);
+        } catch (err) {
+            App.reportCrash(err);
+            return this.errorReply('No se pudo abrir o actualizar el editor de perfil. El error fue registrado.');
+        }
+    },
+
     profilehelp: function (App) {
         let display = "<br><center><b>Perfil & Medallas de Hispano</b></center>";
         display += "<br>&nbsp;&nbsp;<b>Comandos</b>";
@@ -1159,6 +1435,7 @@ module.exports = {
         display += "&nbsp;&nbsp;Como recordatorio, los comandos deben usarse directamente desde el mensaje privado de " + Text.parseUserIdent(App.bot.getBotNick()).name + ".<br>&nbsp;&nbsp;También es importante recordar que deben obviarse los corchetes a la hora de usar los comandos.";
         display += "<ul><li><details><summary><b>Comandos Generales</b> <font style='font-size: 8pt'>(click para ver información)</font></summary><br><strong>&nbsp;&nbsp;Comandos Generales para el Plugin de Perfil & Medallas</strong><br><br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "profile</strong> [usuario] - muestra el perfil de un usuario.<br>";
+        display += "<strong style='color: #8097ba;'>" + this.token + "profileedit</strong> - abre el editor interactivo de Trainer Profile.<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "profileinfo</strong> [usuario] - muestra el perfil de un usuario en el chat. (Solo Staff)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "devusers</strong> - muestra la lista de usuarios dev.<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "badge case</strong> - muestra las medallas obtenidas.<br>";
