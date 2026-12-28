@@ -1111,7 +1111,7 @@ module.exports = {
         let targetUser = App.userdata.getLastSeen(target);
         let username = targetUser && targetUser.name ? targetUser.name : target;
         let card = Profile.renderProfileCard(target, { name: username });
-        this.send('/sendhtmlpage ' + this.byIdent.id + ', Trainer Profile, ' + card, Text.mainRoom(App));
+        this.send('/pminfobox ' + this.byIdent.id + ',' + card, Text.mainRoom(App));
     },
 
     profileinfo: function (App) {
@@ -1125,7 +1125,11 @@ module.exports = {
         let card = Profile.renderProfileCard(target, { name: username });
         timer.profileinfo = Date.now();
         Db('cooldown').set(this.byIdent.id, timer);
-        this.send('/addhtmlbox ' + card, this.room);
+        if (this.isPM) {
+            this.send('/pminfobox ' + this.byIdent.id + ',' + card, Text.mainRoom(App));
+        } else {
+            this.send('/addhtmlbox ' + card, this.room);
+        }
     },
 
     profilehelp: function (App) {
