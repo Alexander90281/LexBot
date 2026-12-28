@@ -424,20 +424,30 @@ exports.setup = function (App) {
 
 		parseTourResults(room, data) {
 			if (!data || typeof data !== 'object' || this.completedTours[room] === data) return;
-			if (data.format === undefined) return;
-			if (App.bot.formats[data.format] === undefined || App.bot.formats[data.format].name === undefined) return;
-			let tier = App.bot.formats[data.format].name;
-			let config = App.config.modules.tourleaderboards[room];
-			if (!config) return;
-			if (config.onlyOfficial && !this.isOfficial[room]) return;
-			//if (!Valid_Formats.includes(tier)) return App.bot.sendTo(room, 'Este torneo fue de un formato que no cuenta para el leaderboard.');
 			let results = getResults(data);
 			if (!results) return;
 			let participantCount = new Set(results.players.map(Text.toId).filter(Boolean)).size;
+			this.completedTours[room] = data;
+			this.awardAnnualTourPoints(room, results, participantCount);
+			let winner = Array.isArray(results.winner) ? results.winner[0] : results.winner;
+			if (winner && botCanHtml(room, App)) {
+				let profile = App.modules.profile && App.modules.profile.system;
+				if (profile && typeof profile.renderProfileCard === 'function') {
+					let winnerCard = profile.renderProfileCard(winner, { name: winner, room: room });
+					winnerCard = winnerCard.replace(/[\r\n]/g, '');
+					App.bot.sendTo(room, '/adduhtml tour-winner-' + Text.toRoomid(room) + ', ' + winnerCard);
+				} else {
+					App.log('Cannot send tournament winner profile: profile module is unavailable.');
+				}
+			}
+			let config = App.config.modules.tourleaderboards[room];
+			if (!config || (config.onlyOfficial && !this.isOfficial[room])) return;
+			if (data.format === undefined || App.bot.formats[data.format] === undefined ||
+				App.bot.formats[data.format].name === undefined) return;
+			let tier = App.bot.formats[data.format].name;
 			if (participantCount < MIN_PLAYERS_FOR_OFFICIAL_TOUR && !this.isOfficial[room]) {
 				return App.bot.sendTo(room, `Este torneo fue de menos de ${MIN_PLAYERS_FOR_OFFICIAL_TOUR} jugadores, no contará para el leaderboard.`);
 			}
-			this.completedTours[room] = data;
 			if (!this.data[room]) this.data[room] = Object.create(null);
 			for (let i = 0; i < results.players.length; i++) {
 				this.addUser(room, results.players[i], 'A');
@@ -466,27 +476,15 @@ exports.setup = function (App) {
 			for (let user in results.general) {
 				this.addUser(room, user, 'B', results.general[user]);
 			}
-			this.awardAnnualTourPoints(room, results, participantCount);
 			this.db.write();
 			this.generateTable(room);
 			let Tour = App.modules.tourleaderboards.system;
 			let header = `<div align="center" style="padding:5px; overflow: hidden;" class="infobox-limited">`;
-			header += `<p><h2>Resultados del Torneo</h2><h4 style="font-weight: normal;"><strong style="font-weight: bold;">Formato:</strong> ${Text.escapeHTML(tier)}</h4></p>`;
+			header += `<p><h2>Resultados del Torneo</h2><h4 style="font-weight: normal;"><strong style="font-weight: bold;">Tier Favorita:</strong> ${Text.escapeHTML(tier)}</h4></p>`;
 			header += `<p><strong style="font-weight: bold; color: green;">+${config.winner}</strong> puntos para <strong style="font-weight: bold;">${Text.escapeHTML(results.winner || "-")}</strong></p>`;
 			header += `<p><strong style="font-weight: bold; color: green;">+${config.finalist}</strong> puntos para <strong style="font-weight: bold;">${Text.escapeHTML(results.finalist || "-")}</strong></p>`;
 			header += `<p><strong style="font-weight: bold; color: blue;">+${config.semifinalist}</strong> punto para el resto de semi-finalistas</p>`;
 			header += '</div>';
-			let winner = Array.isArray(results.winner) ? results.winner[0] : results.winner;
-			if (winner && botCanHtml(room, App)) {
-				let profile = App.modules.profile && App.modules.profile.system;
-				if (profile && typeof profile.renderProfileCard === 'function') {
-					let winnerCard = profile.renderProfileCard(winner, { name: winner, room: room });
-					winnerCard = winnerCard.replace(/[\r\n]/g, '');
-					App.bot.sendTo(room, '/adduhtml tour-winner-' + Text.toRoomid(room) + ', ' + winnerCard);
-				} else {
-					App.log('Cannot send tournament winner profile: profile module is unavailable.');
-				}
-			}
 			let html = header +
 				'<div align="center" style="padding:5px;" class="infobox-limited">' + Tour.generateTableCom(room) + '</div>';
 			App.bot.sendTo(room, '/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html);
