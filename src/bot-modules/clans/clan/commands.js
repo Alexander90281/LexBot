@@ -965,7 +965,8 @@ module.exports = {
         display += "<strong style='color: #8097ba;'>" + this.token + "setwarresults</strong> [clanA, clanB, scoreA, scoreB, total/lineups, format, players, rounds] - establece nuevos resultados de una guerra anteriormente realizada. (~, solo #)<br>";
         display += "<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "war new</strong>, [total, tier, jugadores, clan 1, clan 2, room/groupchat] - crea una guerra total. (~)<br>";
-        display += "<strong style='color: #8097ba;'>" + this.token + "war new</strong>, [lineups, multitier, jugadores, clan 1, clan 2, room/groupchat, capitán 1, capitán 2] - crea una guerra clásica. (~)<br>";
+        display += "<strong style='color: #8097ba;'>" + this.token + "war new</strong>, [lineups, multitier, jugadores, clan 1, clan 2, room/groupchat, capitán 1, capitán 2] - crea una guerra clásica; los capitanes son opcionales y se pueden asignar después con war auth. (%)<br>";
+        display += "<strong style='color: #8097ba;'>" + this.token + "warnew</strong> - abre el gestor de guerras en Hispano o por privado. (%)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "cwar new</strong>, [standard/total, tier, players, teamA, teamB, room/groupchat] - crea una guerra personalizada. (~)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "war members</strong>, [clan] - invita miembros de un clan a la sala de guerra. (~)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "war dq</strong>, [jugador] - descalifica a un usuario de la guerra. (~)<br>";

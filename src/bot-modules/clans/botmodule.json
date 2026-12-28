@@ -4,6 +4,7 @@
   "main": "main.js",
   "commands": [
     "wars/commands.js",
+    "wars/warnew.js",
     "wars/customwar.js",
     "clan/commands.js",
     "clan/clansplay.js"

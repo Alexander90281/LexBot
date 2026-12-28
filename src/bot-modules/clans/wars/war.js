@@ -60,6 +60,7 @@ exports.setup = function (App) {
             if (wars[i].tourRound === 0) continue;
             if (Text.toId(wars[i].format) !== Text.toId(format) && Text.toId(wars[i].format) !== 'multitier') continue;
             for (let j in wars[i].matchups) {
+                if (wars[i].matchups[j].tier && Text.toId(wars[i].matchups[j].tier) !== Text.toId(format)) continue;
                 if (wars[i].matchups[j].result === 1 && battleLink !== wars[i].matchups[j].battleLink) continue;
                 if (wars[i].matchups[j].result > 1) continue;
                 if (Text.toId(wars[i].matchups[j].from) === p1 && Text.toId(wars[i].matchups[j].to) === p2) return { tourId: i, matchupId: j };

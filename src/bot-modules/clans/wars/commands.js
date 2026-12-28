@@ -58,6 +58,18 @@ module.exports = {
                 if (!clan.getProfile(params[4]) || !clan.getProfile(params[5])) return this.errorReply("Alguno de los clanes no existía.");
                 params[4] = clan.getClanName(params[4]);
                 params[5] = clan.getClanName(params[5]);
+                let lineupCaptains = [];
+                if (Text.toId(params[1]) === 'lineups' && params.length > 7) {
+                    if (params.length < 9) return this.reply("Indica ambos capitanes.");
+                    for (let i = 7; i <= 8; i++) {
+                        let user = App.userdata.getLastSeen(params[i]);
+                        if (!user) return this.reply("El usuario " + Text.escapeHTML(params[i]) + " no está disponible.");
+                        if (Text.toId(clan.findClanFromMember(user.name)) !== Text.toId(params[i - 3])) {
+                            return this.reply("El usuario " + Text.escapeHTML(params[i]) + " no pertenece al clan del que se le asigna capitan.");
+                        }
+                        lineupCaptains.push(user.name);
+                    }
+                }
                 if (roomType === 'groupchat') {
                     switch (Text.toId(params[1])) {
                         case 'standard':
@@ -91,20 +103,10 @@ module.exports = {
                             discord.messageRoom('Una Guerra Total entre ' + params[4] + " y " + params[5] + ' de tier ' + format + ' ha comenzado. https://play.pokemonshowdown.com/groupchat-hispano-' + Text.toId(params[4]) + 'vs' + Text.toId(params[5]) + ' <@&750163618217328670>', 'notif');
                             break;
                         case 'lineups':
-                            if (params.length < 9) return this.reply("Uso: " + this.token + "war new, lineups, multitier, [tamano], [clanA], [clanB], [room/groupchat], [capitanA], [capitanB]");
                             let gcname2 = params[4] + 'vs' + params[5];
                             this.send("/subroomgroupchat " + gcname2, this.room);
                             let roomName2 = 'groupchat-' + Text.mainRoom(App) + '-' + Text.toId(gcname2);
-                            let targetClan;
-                            let userCapA = App.userdata.getLastSeen(params[7]);
-                            if (!userCapA || userCapA === null) return this.reply("El usuario " + Text.escapeHTML(params[7]) + " no está disponible.");
-                            targetClan = clan.findClanFromMember(userCapA.name);
-                            if (Text.toId(targetClan) !== Text.toId(params[4])) return this.reply("El usuario " + Text.escapeHTML(params[7]) + " no pertenece al clan del que se le asigna capitan.");
-                            let userCapB = App.userdata.getLastSeen(params[8]);
-                            if (!userCapB || userCapB === null) return this.reply("El usuario " + Text.escapeHTML(params[8]) + " no está disponible.");
-                            targetClan = clan.findClanFromMember(userCapB.name);
-                            if (Text.toId(targetClan) !== Text.toId(params[5])) return this.reply("El usuario " + Text.escapeHTML(params[8]) + " no pertenece al clan del que se le asigna capitan.");
-                            wars.newTeamTour(roomName2, 'lineups', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType), userCapA.name, userCapB.name);
+                            wars.newTeamTour(roomName2, 'lineups', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType), lineupCaptains[0], lineupCaptains[1]);
                             wars.writeWarData();
                             App.logCommandAction(this);
                             let display5 = this.byIdent.name + " ha iniciado una Guerra Clásica entre " + Text.toId(params[4]) + " y " + Text.toId(params[5]) + " en " + format + ".";
@@ -141,17 +143,7 @@ module.exports = {
                             discord.messageRoom('Una Guerra Total entre ' + params[4] + " y " + params[5] + ' de tier ' + format + ' ha comenzado. https://play.pokemonshowdown.com/hispano <@&750163618217328670>', 'notif');
                             break;
                         case 'lineups':
-                            if (params.length < 9) return this.reply("Uso: " + this.token + "war new, lineups, multitier, [tamano], [clanA], [clanB], [room/groupchat], [capitanA], [capitanB]");
-                            let targetClan;
-                            let userCapA = App.userdata.getLastSeen(params[7]);
-                            if (!userCapA || userCapA === null) return this.reply("El usuario " + Text.escapeHTML(params[7]) + " no está disponible.");
-                            targetClan = clan.findClanFromMember(userCapA.name);
-                            if (Text.toId(targetClan) !== Text.toId(params[4])) return this.reply("El usuario " + Text.escapeHTML(params[7]) + " no pertenece al clan del que se le asigna capitan.");
-                            let userCapB = App.userdata.getLastSeen(params[8]);
-                            if (!userCapB || userCapB === null) return this.reply("El usuario " + Text.escapeHTML(params[8]) + " no está disponible.");
-                            targetClan = clan.findClanFromMember(userCapB.name);
-                            if (Text.toId(targetClan) !== Text.toId(params[5])) return this.reply("El usuario " + Text.escapeHTML(params[8]) + " no pertenece al clan del que se le asigna capitan.");
-                            wars.newTeamTour(this.room, 'lineups', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType), userCapA.name, userCapB.name);
+                            wars.newTeamTour(this.room, 'lineups', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType), lineupCaptains[0], lineupCaptains[1]);
                             wars.writeWarData();
                             App.logCommandAction(this);
                             let display5 = this.byIdent.name + " ha iniciado una Guerra Clásica entre " + Text.toId(params[4]) + " y " + Text.toId(params[5]) + " en " + format + ".";
