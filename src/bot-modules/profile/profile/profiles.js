@@ -45,8 +45,13 @@ function normalizeCardColor(value, fallback) {
 function safeImageUrl(value) {
     if (typeof value !== 'string') return '';
     value = value.trim();
-    if (/^https:\/\/[^"'<>\s]+$/i.test(value)) return Text.escapeHTML(value);
-    return '';
+    if (!/^https:\/\/[^"'<>\s\\\u0000-\u001f]+$/i.test(value)) return '';
+    return value
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
 }
 
 exports.setup = function (App) {
@@ -200,7 +205,7 @@ exports.setup = function (App) {
             App.bot.rooms[room] :
             room;
         let rank = exports.userSymbol ? exports.userSymbol(userid, roomData) : '';
-        let rankNames = { '#': 'Room Owner', '@': 'Moderator', '%': 'Driver', '*': 'Bot', '+': 'Voice' };
+        let rankNames = { '#': 'Room Owner', '@': 'Moderator', '%': 'Driver', '*': 'Bot', '+': 'Voice', '~': 'Administrator' };
         let rankLabel = rank ? (rankNames[rank] || 'User') + ' (' + Text.escapeHTML(rank) + ')' : 'Regular User';
 
         let year = new Date().getFullYear();
