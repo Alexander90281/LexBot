@@ -141,7 +141,7 @@ function renderProfileEditor(context, App, tab, category, page, canSetCustomAvat
 function sendProfileEditor(context, App, tab, category, page, canSetCustomAvatar) {
     let html = renderProfileEditor(context, App, tab, category, page, canSetCustomAvatar);
     html = html.replace(/\r?\n/g, '');
-    return context.send('/sendprivatehtmlpage ' + context.byIdent.id +
+    return context.send('/sendhtmlpage ' + context.byIdent.id +
         ', profileeditor, ' + html, Text.mainRoom(App) || 'lobby');
 }
 
