@@ -74,16 +74,12 @@ module.exports = {
     clan: function (App) {
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let autoClan = null;
-        let memberClanProfile = null;
-        let clanMember = "";
         let target = this.arg.toLowerCase().trim();
         if (!target) autoClan = true;
         //if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
         let clan = clanes.getProfile(target);
         if (!clan || clan === null) {
-            clanMember = target;
             target = clanes.findClanFromMember(target);
-            memberClanProfile = true;
             if (target) {
                 clan = clanes.getProfile(target);
             }
@@ -93,31 +89,13 @@ module.exports = {
             if (target) {
                 clan = clanes.getProfile(target);
             }
-            memberClanProfile = true;
-            clanMember = this.byIdent.name;
         }
         if (!clan) {
             this.pmReply("El clan especificado no existe o no está disponible.");
             return;
         }
-        let clanTitle = "";
-        if (memberClanProfile) {
-            let authValue = clanes.authMember(target, clanMember);
-            if (authValue === 3) {
-                clanTitle = clanMember + " - Líder de " + clan.compname;
-            } else if (authValue === 2) {
-                clanTitle = clanMember + " - Sub-Líder de " + clan.compname;
-            } else if (authValue === 1) {
-                clanTitle = clanMember + " - Oficial de " + clan.compname;
-            } else {
-                clanTitle = clanMember + " - Miembro de " + clan.compname;
-            }
-        } else {
-            clanTitle = clan.compname;
-        }
-        let numMembers = Object.keys(clanes.getMembers(target)).length;
-        let display = '<br><center><strong>Ficha de ' + Text.escapeHTML(clanTitle) + '</strong></center><div class="fichaclan"><table style="border-collapse: collapse ; width: 100%"><tbody><tr style="border: 1px solid #A30000   ; text-align: center ; padding: 0px ; height: 1px ; text-align: center ; background-color: rgba(238, 58, 58, .95)"><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Logo</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff ; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">' + Text.escapeHTML(clan.compname) + '</th><th style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; padding: 2px 5px ; border-style: solid ; border-width: 1px ; overflow: hidden ; word-break: normal ; border-color: #aaa ; color: #fff; font-weight: bold ; border-color: inherit ; text-align: center ; vertical-align: top">Información</th></tr><tr style="border: 1px solid #aaa ; text-align: center ; padding: 4px"><td style="border: 1px solid #aaa ; text-align: center ; padding: 0px ; width: 100px ; background-color: rgba(242,247,250,.98)"><br><img src="' + encodeURI(clan.logo) + '" width="80" height="80" style="border-radius: 10px"><br><br></td><br><td style="border: 1px solid #aaa ; text-align: left ; padding: 7px 8px 8px 6px ; color: black ; background-color: rgba(242,247,250,.98)"><font style="font-size: 9pt"><b>Puntuación:</b><ul><li><b><font color=green> ' + clan.rating + '</font></b> Pr.</li></ul><b>Récord:</b><ul><li>Victorias:<b><font color=green> ' + clan.wins + '</font></b></li><li>Empates:<b> <font color=darkblue>' + clan.draws + '</font></b></li><li>Derrotas:<font color=red><b> ' + clan.losses + '</b></font></li><li>Medallas: <b>' + Text.escapeHTML(clanes.getMedalNumber(target)) + '</b></li></ul><center>' + clanes.getAllMedals(target) + '</center></font></td><td style="border: 1px solid #aaa ; text-align: center ; padding: 4px ; width: 100px ; background-color: rgba(242,247,250,.98)"><font style="font-size: 9pt"><font color=black><i class="fa fa-users fa-lg" title="Autoridades y Miembros" color=" black"></i><br><br><b>' + numMembers + '</b> Miembros<br><br><hr><br><i class="fa fa-shield fa-lg" title="Medallas y Trofeos" color=" black"></i><br><br><b>' + (clan.wins + clan.losses + clan.draws) + '</b> Guerras</font></font></td></tr><td style="font-family: &quot;arial&quot; , sans-serif ; font-size: 13px ; font-weight: normal ; border: 1px solid #A30000   ; background-color: rgba(238, 58, 58, .95) ; text-align: center ; padding: 4px ; text-align: left; color: #fff" colspan="3"><center><i><b>"' + Text.escapeHTML(clan.lema) + '"</b></i></center></td></tbody></table><br></div>';
-        this.send('/sendhtmlpage ' + this.byIdent.id + ', ' + clan.compname + ' Clan, ' + display, Text.mainRoom(App));
+        let display = boxes.infoBox(target);
+        this.send(('/sendhtmlpage ' + this.byIdent.id + ', ' + clan.compname + ' Clan, ' + display).replace(/[\r\n]/g, ''), Text.mainRoom(App));
     },
 
     //clan chat command
@@ -125,16 +103,12 @@ module.exports = {
         let timer = Db('cooldown').get(this.byIdent.id, {});
         if (Date.now() - timer.claninfo < COOLDOWN) return this.errorReply("Solo puedes usar este comando cada 3 minutos.");
         let autoClan = null;
-        let memberClanProfile = null;
-        let clanMember = "";
         let target = this.arg.toLowerCase().trim();
         if (!target) autoClan = true;
         if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
         let clan = clanes.getProfile(target);
         if (!clan || clan === null) {
-            clanMember = target;
             target = clanes.findClanFromMember(target);
-            memberClanProfile = true;
             if (target) {
                 clan = clanes.getProfile(target);
             }
@@ -144,29 +118,12 @@ module.exports = {
             if (target) {
                 clan = clanes.getProfile(target);
             }
-            memberClanProfile = true;
-            clanMember = this.byIdent.name;
         }
         if (!clan) {
             this.reply("El clan especificado no existe o no está disponible.");
             return;
         }
-        let clanTitle = "";
-        if (memberClanProfile) {
-            let authValue = clanes.authMember(target, clanMember);
-            if (authValue === 3) {
-                clanTitle = clanMember + " - Líder de " + clan.compname;
-            } else if (authValue === 2) {
-                clanTitle = clanMember + " - Sub-Líder de " + clan.compname;
-            } else if (authValue === 1) {
-                clanTitle = clanMember + " - Oficial de " + clan.compname;
-            } else {
-                clanTitle = clanMember + " - Miembro de " + clan.compname;
-            }
-        } else {
-            clanTitle = clan.compname;
-        }
-        this.send('/addhtmlbox ' + boxes.infoBox(target, clanTitle), this.room);
+        this.send('/addhtmlbox ' + boxes.infoBox(target), this.room);
         timer.claninfo = Date.now();
         Db('cooldown').set(this.byIdent.id, timer);
     },

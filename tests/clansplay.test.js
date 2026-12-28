@@ -24,10 +24,12 @@ FileSystem.writeFileSync('config/clans.json', JSON.stringify({ alf: alf }));
 const clanes = require(Path.join(root, 'src/bot-modules/clans/clan/clan.js'));
 const wars = require(Path.join(root, 'src/bot-modules/clans/wars/war.js'));
 const { clansplay } = require(Path.join(root, 'src/bot-modules/clans/clan/clansplay.js'));
+const boxes = require(Path.join(root, 'src/bot-modules/clans/clan/boxes.js'));
+const commands = require(Path.join(root, 'src/bot-modules/clans/clan/commands.js'));
 
 let logs = [];
 const App = {
-    config: { parser: { tokens: ['.'] } },
+    config: { parser: { tokens: ['.'] }, modules: { discord: { mainroom: 'hispano' } } },
     bot: {
         rooms: { hispano: { users: { mod: '@', owner: '#', admin: '~', driver: '%', botrank: '*', boss: ' ' } } },
         getBotNick: () => 'Lex Bot',
@@ -170,6 +172,89 @@ assert.ok(!run('sub', 'view, manage').html.includes('Gestionar'));
 clanes.clans.alf.oficials.sub = 2;
 assert.ok(run('chief').html.includes('1 miembro') && !run('chief').html.includes('1 miembros'));
 
+// One-shot editor is confined to the clan's captain and Hispano staff.
+let editor = run('boss').html;
+assert.ok(editor.includes('Vista previa primario') && editor.includes('Vista previa secundario'));
+assert.strictEqual((editor.match(/<form data-submitsend=/g) || []).length, 1);
+assert.ok(editor.includes('Primario hex:') && editor.includes('Secundario hex:') && editor.includes('Texto hex:'));
+assert.ok(editor.includes('>Guardar</button>') && editor.includes('>Limpiar</button>'));
+for (let user of ['newbie', 'sub']) {
+    assert.ok(!run(user).html.includes('Vista previa primario'));
+    denied(user, 'colors, alf, #123, #abcdef, #fff');
+    denied(user, 'clearcolors, alf');
+}
+assert.ok(!run('chief').html.includes('.clansplay colors, alf'));
+denied('chief', 'colors, alf, #123, #abcdef, #fff');
+denied('chief', 'clearcolors, alf');
+denied('boss', 'colors, bet, #123, #abcdef, #fff');
+denied('boss', 'clearcolors, bet');
+for (let user of ['mod', 'owner', 'admin']) {
+    clanes.clans.alf.members[user] = 1;
+    assert.ok(run(user).html.includes('Vista previa primario'));
+    ok(user, 'colors, alf, #123, #abcdef, #fff');
+    ok(user, 'clearcolors, alf');
+    delete clanes.clans.alf.members[user];
+}
+for (let invalid of ['red', '#12', '#1234', '#12345678', 'url(x)', '#fff; color:red']) {
+    denied('boss', 'colors, alf, ' + invalid + ', #fff, ');
+    denied('boss', 'colors, alf, #fff, ' + invalid + ', ');
+    denied('boss', 'colors, alf, #fff, #000, ' + invalid);
+}
+denied('boss', 'colors, alf, #fff, #000');
+let savedColors = run('boss', 'colors, alf, #123, #ABCDEF, #456');
+assert.ok(!savedColors.error && savedColors.html.includes('background:linear-gradient(120deg, #123, #ABCDEF)'));
+assert.ok(savedColors.html.includes('color:#456') && savedColors.html.includes('value="#456"'));
+assert.strictEqual(stored().alf.primaryColor, '#123');
+assert.strictEqual(stored().alf.secondaryColor, '#ABCDEF');
+assert.strictEqual(stored().alf.textColor, '#456');
+ok('boss', 'colors, alf, #000, #000, ');
+assert.ok(!('textColor' in stored().alf));
+assert.ok(run('boss').html.includes('color:#ffffff'));
+clanes.clans.alf.cardColor = '#abc';
+ok('boss', 'clearcolors, alf');
+assert.ok(!('cardColor' in stored().alf) && !('primaryColor' in stored().alf));
+assert.ok(run('boss').html.includes('value="#e8f4f2"') && run('boss').html.includes('value="#d9e8f5"'));
+clanes.clans.alf.cardColor = '#abc';
+assert.ok(run('boss').html.includes('value="#abc"'));
+ok('boss', 'clearcolors, alf');
+clanes.clans.alf.primaryColor = '#fff; background:url(evil)';
+clanes.clans.alf.secondaryColor = 'red';
+clanes.clans.alf.textColor = 'inherit';
+assert.ok(!run('boss').html.includes('background:url(evil)') && run('boss').html.includes('value="#e8f4f2"'));
+ok('boss', 'clearcolors, alf');
+
+// All command surfaces embed the same live card, expanded only in the page.
+clanes.clans.bet.primaryColor = '#123';
+clanes.clans.bet.secondaryColor = '#456789';
+clanes.clans.bet.textColor = '#fff';
+clanes.clans.bet.lema = '<hello>\r\n"';
+clanes.clans.bet.rating = 1777;
+let card = boxes.card('bet');
+assert.ok(card.includes('1777 Pr. · 1 miembro') && card.includes('Guerras: 0 · Medallas: 0'));
+assert.ok(card.includes('Récord: 0V / 0E / 0D') && card.includes('&lt;hello&gt;'));
+assert.ok(card.includes('#123') && card.includes('#456789') && card.includes('#fff'));
+assert.ok(!/[\r\n]/.test(card) && !card.includes('<ul>') && !card.includes('<li>'));
+assert.ok(card.includes('object-fit:contain'));
+let ownPage = run('chief').html;
+assert.ok(ownPage.includes(card) && !ownPage.includes('<details>'));
+let chatCard = boxes.infoBox('bet');
+assert.ok(chatCard.includes('<details><summary>Ficha de bBeta &quot;x&quot;</summary>') && chatCard.includes(card));
+assert.ok(run('mod', 'publish, bet').sent[0].data.includes(chatCard));
+function runCommand(name) {
+    let output = '';
+    commands[name].call({
+        arg: 'bet', isPM: true, byIdent: { id: 'commandtester', name: 'commandtester' }, room: 'hispano',
+        can: () => true, send: data => { output = data; },
+        pmReply: message => { throw new Error(message); }, reply: message => { throw new Error(message); },
+        errorReply: message => { throw new Error(message); },
+    }, App);
+    return output;
+}
+for (let name of ['clan', 'claninfo']) {
+    let output = runCommand(name);
+    assert.ok(output.includes(chatCard) && !/[\r\n]/.test(output));
+}
+
 // Rendering escapes stored values and validates image URLs.
 clanes.clans.alf.lema = '<img src=x>\n"';
 clanes.clans.alf.logo = 'javascript:alert(1)';
@@ -177,6 +262,8 @@ clanes.clans.alf.medals = { bad: { name: '<test>', logo: 'javascript:alert(1)', 
 let general = run('outsider').html;
 assert.ok(general.includes('&lt;img src=x&gt;') && !general.includes('<img src=x>'));
 assert.ok(!general.includes('javascript:'));
+clanes.clans.alf.logo = 'https://?no-host';
+assert.ok(!boxes.card('alf').includes('<img'));
 assert.ok(!general.includes('.clansplay create') && !general.includes('.clansplay view'));
 
 // Publishing goes to the room
