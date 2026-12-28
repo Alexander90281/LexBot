@@ -10,6 +10,7 @@ const color = Tools('util');
 const FileSystem = require('fs');
 const https = require('https');
 const Db = require('origindb')('config/db');
+exports.Db = Db;
 const League = require('../../league/liga/league.js');
 const TRAINER_SPRITES = require('./trainer-sprites.js');
 
@@ -344,6 +345,7 @@ exports.setup = function (App) {
         let tablePrimary = normalizeCardColor(profile.tablePrimary, '#f0fdfa');
         let tableSecondary = normalizeCardColor(profile.tableSecondary, '#ccfbf1');
         let footerColor = normalizeCardColor(profile.footerColor, '#d1fae5');
+        let footerSecondary = normalizeCardColor(profile.footerSecondary, '#000000');
         let medals = getLeagueMedals(userid);
 
         let html = '<table width="100%" border="1" cellspacing="0" cellpadding="6"><tbody>';
@@ -371,8 +373,9 @@ exports.setup = function (App) {
             html += '</tr>';
         }
         html += '</tbody></table></td></tr>';
-        html += '<tr bgcolor="' + footerColor + '"><td colspan="3" align="center"><b>Medallas:</b> ' +
-            (medals.length ? medals.join(' | ') : 'Sin Medallas') + '</td></tr>';
+        html += '<tr bgcolor="' + footerColor + '"><td colspan="3" align="center"><font color="' +
+            footerSecondary + '"><b>Medallas:</b> ' +
+            (medals.length ? medals.join(' | ') : 'Sin Medallas') + '</font></td></tr>';
         html += '</tbody></table>';
         return html.replace(/[\r\n]/g, '');
     };
