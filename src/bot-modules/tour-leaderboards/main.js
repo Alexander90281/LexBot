@@ -161,7 +161,7 @@ exports.setup = function (App) {
 		}
 
 		getAnnualPoints(room, user, year) {
-			if (!year) year = new Date().getFullYear();
+			year = this.getAnnualYear(year);
 			let annual = Db('annualTournamentPoints').get(String(year), {});
 			let userid = Text.toId(user);
 			return annual[room] && typeof annual[room][userid] === 'number' ?
@@ -169,8 +169,19 @@ exports.setup = function (App) {
 				0;
 		}
 
+		getAnnualYear(year) {
+			if (year === undefined || year === null || year === '') {
+				return new Date().getFullYear();
+			}
+			year = Number(year);
+			if (!Number.isInteger(year) || year < 1 || year > 9999) {
+				throw new Error('Invalid annual ranking year');
+			}
+			return year;
+		}
+
 		getTotalAnnualPoints(user, year) {
-			if (!year) year = new Date().getFullYear();
+			year = this.getAnnualYear(year);
 			let userid = Text.toId(user);
 			let annual = Db('annualTournamentPoints').get(String(year), {});
 			let total = 0;
@@ -180,6 +191,101 @@ exports.setup = function (App) {
 				}
 			}
 			return total;
+		}
+
+		addAnnualPoints(userid, points, year, room) {
+			userid = Text.toId(userid);
+			points = Number(points);
+			year = this.getAnnualYear(year);
+			if (!userid || !Number.isFinite(points)) {
+				throw new Error('A valid user and points value are required');
+			}
+			room = Text.toRoomid(room) || '_manual';
+			let annual = Db('annualTournamentPoints').get(String(year), {});
+			if (!annual[room]) annual[room] = Object.create(null);
+			annual[room][userid] = (annual[room][userid] || 0) + points;
+			Db('annualTournamentPoints').set(String(year), annual);
+			return annual[room][userid];
+		}
+
+		setAnnualPoints(userid, points, year, room) {
+			userid = Text.toId(userid);
+			points = Number(points);
+			year = this.getAnnualYear(year);
+			if (!userid || !Number.isFinite(points)) {
+				throw new Error('A valid user and points value are required');
+			}
+			room = Text.toRoomid(room) || '_manual';
+			let annual = Db('annualTournamentPoints').get(String(year), {});
+			if (!annual[room]) annual[room] = Object.create(null);
+			annual[room][userid] = points;
+			Db('annualTournamentPoints').set(String(year), annual);
+			return points;
+		}
+
+		getAnnualRanking(year, limit) {
+			year = this.getAnnualYear(year);
+			const annual = Db('annualTournamentPoints').get(String(year), {});
+			const totals = Object.create(null);
+			for (const room of Object.keys(annual)) {
+				const roomPoints = annual[room];
+				if (!roomPoints || typeof roomPoints !== 'object') continue;
+				for (const userid of Object.keys(roomPoints)) {
+					const points = roomPoints[userid];
+					if (typeof points !== 'number' || !Number.isFinite(points)) continue;
+					totals[userid] = (totals[userid] || 0) + points;
+				}
+			}
+			const ranking = Object.keys(totals).map(userid => ({
+				userid: userid,
+				name: userid,
+				points: totals[userid],
+			})).sort((a, b) => b.points - a.points || a.userid.localeCompare(b.userid));
+
+			let previousPoints = null;
+			let rank = 0;
+			for (let i = 0; i < ranking.length; i++) {
+				if (ranking[i].points !== previousPoints) rank = i + 1;
+				ranking[i].rank = '#' + rank;
+				previousPoints = ranking[i].points;
+			}
+			if (limit !== undefined && limit !== null) {
+				limit = Number(limit);
+				if (!Number.isInteger(limit) || limit < 0) {
+					throw new Error('Ranking limit must be a non-negative integer');
+				}
+				return ranking.slice(0, limit);
+			}
+			return ranking;
+		}
+
+		getAnnualRank(userid, year) {
+			userid = Text.toId(userid);
+			if (!userid) return null;
+			return this.getAnnualRanking(year).find(entry => entry.userid === userid) || null;
+		}
+
+		resetAnnualRanking(year) {
+			year = this.getAnnualYear(year);
+			const yearKey = String(year);
+			const annualDb = Db('annualTournamentPoints');
+			const annual = annualDb.get(yearKey, {});
+			const backupDb = Db('annualTournamentPointsBackups');
+			const createdAt = new Date().toISOString();
+			const backupBase = yearKey + '-' + createdAt.replace(/[-:.]/g, '');
+			let backupKey = backupBase;
+			let suffix = 1;
+			while (backupDb.get(backupKey, null) !== null) {
+				backupKey = backupBase + '-' + suffix++;
+			}
+			const snapshot = JSON.parse(JSON.stringify(annual));
+			backupDb.set(backupKey, {
+				year: year,
+				createdAt: createdAt,
+				points: snapshot,
+			});
+			annualDb.set(yearKey, {});
+			return backupKey;
 		}
 
 		syncAnnualPoints(room, results, config) {
