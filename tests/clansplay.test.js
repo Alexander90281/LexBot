@@ -4,6 +4,7 @@ const assert = require('assert');
 const FileSystem = require('fs');
 const Os = require('os');
 const Path = require('path');
+const assertPage = require('./html-page-assertions.js');
 
 const root = Path.resolve(__dirname, '..');
 global.Tools = name => require(Path.join(root, 'src/tools', name + '.js'));
@@ -50,6 +51,7 @@ function run(userid, arg) {
         sendPM: () => { },
     }, App);
     let page = sent[sent.length - 1];
+    assertPage(page.data, 'clansplay');
     let pageId = page.data.match(/^\/sendhtmlpage [^,]+, ([^,]+), /);
     assert.ok(pageId);
     assert.strictEqual(pageId[1], 'clansplay');
@@ -143,6 +145,28 @@ for (let arg of ['', 'view, clans', 'view, create', 'view, manage', 'view, bet']
 let directory = run('outsider').html;
 assert.ok(directory.includes('Alfa') && directory.includes('bBeta') && directory.includes('Solicitar unirse'));
 assert.ok(!directory.includes('Mi clan') && !directory.includes('Gestionar') && !directory.includes('Crear clan'));
+for (let i = 0; i < 100; i++) {
+    let id = 'clan' + i;
+    clanes.clans[id] = Object.assign({}, clanes.clans.alf, { name: id, compname: id, rating: 1000 - i, requests: {}, invitations: {} });
+}
+assert.ok(run('outsider', 'view, clans, 0').html.includes('Siguiente'));
+let lastDirectory = run('outsider', 'view, clans, 999').html;
+assert.ok(lastDirectory.includes('clan99') && lastDirectory.includes('Anterior'));
+for (let i = 0; i < 100; i++) delete clanes.clans['clan' + i];
+for (let i = 0; i < 100; i++) clanes.clans.alf.members['member' + i] = 1;
+for (let i = 0; i < 100; i++) {
+    clanes.clans.alf.requests['request' + i] = 1;
+    clanes.clans.alf.invitations['invite' + i] = 1;
+}
+assert.ok(run('boss').html.includes('Siguiente'));
+assert.ok(run('boss', 'view, my, 999').html.includes('member99'));
+let lastManagement = run('mod', 'view, clan, alf, 999').html;
+assert.ok(lastManagement.includes('member99') && lastManagement.includes('request99') && lastManagement.includes('invite99'));
+for (let i = 0; i < 100; i++) delete clanes.clans.alf.members['member' + i];
+for (let i = 0; i < 100; i++) {
+    delete clanes.clans.alf.requests['request' + i];
+    delete clanes.clans.alf.invitations['invite' + i];
+}
 for (let user of ['boss', 'sub']) {
     let home = run(user).html;
     assert.ok(home.includes('Mi clan') && home.includes('Gestionar mi clan'));

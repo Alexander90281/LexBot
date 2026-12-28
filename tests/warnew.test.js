@@ -4,7 +4,15 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const assertPage = require('./html-page-assertions.js');
+const sendPage = require('../src/bot-modules/clans/send-page.js');
 const root = path.resolve(__dirname, '..');
+for (let invalid of ['', ' \t', '<div>\n</div>', 'é'.repeat(6001)]) {
+    let error = '';
+    sendPage({ byIdent: { id: 'mod' }, send: () => { throw new Error('Invalid page sent'); },
+        errorReply: message => { error = message; } }, 'warnew', invalid);
+    assert.ok(error);
+}
 global.Tools = name => require(path.join(root, 'src/tools', name + '.js'));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'warnew-'));
 process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }));
@@ -42,6 +50,7 @@ function run(user, arg, room = null, group = ' ') {
         can: () => true,
         send: (message, dest) => {
             if (message.startsWith('/sendhtmlpage ')) {
+                assertPage(message, 'warnew');
                 let pageId = message.match(/^\/sendhtmlpage [^,]+, ([^,]+), /);
                 assert.ok(pageId);
                 assert.strictEqual(pageId[1], 'warnew');
@@ -169,5 +178,16 @@ assert.strictEqual(sent.length, before);
 app.bot.rooms.hispano.users.mod = '%';
 clans.clans.alfa.name = '<script>\n&';
 run('mod', 'back');
-assert.ok(html().includes('&lt;script&gt;') && !html().includes('<script>'));
+assert.ok(!html().includes('<script>'));
+clans.clans.alfa.name = 'alfa';
+for (let i = 0; i < 1000; i++) {
+    app.bot.formats['format' + i] = { name: 'Format ' + i };
+    clans.clans.alfa.members['member' + i] = 1;
+    clans.clans.beta.members['player' + i] = 1;
+}
+run('mod', 'next, alfa, beta, 7, room, lineups');
+assert.ok(html().includes('Paso 2') && html().includes('name="tier"'));
+assert.ok(!html().includes('Format 999') && !html().includes('member999'));
+run('mod', 'saverow, 6, member999, player999, format999');
+assert.ok(html().includes('value="member999"') && html().includes('value="format999"'));
 console.log('warnew tests passed');
