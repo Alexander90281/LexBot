@@ -1048,7 +1048,7 @@ module.exports = {
         display += "<li><b><font color=#c53827>SM Agosto</font></b> – Contribuidor (fórmula de prestigio para guerras)</li></ul>";
         display += "</small><br>";
         if (this.isPM) {
-            this.send('/pminfobox ' + this.byIdent.id + ',' + display, Text.mainRoom(App));
+            this.send('/sendhtmlpage ' + this.byIdent.id + ', Clans Help, ' + display, Text.mainRoom(App));
         } else {
             this.send('/addhtmlbox ' + display, this.room);
         }
