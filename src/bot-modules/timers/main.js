@@ -238,7 +238,7 @@ exports.setup = function (App) {
 				if (repeat.active) {
 					for (let activeRepeat of repeat.active) {
 						if (Date.now() >= activeRepeat.next) {
-							this.sendRepeat(repeat.room, activeRepeat.text);
+							this.sendRepeat(repeat.room, activeRepeat.text, activeRepeat.command, activeRepeat.by);
 							activeRepeat.next = Date.now() + activeRepeat.interval;
 							this.save();
 						}
@@ -247,7 +247,7 @@ exports.setup = function (App) {
 			}
 		}
 
-		createRepeat(room, text, interval) {
+		createRepeat(room, text, interval, by, command) {
 			if (!this.repeats[room] || !this.repeats[room].active) {
 				this.repeats[room] = {
 					room: room,
@@ -263,8 +263,10 @@ exports.setup = function (App) {
 				text: text,
 				interval: interval,
 				next: Date.now() + interval,
+				by: by || "",
+				command: command || false,
 			});
-			this.sendRepeat(room, text);
+			this.sendRepeat(room, text, command || false, by || "");
 			this.save();
 			return true;
 		}
@@ -309,7 +311,20 @@ exports.setup = function (App) {
 			return res;
 		}
 
-		sendRepeat(room, text) {
+		sendRepeat(room, text, command, by) {
+			if (command) {
+				let cmd = (text + "").trim();
+				let tokens = (App.config.parser.tokens || []).slice();
+				if (App.parser.data.roomTokensOverride[room]) {
+					tokens = (App.parser.data.roomTokensOverride[room] + "").split(" ");
+				}
+				if (!tokens.some(token => cmd.startsWith(token))) {
+					cmd = (tokens[0] || "") + cmd;
+				}
+				App.parser.parse(cmd, room, by);
+				return;
+			}
+
 			let repeatText = text + "";
 			if (repeatText.startsWith("/wall ") || repeatText.startsWith("/announce ")) {
 				repeatText = repeatText.split(" ").slice(1).join(" ");
