@@ -103,6 +103,12 @@ exports.setup = function (App) {
 					ladder[leaderboardsId][userid] = [user, 0, 0, 0, 0, 0];
 				}
 			}
+			// Track capped placements separately so configuration changes do not alter their points.
+			const smallTourIndex = { W: 6, F: 7, S: 8 }[type];
+			if (auxData && smallTourIndex) {
+				const entry = ladder[leaderboardsId][userid];
+				entry[smallTourIndex] = Math.max(0, (entry[smallTourIndex] || 0) + (isUndo ? -1 : 1));
+			}
 			switch (type) {
 				case 'A':
 					ladder[leaderboardsId][userid][0] = user; //update user name
@@ -140,15 +146,19 @@ exports.setup = function (App) {
 			}
 		}
 
+		calculatePoints(config, entry) {
+			const smallWins = entry[6] || 0;
+			const smallFinals = entry[7] || 0;
+			const smallSemis = entry[8] || 0;
+			return ((config.winner || 0) * (entry[1] - smallWins)) + smallWins +
+				((config.finalist || 0) * (entry[2] - smallFinals)) +
+				((config.semifinalist || 0) * (entry[3] - smallSemis)) + entry[4];
+		}
+
 		getTop(leaderboardsId) {
 			let ladder = this.data;
 			let config = App.config.modules.tourldbcustom[leaderboardsId];
 			if (!config) return null;
-			let points = {
-				winner: config.winner || 0,
-				finalist: config.finalist || 0,
-				semifinalist: config.semifinalist || 0,
-			};
 			if (!ladder[leaderboardsId]) return [];
 			let top = [];
 			let rank = 0;
@@ -157,9 +167,8 @@ exports.setup = function (App) {
 				if (bannedUsers.has(u)) {
 					continue;
 				}
-				rank = (points.winner * ladder[leaderboardsId][u][1]) + (points.finalist * ladder[leaderboardsId][u][2]) +
-					(points.semifinalist * ladder[leaderboardsId][u][3]) + (ladder[leaderboardsId][u][4]);
-				top.push(ladder[leaderboardsId][u].concat([rank]));
+				rank = this.calculatePoints(config, ladder[leaderboardsId][u]);
+				top.push(ladder[leaderboardsId][u].slice(0, 6).concat([rank]));
 			}
 			return top.sort(function (a, b) {
 				if (a[6] !== b[6]) return b[6] - a[6]; //Points
@@ -183,11 +192,6 @@ exports.setup = function (App) {
 			let ladder = this.data;
 			let config = App.config.modules.tourldbcustom[leaderboardsId];
 			if (!config) return null;
-			let points = {
-				winner: config.winner || 0,
-				finalist: config.finalist || 0,
-				semifinalist: config.semifinalist || 0,
-			};
 			let res = {
 				name: user,
 				wins: 0,
@@ -202,8 +206,7 @@ exports.setup = function (App) {
 			res.finals = ladder[leaderboardsId][userid][2];
 			res.semis = ladder[leaderboardsId][userid][3];
 			res.extra = ladder[leaderboardsId][userid][4];
-			res.points = (points.winner * res.wins) + (res.finals * points.finalist) +
-				(res.semis * points.semifinalist) + (res.extra);
+			res.points = this.calculatePoints(config, ladder[leaderboardsId][userid]);
 			return res;
 		}
 
@@ -328,32 +331,33 @@ exports.setup = function (App) {
 			if (!config) return;
 			let results = getResults(data);
 			if (!results) return;
+			const smallTour = Object.keys(results.players).length < 5;
 			if (!this.data[leaderboardsId]) this.data[leaderboardsId] = Object.create(null);
 			if (results.winner) {
 				if (results.winner instanceof Array) {
 					for (let win of results.winner) {
 						this.addUser(leaderboardsId, results.players[win] || win, 'A', null, undo);
-						this.addUser(leaderboardsId, win, 'W', null, undo);
+						this.addUser(leaderboardsId, win, 'W', smallTour, undo);
 					}
 				} else {
 					this.addUser(leaderboardsId, results.players[results.winner] || results.winner, 'A', null, undo);
-					this.addUser(leaderboardsId, results.winner, 'W', null, undo);
+					this.addUser(leaderboardsId, results.winner, 'W', smallTour, undo);
 				}
 			}
 			if (results.finalist) {
 				if (results.finalist instanceof Array) {
 					for (let finalist of results.finalist) {
 						this.addUser(leaderboardsId, results.players[finalist] || finalist, 'A', null, undo);
-						this.addUser(leaderboardsId, finalist, 'F', null, undo);
+						this.addUser(leaderboardsId, finalist, 'F', smallTour, undo);
 					}
 				} else {
 					this.addUser(leaderboardsId, results.players[results.finalist] || results.finalist, 'A', null, undo);
-					this.addUser(leaderboardsId, results.finalist, 'F', null, undo);
+					this.addUser(leaderboardsId, results.finalist, 'F', smallTour, undo);
 				}
 			}
 			for (let i = 0; i < results.semiFinalists.length; i++) {
 				this.addUser(leaderboardsId, results.players[results.semiFinalists[i]] || results.semiFinalists[i], 'A', null, undo);
-				this.addUser(leaderboardsId, results.semiFinalists[i], 'S', null, undo);
+				this.addUser(leaderboardsId, results.semiFinalists[i], 'S', smallTour, undo);
 			}
 			this.db.write();
 			this.generateTable(leaderboardsId);
@@ -423,6 +427,10 @@ exports.setup = function (App) {
 			let server = App.config.server.url;
 
 			let html = '';
+			const smallTour = Object.keys(results.players).length < 5;
+			const winnerPoints = smallTour ? 1 : config.winner;
+			const finalistPoints = smallTour ? 0 : config.finalist;
+			const semifinalistPoints = smallTour ? 0 : config.semifinalist;
 
 			if (config.customTitle) {
 				html += '<h3 style="text-align:center;">' + Text.escapeHTML(config.customTitle) + '</h3>';
@@ -436,40 +444,40 @@ exports.setup = function (App) {
 
 			html += '<div style="overflow: auto; height: 120px; width: 100%;">';
 
-			if (config.winner > 0 && results.winner) {
+			if (winnerPoints > 0 && results.winner) {
 				let winners = results.winner;
 				if (!(winners instanceof Array)) {
 					winners = [winners];
 				}
 
 				if (winners.length > 0) {
-					html += '<p style="text-align:center;"><b>+' + Text.escapeHTML(config.winner) + "</b> " + Text.escapeHTML(mlt(5)) + ": " + winners.map(winner => {
+					html += '<p style="text-align:center;"><b>+' + Text.escapeHTML(winnerPoints) + "</b> " + Text.escapeHTML(mlt(5)) + ": " + winners.map(winner => {
 						return "<b>" + Text.escapeHTML(this.getUserName(leaderboardsId, winner)) + "</b>";
 					}).join(", ") + "</p>";
 				}
 			}
 
-			if (config.finalist > 0 && results.finalist) {
+			if (finalistPoints > 0 && results.finalist) {
 				let finalists = results.finalist;
 				if (!(finalists instanceof Array)) {
 					finalists = [finalists];
 				}
 
 				if (finalists.length > 0) {
-					html += '<p style="text-align:center;"><b>+' + Text.escapeHTML(config.finalist) + "</b> " + Text.escapeHTML(mlt(6)) + ": " + finalists.map(finalist => {
+					html += '<p style="text-align:center;"><b>+' + Text.escapeHTML(finalistPoints) + "</b> " + Text.escapeHTML(mlt(6)) + ": " + finalists.map(finalist => {
 						return "<b>" + Text.escapeHTML(this.getUserName(leaderboardsId, finalist)) + "</b>";
 					}).join(", ") + "</p>";
 				}
 			}
 
-			if (config.semifinalist > 0 && results.semiFinalists) {
+			if (semifinalistPoints > 0 && results.semiFinalists) {
 				let finalists = results.semiFinalists;
 				if (!(finalists instanceof Array)) {
 					finalists = [finalists];
 				}
 
 				if (finalists.length > 0) {
-					html += '<p style="text-align:center;"><b>+' + Text.escapeHTML(config.semifinalist) + "</b> " + Text.escapeHTML(mlt(7)) + ": " + finalists.map(finalist => {
+					html += '<p style="text-align:center;"><b>+' + Text.escapeHTML(semifinalistPoints) + "</b> " + Text.escapeHTML(mlt(7)) + ": " + finalists.map(finalist => {
 						return "<b>" + Text.escapeHTML(this.getUserName(leaderboardsId, finalist)) + "</b>";
 					}).join(", ") + "</p>";
 				}
@@ -539,9 +547,13 @@ exports.setup = function (App) {
 			let res = Object.create(null);
 			let parsedTree = parseTourTree(data.bracketData.rootNode);
 			res.players = Object.create(null);
-			for (let player of Object.keys(parsedTree)) {
-				res.players[Text.toId(player)] = player;
-			}
+			let collectPlayers = node => {
+				if (typeof node.team === 'string' && Text.toId(node.team)) {
+					res.players[Text.toId(node.team)] = node.team;
+				}
+				if (node.children) node.children.forEach(collectPlayers);
+			};
+			collectPlayers(data.bracketData.rootNode);
 			res.general = Object.create(null);
 			for (let i in parsedTree) {
 				res.general[Text.toId(i)] = parsedTree[i];
@@ -576,7 +588,7 @@ exports.setup = function (App) {
 			let res = Object.create(null);
 			res.players = Object.create(null);
 			for (let player of data.bracketData.tableHeaders.cols) {
-				res.players[Text.toId(player)] = player;
+				if (typeof player === 'string' && Text.toId(player)) res.players[Text.toId(player)] = player;
 			}
 			res.general = Object.create(null);
 			for (let i = 0; i < data.bracketData.tableHeaders.cols.length; i++) {
