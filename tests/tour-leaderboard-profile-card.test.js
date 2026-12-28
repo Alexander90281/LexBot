@@ -155,6 +155,7 @@ try {
     assert.strictEqual(tour.getTotalAnnualPoints('winner'), 12);
     assert.strictEqual(tour.getTotalAnnualPoints('runner'), 2);
     assert(Profile.renderProfileCard('winner').includes('<b>Puntos anuales:</b> 12'));
+    assert(sentMessages.some(entry => entry.message.includes('Tier Favorita:</strong> Gen 9 OU')));
 
     const sentCount = sentMessages.length;
     tour.parseTourResults('testroom', completedData);
@@ -198,6 +199,35 @@ try {
 
     tour.awardAnnualTourPoints('testroom', { winner: ['orphan'], finalist: [] }, 11);
     assert.strictEqual(tour.getTotalAnnualPoints('orphan'), 0);
+
+    App.config.modules.tourleaderboards.officialonly = { onlyOfficial: true };
+    App.config.modules.tourleaderboards.smallroom = { onlyOfficial: false };
+    for (const [room, count, winnerPoints, finalistPoints] of [
+        ['unconfigured', 11, 5, 2],
+        ['officialonly', 6, 3, 1],
+        ['smallroom', 4, 0, 0],
+        ['nohtml', 11, 5, 2],
+    ]) {
+        const participants = Array.from({ length: count }, (_, i) => room + 'player' + i);
+        const data = {
+            format: room === 'unconfigured' ? 'unknownformat' : 'gen9ou',
+            generator: 'roundrobin',
+            bracketData: { tableHeaders: { cols: participants }, scores: participants.map(() => 1) },
+            results: [[participants[0]], [participants[1]], []],
+        };
+        bot.rooms[room] = { users: room === 'nohtml' ? {} : { bot: '*' } };
+        const before = sentMessages.length;
+        bot.emit('line', room, '', ['tournament', 'end', JSON.stringify(data)], false);
+        assert.strictEqual(tour.getTotalAnnualPoints(participants[0]), winnerPoints);
+        assert.strictEqual(tour.getTotalAnnualPoints(participants[1]), finalistPoints);
+        assert.strictEqual(sentMessages.slice(before).filter(entry =>
+            entry.message.startsWith('/adduhtml tour-winner-' + room + ', ')).length, room === 'nohtml' ? 0 : 1);
+        assert(!tour.data[room]);
+        const after = sentMessages.length;
+        bot.emit('line', room, '', ['tournament', 'end', JSON.stringify(data)], false);
+        assert.strictEqual(sentMessages.length, after);
+        assert.strictEqual(tour.getTotalAnnualPoints(participants[0]), winnerPoints);
+    }
 
     tourCommands.annualpointsadd.call({
         arg: 'Winner, 4, testroom',
@@ -250,8 +280,47 @@ try {
         send: message => { helpPage = message; },
     }, App);
     assert(helpPage.startsWith('/sendhtmlpage viewer, lbhelp, '));
+    assert(helpPage.includes('annualtop5'));
+
+    assert.strictEqual(tourCommands.annualtoph, 'annualtop5');
+    assert.strictEqual(tourCommands.annualtop5h, 'annualtop5');
+    let reply = '';
+    const annualContext = {
+        arg: '',
+        token: '.',
+        room: 'testroom',
+        getRoomType: () => 'chat',
+        restrictReply: message => { reply = message; },
+        errorReply: message => { reply = message; },
+    };
+    const beforeTop = sentMessages.length;
+    tourCommands.annualtop5.call(annualContext, App);
+    const topMessage = sentMessages[beforeTop].message;
+    assert(topMessage.startsWith('/adduhtml annual-top5-testroom, '));
+    assert.strictEqual((topMessage.match(/<tr>/g) || []).length, 6);
+    assert(topMessage.includes('<td>winner</td>'));
+    annualContext.arg = String(new Date().getFullYear() - 1);
+    tourCommands.annualtop5.call(annualContext, App);
+    const previousYearMessage = sentMessages[sentMessages.length - 1].message;
+    assert(previousYearMessage.includes('<td>winner</td><td>100</td>'));
+    assert.strictEqual((previousYearMessage.match(/<tr>/g) || []).length, 2);
+    annualContext.arg = '';
+    annualContext.getRoomType = () => 'pm';
+    tourCommands.annualtop5.call(annualContext, App);
+    assert(reply.startsWith('Top 5 anual '));
+    assert.strictEqual(reply.split(' (').length - 1, 5);
+    annualContext.arg = 'not-a-year';
+    tourCommands.annualtop5.call(annualContext, App);
+    assert(reply.startsWith('Uso:'));
+    annualContext.arg = '1';
+    annualContext.getRoomType = () => 'chat';
+    tourCommands.annualtop5.call(annualContext, App);
+    assert(sentMessages[sentMessages.length - 1].message.includes('El ranking está vacío.'));
 
     delete bot.rooms.testroom.users.bot;
+    annualContext.arg = '';
+    tourCommands.annualtop5.call(annualContext, App);
+    assert(reply.startsWith('Top 5 anual '));
     const beforeUnprivilegedTour = sentMessages.length;
     bot.emit('line', 'testroom', '', ['tournament', 'update', JSON.stringify(tourData)], false);
     bot.emit('line', 'testroom', '', ['tournament', 'end', JSON.stringify({ results: [['Winner']] })], false);

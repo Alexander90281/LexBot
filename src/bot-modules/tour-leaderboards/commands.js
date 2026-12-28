@@ -53,6 +53,7 @@ module.exports = {
 		html += '<strong style="color:#8097ba;">' + token + 'annualpoints</strong> [usuario], [año] - consulta los puntos anuales de un usuario.<br>';
 		html += '<strong style="color:#8097ba;">' + token + 'annualrank</strong> [usuario], [año] - consulta su puesto en el ranking anual.<br>';
 		html += '<strong style="color:#8097ba;">' + token + 'annualtop</strong> [año] - muestra el ranking anual.<br>';
+		html += '<strong style="color:#8097ba;">' + token + 'annualtop5</strong> [año] - muestra los cinco primeros del ranking anual.<br>';
 		html += 'Puntos anuales por torneo: 6-10 jugadores: 3 al ganador y 1 al finalista; más de 10: 5 y 2.<br>';
 		html += '<strong style="color:#8097ba;">' + token + 'lbhelp</strong> - muestra esta ayuda.<br>';
 		html += '</details></li>';
@@ -569,6 +570,37 @@ module.exports = {
 		} catch (err) {
 			return this.errorReply(err.message);
 		}
+	},
+
+	annualtoph: 'annualtop5',
+	annualtop5h: 'annualtop5',
+	annualtop5: function (App) {
+		const mod = App.modules.tourleaderboards.system;
+		const yearText = this.arg.trim();
+		if (yearText && !/^\d{1,4}$/.test(yearText)) {
+			return this.errorReply('Uso: ' + this.token + 'annualtop5 [año opcional]');
+		}
+		let year, ranking;
+		try {
+			year = mod.getAnnualYear(yearText ? Number(yearText) : undefined);
+			ranking = mod.getAnnualRanking(year, 5);
+		} catch (err) {
+			return this.errorReply(err.message);
+		}
+		if (this.getRoomType(this.room) === 'chat' && botCanHtml(this.room, App)) {
+			let html = '<div class="infobox"><b>Top 5 anual ' + year + '</b>';
+			html += '<table><tr><th>Puesto</th><th>Usuario</th><th>Puntos</th></tr>';
+			for (const entry of ranking) {
+				html += '<tr><td>' + Text.escapeHTML(entry.rank) + '</td><td>' +
+					Text.escapeHTML(entry.name) + '</td><td>' + entry.points + '</td></tr>';
+			}
+			if (!ranking.length) html += '<tr><td colspan="3">El ranking está vacío.</td></tr>';
+			html += '</table></div>';
+			return App.bot.sendTo(this.room, '/adduhtml annual-top5-' + Text.toRoomid(this.room) + ', ' + html);
+		}
+		if (!ranking.length) return this.restrictReply('El ranking anual de ' + year + ' está vacío.');
+		const results = ranking.map(entry => entry.rank + ' ' + entry.name + ' (' + entry.points + ')');
+		return this.restrictReply('Top 5 anual ' + year + ': ' + results.join(', ') + '.');
 	},
 
 	annualpointsset: 'annualpointsadd',
