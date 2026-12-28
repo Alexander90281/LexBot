@@ -249,6 +249,28 @@ module.exports = {
 		this.reply(this.mlt(22));
 	},
 
+	seetimers: "showtimers",
+	showtimers: function (App) {
+		this.setLangFile(Lang_File);
+		if (this.getRoomType(this.room) !== 'chat' && !this.arg) {
+			return this.errorReply(this.usage({ desc: this.usageTrans('room') }));
+		}
+
+		const room = this.parseRoomAliases(Text.toRoomid(this.arg)) || this.room;
+		if (!App.bot.rooms[room]) return this.errorReply(this.mlt(4));
+		if (!App.bot.rooms[room].users[this.byIdent.id]) return this.replyAccessDenied('timer');
+
+		const group = App.bot.rooms[room].users[this.byIdent.id];
+		if (!App.parser.can({ group: group, id: this.byIdent.id }, "timer", room)) {
+			return this.replyAccessDenied('timer');
+		}
+
+		const timers = App.modules.timers.system.getTimers(room);
+		if (!timers.length) return this.errorReply(this.mlt(4));
+
+		this.replyCommand("!code " + this.mlt(25) + ":\n\n" + timers.map(timer => App.modules.timers.system.getAnnounceCode(timer)).join("\n"));
+	},
+
 	repeat: function (App) {
 		const Mod = App.modules.timers.system;
 		this.setLangFile(Lang_File);
@@ -287,6 +309,38 @@ module.exports = {
 		} else {
 			this.pmReply(this.mlt(18) + " " + Mod.getRepeatTime(time, this.room));
 		}
+	},
+
+	repeatcmd: "repeatcommand",
+	repeatcommand: function (App) {
+		const Mod = App.modules.timers.system;
+		this.setLangFile(Lang_File);
+		if (!this.can('repeatcmd', this.room)) return this.replyAccessDenied('repeatcmd');
+		if (this.getRoomType(this.room) !== 'chat') return this.errorReply(this.mlt('nochat'));
+
+		const minutes = parseMinutes(this.args[0]) || 0;
+		const commaIndex = this.arg.indexOf(",");
+		if (commaIndex === -1) {
+			return this.errorReply(this.usage({ desc: this.mlt("time") }, { desc: this.mlt(23) }));
+		}
+		const text = this.arg.substr(commaIndex + 1).trim();
+		if (!text) {
+			return this.errorReply(this.usage({ desc: this.mlt("time") }, { desc: this.mlt(23) }));
+		}
+
+		const time = Math.floor(minutes * 60 * 1000);
+		if (isNaN(time) || time <= 0) {
+			return this.errorReply(this.usage({ desc: this.mlt("time") }, { desc: this.mlt(23) }));
+		}
+		if (time < Min_Repeat) return this.errorReply(this.mlt(8));
+		if (time > Max_Repeat) return this.errorReply(this.mlt(9));
+		if (Mod.countRepeats(this.room) >= 10) return this.errorReply(this.mlt(13));
+		if (Mod.hasRepeat(this.room, text)) return this.errorReply(this.mlt(15));
+
+		if (!Mod.createRepeat(this.room, text, time, this.by, true)) {
+			return this.errorReply(this.mlt(21));
+		}
+		this.pmReply(this.mlt(24) + " " + Mod.getRepeatTime(time, this.room));
 	},
 
 	clearrepeat: function (App) {
