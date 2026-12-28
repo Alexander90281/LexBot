@@ -140,8 +140,9 @@ function renderProfileEditor(context, App, tab, category, page, canSetCustomAvat
 
 function sendProfileEditor(context, App, tab, category, page, canSetCustomAvatar) {
     let html = renderProfileEditor(context, App, tab, category, page, canSetCustomAvatar);
+    html = html.replace(/\r?\n/g, '');
     return context.send('/sendprivatehtmlpage ' + context.byIdent.id +
-        ', Trainer Profile Editor, ' + html, Text.mainRoom(App));
+        ', profileeditor, ' + html, Text.mainRoom(App) || 'lobby');
 }
 
 function pColor(user) {
@@ -159,15 +160,17 @@ function sendProfileCard(context, App) {
         }
         let targetUser = App.userdata.getLastSeen(target);
         let username = targetUser && targetUser.name ? targetUser.name : target;
-        let room = context.isPM ? Text.mainRoom(App) : context.room;
+        let mainRoom = Text.mainRoom(App) || 'lobby';
+        let room = context.isPM ? mainRoom : (context.room || mainRoom);
         let card = Profile.renderProfileCard(target, {
             name: username,
-            room: context.isPM ? Text.mainRoom(App) : context.room,
+            room: context.isPM ? mainRoom : (context.room || mainRoom),
         });
+        let cleanCard = card.replace(/\r?\n/g, '');
         if (context.isPM) {
-            context.send('/pminfobox ' + context.byIdent.id + ',' + card, room);
+            context.send('/pminfobox ' + context.byIdent.id + ',' + cleanCard, room);
         } else {
-            context.send('/addhtmlbox ' + card, room);
+            context.send('/addhtmlbox ' + cleanCard, room);
         }
         return true;
     } catch (err) {
