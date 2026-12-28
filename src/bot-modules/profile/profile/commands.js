@@ -561,6 +561,104 @@ module.exports = {
         this.pmReply('Tu Pokémon favorito ha sido eliminado de tu perfil.');
     },
 
+    formatset: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+        let target = this.arg.trim();
+        if (!target) return this.errorReply('Uso: ' + this.token + 'formatset [formato]');
+        if (target.length > 40) return this.errorReply('El formato favorito no puede superar 40 caracteres.');
+        if (!/^[^<>{}]+$/.test(target)) return this.errorReply('Formato favorito contiene caracteres no válidos.');
+        let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
+        profile.favoriteFormat = target;
+        Db('profile').set(this.byIdent.id, profile);
+        this.pmReply('Has establecido tu formato favorito como ' + target + '.');
+    },
+
+    formatdelete: 'formatremove',
+    formatremove: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+        let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
+        if (!profile.favoriteFormat) return this.errorReply('No tienes un formato favorito establecido.');
+        delete profile.favoriteFormat;
+        Db('profile').set(this.byIdent.id, profile);
+        this.pmReply('Has eliminado tu formato favorito.');
+    },
+
+    teamset: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+        let parts = this.arg.split(',').map(p => p.trim()).filter(p => !!p);
+        if (!parts.length) return this.errorReply('Uso: ' + this.token + 'teamset [pokemon1], [pokemon2], ...');
+        if (parts.length > 6) return this.errorReply('Solo puedes establecer hasta 6 Pokémon.');
+        let team = [];
+        for (let i = 0; i < parts.length; i++) {
+            let resolved = Pkmn.safeResolve(App, parts[i], { pokemon: 1, others: 0 });
+            if (resolved === null) return this.errorReply('No se reconoce el Pokémon "' + parts[i] + '".');
+            team.push(Text.toId(resolved));
+        }
+        let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
+        profile.team = team;
+        Db('profile').set(this.byIdent.id, profile);
+        this.pmReply('Has establecido tu equipo favorito de ' + team.length + ' Pokémon.');
+    },
+
+    pokeadd: 'pokeset',
+    pokeset: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+        let target = this.arg.trim();
+        if (!target) return this.errorReply('Uso: ' + this.token + 'pokeadd [pokemon]');
+        let resolved = Pkmn.safeResolve(App, target, { pokemon: 1, others: 0 });
+        if (resolved === null) return this.errorReply('No se reconoce ese Pokémon.');
+        let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
+        let team = Array.isArray(profile.team) ? profile.team.slice(0, 6) : [];
+        if (!team.length && profile.pokemon) team = [Text.toId(profile.pokemon)];
+        let pokemonId = Text.toId(resolved);
+        if (team.includes(pokemonId)) return this.errorReply('Ese Pokémon ya está en tu equipo.');
+        if (team.length >= 6) return this.errorReply('Tu equipo ya tiene 6 Pokémon.');
+        team.push(pokemonId);
+        profile.team = team;
+        Db('profile').set(this.byIdent.id, profile);
+        this.pmReply('Has añadido ' + resolved + ' a tu equipo.');
+    },
+
+    setpokemon: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+        let parts = this.arg.split(',').map(p => p.trim());
+        let slot = parseInt(parts[0]);
+        if (!slot || slot < 1 || slot > 6 || !parts[1]) {
+            return this.errorReply('Uso: ' + this.token + 'setpokemon [1-6], [pokemon]');
+        }
+        let resolved = Pkmn.safeResolve(App, parts[1], { pokemon: 1, others: 0 });
+        if (resolved === null) return this.errorReply('No se reconoce ese Pokémon.');
+        let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
+        let team = Array.isArray(profile.team) ? profile.team.slice(0, 6) : [];
+        while (team.length < 6) team.push('');
+        team[slot - 1] = Text.toId(resolved);
+        profile.team = team;
+        Db('profile').set(this.byIdent.id, profile);
+        this.pmReply('Has establecido el Pokémon de la posición ' + slot + ' como ' + resolved + '.');
+    },
+
+    pokeremove: 'pokemonteamremove',
+    pokemonteamremove: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+        let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
+        let team = Array.isArray(profile.team) ? profile.team.slice(0, 6) : [];
+        if (!team.length && profile.pokemon) team = [Text.toId(profile.pokemon)];
+        if (!team.length) return this.errorReply('No tienes Pokémon favoritos establecidos.');
+        let target = this.arg.trim();
+        let slot = parseInt(target);
+        if (slot >= 1 && slot <= 6) {
+            team.splice(slot - 1, 1);
+        } else if (target) {
+            let pokemonId = Text.toId(target);
+            team = team.filter(pokemon => Text.toId(pokemon) !== pokemonId);
+        } else {
+            team.pop();
+        }
+        profile.team = team;
+        Db('profile').set(this.byIdent.id, profile);
+        this.pmReply('Has actualizado tu equipo favorito.');
+    },
+
     natureadd: 'natureset',
     natureset: function (App) {
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
@@ -684,6 +782,60 @@ module.exports = {
         this.restrictReply('Has eliminado tu Avatar de Perfil del bot.');
     },
 
+    textcolorset: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+        let colorValue = Profile.normalizeCardColor(this.arg, '');
+        if (!colorValue) return this.errorReply('Color no válido. Usa un hexadecimal como #f0fdfa o un nombre CSS seguro.');
+        let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
+        profile.textColor = colorValue;
+        Db('profile').set(this.byIdent.id, profile);
+        this.pmReply('Has establecido el color de texto de tu perfil.');
+    },
+
+    textcolordelete: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+        let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
+        delete profile.textColor;
+        Db('profile').set(this.byIdent.id, profile);
+        this.pmReply('Has restaurado el color de texto predeterminado.');
+    },
+
+    bgcolorset: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+        let colorValue = Profile.normalizeCardColor(this.arg, '');
+        if (!colorValue) return this.errorReply('Color no válido. Usa un hexadecimal como #065f46 o un nombre CSS seguro.');
+        let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
+        profile.bgColor = colorValue;
+        Db('profile').set(this.byIdent.id, profile);
+        this.pmReply('Has establecido el fondo de tu perfil.');
+    },
+
+    bgcolordelete: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+        let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
+        delete profile.bgColor;
+        Db('profile').set(this.byIdent.id, profile);
+        this.pmReply('Has restaurado el fondo predeterminado.');
+    },
+
+    framecolorset: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+        let colorValue = Profile.normalizeCardColor(this.arg, '');
+        if (!colorValue) return this.errorReply('Color no válido. Usa un hexadecimal como #0f766e o un nombre CSS seguro.');
+        let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
+        profile.frameColor = colorValue;
+        Db('profile').set(this.byIdent.id, profile);
+        this.pmReply('Has establecido el marco de tu perfil.');
+    },
+
+    framecolordelete: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+        let profile = Db('profile').get(this.byIdent.id, { data: { title: {}, music: {} } });
+        delete profile.frameColor;
+        Db('profile').set(this.byIdent.id, profile);
+        this.pmReply('Has restaurado el marco predeterminado.');
+    },
+
     usercoloradd: 'usercolorset',
     usercolorset: function (App) {
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
@@ -719,7 +871,7 @@ module.exports = {
     },
 
     //profile page command
-    profile: function (App) {
+    legacyprofile: function (App) {
         if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let target = this.arg.trim();
         target = Text.toId(target);
@@ -832,7 +984,7 @@ module.exports = {
     },
 
     //profile chat command
-    profileinfo: function (App) {
+    legacyprofileinfo: function (App) {
         let timer = Db('cooldown').get(this.byIdent.id, {});
         if (Date.now() - timer.profileinfo < COOLDOWN) return this.errorReply("Solo puedes usar este comando una vez cada minuto.");
         if (!this.can('profile', this.room)) return this.replyAccessDenied('profile');
@@ -952,6 +1104,30 @@ module.exports = {
         }
     },
 
+    profile: function (App) {
+        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
+        let target = Text.toId(this.arg.trim()) || this.byIdent.id;
+        if (target.length > 18) return this.errorReply('Los nombres de usuario no pueden exceder los 18 caracteres.');
+        let targetUser = App.userdata.getLastSeen(target);
+        let username = targetUser && targetUser.name ? targetUser.name : target;
+        let card = Profile.renderProfileCard(target, { name: username });
+        this.send('/sendhtmlpage ' + this.byIdent.id + ', Trainer Profile, ' + card, Text.mainRoom(App));
+    },
+
+    profileinfo: function (App) {
+        let timer = Db('cooldown').get(this.byIdent.id, {});
+        if (Date.now() - timer.profileinfo < COOLDOWN) return this.errorReply('Solo puedes usar este comando una vez cada minuto.');
+        if (!this.can('profile', this.room)) return this.replyAccessDenied('profile');
+        let target = Text.toId(this.arg.trim()) || this.byIdent.id;
+        if (target.length > 18) return this.errorReply('Los nombres de usuario no pueden exceder los 18 caracteres.');
+        let targetUser = App.userdata.getLastSeen(target);
+        let username = targetUser && targetUser.name ? targetUser.name : target;
+        let card = Profile.renderProfileCard(target, { name: username });
+        timer.profileinfo = Date.now();
+        Db('cooldown').set(this.byIdent.id, timer);
+        this.send('/addhtmlbox ' + card, this.room);
+    },
+
     profilehelp: function (App) {
         let display = "<br><center><b>Perfil & Medallas de Hispano</b></center>";
         display += "<br>&nbsp;&nbsp;<b>Comandos</b>";
@@ -970,6 +1146,15 @@ module.exports = {
         display += "<strong style='color: #8097ba;'>" + this.token + "avatarset</strong> [normal, avatar, usuario] - añade un avatar normal. (~, *)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "avatarset</strong> [custom, avatar, usuario] - añade un avatar personalizado. (~, solo # y @)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "avatardelete</strong> - elimina el avatar actual. (~, solo # y @)<br>";
+        display += "<strong style='color: #8097ba;'>" + this.token + "formatset</strong> [formato] - establece el formato favorito. (~, *)<br>";
+        display += "<strong style='color: #8097ba;'>" + this.token + "formatdelete</strong> - elimina el formato favorito. (~, *)<br>";
+        display += "<strong style='color: #8097ba;'>" + this.token + "teamset</strong> [pokemon1, pokemon2, ...] - establece hasta 6 Pokémon. (~, *)<br>";
+        display += "<strong style='color: #8097ba;'>" + this.token + "setpokemon</strong> [1-6, pokemon] - establece una posición del equipo. (~, *)<br>";
+        display += "<strong style='color: #8097ba;'>" + this.token + "pokeadd</strong> [pokemon] - añade un Pokémon al equipo. (~, *)<br>";
+        display += "<strong style='color: #8097ba;'>" + this.token + "pokeremove</strong> [posición o pokemon] - elimina una entrada del equipo. (~, *)<br>";
+        display += "<strong style='color: #8097ba;'>" + this.token + "textcolorset</strong> [color] - establece el color de texto. (~, *)<br>";
+        display += "<strong style='color: #8097ba;'>" + this.token + "bgcolorset</strong> [color] - establece el fondo. (~, *)<br>";
+        display += "<strong style='color: #8097ba;'>" + this.token + "framecolorset</strong> [color] - establece el marco. (~, *)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "discordtagadd</strong> [tag] - establece el tag de discord. (~, *)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "discordtagremove</strong> - elimina el tag de discord. (~, *)<br>";
         display += "<strong style='color: #8097ba;'>" + this.token + "usercoloradd</strong> [usuario, hex] - establece un color para el nombre de usuario. (~, solo # y @)<br>";

@@ -16,6 +16,7 @@ const Pastie = Tools('pastie');
 const Text = Tools('text');
 const Chat = Tools('chat');
 const LineSplitter = Tools('line-splitter');
+const Db = require('origindb')('config/db');
 
 const Lang_File = Path.resolve(__dirname, 'commands.translations');
 
@@ -475,6 +476,53 @@ module.exports = {
 			", " + Chat.bold(Config[room].battle) + " " + this.mlt(22) + "." +
 			(Config[room].onlyOfficial ? (" " + this.mlt(23) + ".") : "") +
 			(Config[room].useratio ? (" " + this.mlt(24) + ".") : ""), "toursrank");
+	},
+
+	annualpointsset: 'annualpointsadd',
+	annualpointsadd: function (App) {
+		this.setLangFile(Lang_File);
+		if (!this.can('tourldbconfig', this.room)) return this.replyAccessDenied('tourldbconfig');
+		let parts = this.arg.split(',').map(p => p.trim());
+		let userid = Text.toId(parts[0]);
+		let points = parseInt(parts[1]);
+		let room = Text.toRoomid(parts[2]) || '_manual';
+		let year = parseInt(parts[3]) || new Date().getFullYear();
+		if (!userid || isNaN(points)) {
+			return this.errorReply('Uso: ' + this.token + 'annualpointsadd [usuario], [puntos], [sala opcional], [año opcional]');
+		}
+		let yearKey = String(year);
+		let annual = Db('annualTournamentPoints').get(yearKey, {});
+		if (!annual[room]) annual[room] = Object.create(null);
+		let isSet = Text.toId(this.cmd) === 'annualpointsset';
+		annual[room][userid] = isSet ?
+			points :
+			(annual[room][userid] || 0) + points;
+		Db('annualTournamentPoints').set(yearKey, annual);
+		this.restrictReply('Puntos anuales actualizados para ' + userid + ': ' + annual[room][userid] + '.');
+	},
+
+	annualpointsreset: function (App) {
+		this.setLangFile(Lang_File);
+		if (!this.can('tourldbconfig', this.room)) return this.replyAccessDenied('tourldbconfig');
+		let parts = this.arg.split(',').map(p => p.trim());
+		let userid = Text.toId(parts[0]);
+		let year = parseInt(parts[1]) || new Date().getFullYear();
+		if (!userid) return this.errorReply('Uso: ' + this.token + 'annualpointsreset [usuario], [año opcional]');
+		let yearKey = String(year);
+		let annual = Db('annualTournamentPoints').get(yearKey, {});
+		for (let room in annual) {
+			if (annual[room]) delete annual[room][userid];
+		}
+		Db('annualTournamentPoints').set(yearKey, annual);
+		this.restrictReply('Puntos anuales reiniciados para ' + userid + ' en ' + yearKey + '.');
+	},
+
+	annualpointsresetyear: function (App) {
+		this.setLangFile(Lang_File);
+		if (!this.can('tourldbconfig', this.room)) return this.replyAccessDenied('tourldbconfig');
+		let year = parseInt(this.arg.trim()) || new Date().getFullYear();
+		Db('annualTournamentPoints').set(String(year), {});
+		this.restrictReply('Puntos anuales reiniciados para el año ' + year + '.');
 	},
 
 	resettourleaderboards: function (App) {

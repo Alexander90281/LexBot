@@ -13,6 +13,7 @@ const Text = Tools('text');
 const parseTourTree = Tools('tour-tree');
 const checkDir = Tools('checkdir');
 const color = Tools('util');
+const Db = require('origindb')('config/db');
 
 const MIN_PLAYERS_FOR_OFFICIAL_TOUR = 5;
 
@@ -159,6 +160,69 @@ exports.setup = function (App) {
 			return res;
 		}
 
+		getAnnualPoints(room, user, year) {
+			if (!year) year = new Date().getFullYear();
+			let annual = Db('annualTournamentPoints').get(String(year), {});
+			let userid = Text.toId(user);
+			return annual[room] && typeof annual[room][userid] === 'number' ?
+				annual[room][userid] :
+				0;
+		}
+
+		getTotalAnnualPoints(user, year) {
+			if (!year) year = new Date().getFullYear();
+			let userid = Text.toId(user);
+			let annual = Db('annualTournamentPoints').get(String(year), {});
+			let total = 0;
+			for (let room in annual) {
+				if (annual[room] && typeof annual[room][userid] === 'number') {
+					total += annual[room][userid];
+				}
+			}
+			return total;
+		}
+
+		syncAnnualPoints(room, results, config) {
+			let year = String(new Date().getFullYear());
+			let annual = Db('annualTournamentPoints').get(year, {});
+			if (!annual[room]) annual[room] = Object.create(null);
+
+			let addPoints = (user, points) => {
+				let userid = Text.toId(user);
+				if (!userid || !points) return;
+				annual[room][userid] = (annual[room][userid] || 0) + points;
+			};
+
+			if (results.winner instanceof Array) {
+				results.winner.forEach(user => addPoints(user, config.winner || 0));
+			} else {
+				addPoints(results.winner, config.winner || 0);
+			}
+			if (results.finalist instanceof Array) {
+				results.finalist.forEach(user => addPoints(user, config.finalist || 0));
+			} else {
+				addPoints(results.finalist, config.finalist || 0);
+			}
+			results.semiFinalists.forEach(user => addPoints(user, config.semifinalist || 0));
+			for (let user in results.general) {
+				addPoints(user, (config.battle || 0) * (parseInt(results.general[user]) || 0));
+			}
+			Db('annualTournamentPoints').set(year, annual);
+		}
+
+		resetAnnualPoints(user, year) {
+			if (!year) year = new Date().getFullYear();
+			year = String(year);
+			let annual = Db('annualTournamentPoints').get(year, {});
+			let userid = Text.toId(user);
+			if (userid) {
+				for (let room in annual) {
+					if (annual[room]) delete annual[room][userid];
+				}
+			}
+			Db('annualTournamentPoints').set(year, annual);
+		}
+
 		generateTable(room) {
 			let tableFile = Path.resolve(App.dataDir, 'tour-tables', room + '.html');
 			let config = App.config.modules.tourleaderboards[room];
@@ -294,16 +358,35 @@ exports.setup = function (App) {
 			for (let user in results.general) {
 				this.addUser(room, user, 'B', results.general[user]);
 			}
+			this.syncAnnualPoints(room, results, config);
 			this.db.write();
 			this.generateTable(room);
 			let Tour = App.modules.tourleaderboards.system;
 			let header = `<div align="center" style="padding:5px; overflow: hidden;" class="infobox-limited">`;
-			header += `<p><h2>Resultados del Torneo</h2><h4 style="font-weight: normal;"><strong style="font-weight: bold;">Formato:</strong> ${tier}</h4></p>`;
-			header += `<p><strong style="font-weight: bold; color: green;">+${config.winner}</strong> puntos para <strong style="font-weight: bold;">${results.winner}</strong></p>`;
-			header += `<p><strong style="font-weight: bold; color: green;">+${config.finalist}</strong> puntos para <strong style="font-weight: bold;">${results.finalist}</strong></p>`;
+			header += `<p><h2>Resultados del Torneo</h2><h4 style="font-weight: normal;"><strong style="font-weight: bold;">Formato:</strong> ${Text.escapeHTML(tier)}</h4></p>`;
+			header += `<p><strong style="font-weight: bold; color: green;">+${config.winner}</strong> puntos para <strong style="font-weight: bold;">${Text.escapeHTML(results.winner || "-")}</strong></p>`;
+			header += `<p><strong style="font-weight: bold; color: green;">+${config.finalist}</strong> puntos para <strong style="font-weight: bold;">${Text.escapeHTML(results.finalist || "-")}</strong></p>`;
 			header += `<p><strong style="font-weight: bold; color: blue;">+${config.semifinalist}</strong> punto para el resto de semi-finalistas</p>`;
 			header += '</div>';
-			let html = header + '<div align="center" style="padding:5px;" class="infobox-limited">' + Tour.generateTableCom(room) + '</div>';
+			let winnerCard = '';
+			if (results.winner && App.modules.profile && App.modules.profile.system &&
+					typeof App.modules.profile.system.renderProfileCard === 'function') {
+				winnerCard = App.modules.profile.system.renderProfileCard(results.winner, {
+					name: results.winner,
+					room: room,
+					annualPoints: this.getTotalAnnualPoints(results.winner),
+				});
+			} else if (results.winner) {
+				winnerCard = '<div style="max-width:760px;margin:8px auto;border:3px solid #0f766e;border-radius:16px;' +
+					'overflow:hidden;background:#065f46;color:#f0fdfa;box-shadow:0 8px 20px rgba(0,0,0,.25);">' +
+					'<div style="background:#0f766e;padding:10px 16px;font-weight:bold;">Trainer Profile — ' +
+					Text.escapeHTML(results.winner) +
+					'</div><div style="padding:16px;text-align:center;"><b>Puntos anuales:</b> ' +
+					this.getTotalAnnualPoints(results.winner) +
+					'</div></div>';
+			}
+			let html = header + (winnerCard ? winnerCard : '') +
+				'<div align="center" style="padding:5px;" class="infobox-limited">' + Tour.generateTableCom(room) + '</div>';
 			App.bot.sendTo(room, '/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html);
 		}
 	}
