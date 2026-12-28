@@ -425,74 +425,96 @@ exports.setup = function (App) {
             return html;
         }
 
+		generateAnnualTop5(year) {
+			year = this.getAnnualYear(year);
+			let ranking = this.getAnnualRanking(year, 5);
+			let html = '<div class="infobox"><b>Top 5 anual ' + year + '</b>';
+			html += '<table><tr><th>Puesto</th><th>Usuario</th><th>Puntos</th></tr>';
+			for (const entry of ranking) {
+				html += '<tr><td>' + Text.escapeHTML(entry.rank) + '</td><td>' +
+					Text.escapeHTML(entry.name) + '</td><td>' + entry.points + '</td></tr>';
+			}
+			if (!ranking.length) html += '<tr><td colspan="3">El ranking está vacío.</td></tr>';
+			return html + '</table></div>';
+		}
+
 		parseTourResults(room, data) {
 			if (!data || typeof data !== 'object' || this.completedTours[room] === data) return;
 			let results = getResults(data);
-			if (!results) return;
+			let canScoreMonthly = !!results;
+			if (!results) {
+				let entries = Array.isArray(data.results) ? data.results : [];
+				results = { players: [], winner: entries[0] || [], finalist: entries[1] || [], semiFinalists: [], general: {} };
+			}
 			let participantCount = new Set(results.players.map(Text.toId).filter(Boolean)).size;
 			this.completedTours[room] = data;
 			this.awardAnnualTourPoints(room, results, participantCount);
-			let winner = Array.isArray(results.winner) ? results.winner[0] : results.winner;
-			if (winner) {
-				let profile = App.modules.profile && App.modules.profile.system;
-				if (!botCanHtml(room, App)) {
-					App.log('Cannot send tournament winner profile in ' + room + ': HTML is not permitted.');
-				} else if (profile && typeof profile.renderProfileCard === 'function') {
-					let winnerCard = profile.renderProfileCard(winner, { name: winner, room: room });
-					winnerCard = winnerCard.replace(/[\r\n]/g, '');
-					App.bot.sendTo(room, '/adduhtml tour-winner-' + Text.toRoomid(room) + ', ' + winnerCard);
-				} else {
-					App.log('Cannot send tournament winner profile: profile module is unavailable.');
-				}
-			}
 			let config = App.config.modules.tourleaderboards[room];
-			if (!config || (config.onlyOfficial && !this.isOfficial[room])) return;
-			if (data.format === undefined || App.bot.formats[data.format] === undefined ||
-				App.bot.formats[data.format].name === undefined) return;
-			let tier = App.bot.formats[data.format].name;
-			if (participantCount < MIN_PLAYERS_FOR_OFFICIAL_TOUR && !this.isOfficial[room]) {
-				return App.bot.sendTo(room, `Este torneo fue de menos de ${MIN_PLAYERS_FOR_OFFICIAL_TOUR} jugadores, no contará para el leaderboard.`);
-			}
-			if (!this.data[room]) this.data[room] = Object.create(null);
-			for (let i = 0; i < results.players.length; i++) {
-				this.addUser(room, results.players[i], 'A');
-			}
-			if (results.winner) {
-				if (results.winner instanceof Array) {
-					for (let win of results.winner) {
-						this.addUser(room, win, 'W');
-					}
-				} else {
-					this.addUser(room, results.winner, 'W');
-				}
-			}
-			if (results.finalist) {
-				if (results.finalist instanceof Array) {
-					for (let finalist of results.finalist) {
-						this.addUser(room, finalist, 'F');
-					}
-				} else {
-					this.addUser(room, results.finalist, 'F');
-				}
-			}
-			for (let i = 0; i < results.semiFinalists.length; i++) {
-				this.addUser(room, results.semiFinalists[i], 'S');
-			}
-			for (let user in results.general) {
-				this.addUser(room, user, 'B', results.general[user]);
-			}
-			this.db.write();
-			this.generateTable(room);
-			let Tour = App.modules.tourleaderboards.system;
+			let format = App.bot.formats[data.format];
+			let tier = format && format.name || data.format || '-';
+			let tooSmall = participantCount < MIN_PLAYERS_FOR_OFFICIAL_TOUR && !this.isOfficial[room];
+			let monthlyEligible = canScoreMonthly && config && (!config.onlyOfficial || this.isOfficial[room]) &&
+				format && format.name && !tooSmall;
 			let header = `<div align="center" style="padding:5px; overflow: hidden;" class="infobox-limited">`;
 			header += `<p><h2>Resultados del Torneo</h2><h4 style="font-weight: normal;"><strong style="font-weight: bold;">Tier Favorita:</strong> ${Text.escapeHTML(tier)}</h4></p>`;
-			header += `<p><strong style="font-weight: bold; color: green;">+${config.winner}</strong> puntos para <strong style="font-weight: bold;">${Text.escapeHTML(results.winner || "-")}</strong></p>`;
-			header += `<p><strong style="font-weight: bold; color: green;">+${config.finalist}</strong> puntos para <strong style="font-weight: bold;">${Text.escapeHTML(results.finalist || "-")}</strong></p>`;
-			header += `<p><strong style="font-weight: bold; color: blue;">+${config.semifinalist}</strong> punto para el resto de semi-finalistas</p>`;
+			if (monthlyEligible) {
+				if (!this.data[room]) this.data[room] = Object.create(null);
+				for (let i = 0; i < results.players.length; i++) {
+					this.addUser(room, results.players[i], 'A');
+				}
+				if (results.winner) {
+					if (results.winner instanceof Array) {
+						for (let win of results.winner) {
+							this.addUser(room, win, 'W');
+						}
+					} else {
+						this.addUser(room, results.winner, 'W');
+					}
+				}
+				if (results.finalist) {
+					if (results.finalist instanceof Array) {
+						for (let finalist of results.finalist) {
+							this.addUser(room, finalist, 'F');
+						}
+					} else {
+						this.addUser(room, results.finalist, 'F');
+					}
+				}
+				for (let i = 0; i < results.semiFinalists.length; i++) {
+					this.addUser(room, results.semiFinalists[i], 'S');
+				}
+				for (let user in results.general) {
+					this.addUser(room, user, 'B', results.general[user]);
+				}
+				this.db.write();
+				this.generateTable(room);
+				header += `<p><strong style="font-weight: bold; color: green;">+${config.winner}</strong> puntos para <strong style="font-weight: bold;">${Text.escapeHTML(results.winner || "-")}</strong></p>`;
+				header += `<p><strong style="font-weight: bold; color: green;">+${config.finalist}</strong> puntos para <strong style="font-weight: bold;">${Text.escapeHTML(results.finalist || "-")}</strong></p>`;
+				header += `<p><strong style="font-weight: bold; color: blue;">+${config.semifinalist}</strong> punto para el resto de semi-finalistas</p>`;
+			} else if (config && canScoreMonthly && tooSmall && (!config.onlyOfficial || this.isOfficial[room])) {
+				header += `<p>Este torneo fue de menos de ${MIN_PLAYERS_FOR_OFFICIAL_TOUR} jugadores, no contará para el leaderboard.</p>`;
+			}
 			header += '</div>';
-			let html = header +
-				'<div align="center" style="padding:5px;" class="infobox-limited">' + Tour.generateTableCom(room) + '</div>';
-			App.bot.sendTo(room, '/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html);
+			let winner = data.results && data.results[0] && data.results[0][0];
+			if (!winner) {
+				App.log('Skipped tournament result announcement in ' + room + ': no winner.');
+				return;
+			}
+			let profile = App.modules.profile && App.modules.profile.system;
+			let winnerCard = profile && typeof profile.renderProfileCard === 'function' ?
+				profile.renderProfileCard(winner, { name: winner, room: room }) : '';
+			if (!winnerCard) {
+				App.log('Tournament winner profile card is empty or profile module is unavailable in ' + room + '.');
+				winnerCard = '<p>Perfil del ganador no disponible.</p>';
+			}
+			let table = config ? this.generateTableCom(room) : this.generateAnnualTop5();
+			let html = header + '<p>¡Felicidades ' + Text.escapeHTML(winner) + ' por haber ganado el torneo!</p>' +
+				winnerCard + '<div align="center" style="padding:5px;" class="infobox-limited">' + table + '</div>';
+			if (!App.bot || typeof App.bot.sendTo !== 'function') {
+				App.log('Skipped tournament result announcement in ' + room + ': App.bot.sendTo is unavailable.');
+				return;
+			}
+			App.bot.sendTo(room, '/adduhtml tour-result-' + Text.toRoomid(room) + ', ' + html.replace(/[\r\n]/g, ''));
 		}
 	}
 
@@ -503,6 +525,13 @@ exports.setup = function (App) {
 
 	function getResults(data) {
 		let generator = Text.toId(data.generator || "");
+		if (!Array.isArray(data.results) || !Array.isArray(data.results[0]) || !data.bracketData ||
+			(generator.endsWith("elimination") && !data.bracketData.rootNode) ||
+			(generator.endsWith("roundrobin") && (!data.bracketData.tableHeaders ||
+				!Array.isArray(data.bracketData.tableHeaders.cols) || !Array.isArray(data.bracketData.scores)))) {
+			App.log('Incomplete tournament results or bracket data.');
+			return null;
+		}
 		if ((generator + "").endsWith("elimination")) {
 			let res = Object.create(null);
 			let parsedTree = parseTourTree(data.bracketData.rootNode);
