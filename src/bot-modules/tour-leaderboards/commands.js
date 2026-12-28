@@ -53,6 +53,7 @@ module.exports = {
 		html += '<strong style="color:#8097ba;">' + token + 'annualpoints</strong> [usuario], [año] - consulta los puntos anuales de un usuario.<br>';
 		html += '<strong style="color:#8097ba;">' + token + 'annualrank</strong> [usuario], [año] - consulta su puesto en el ranking anual.<br>';
 		html += '<strong style="color:#8097ba;">' + token + 'annualtop</strong> [año] - muestra el ranking anual.<br>';
+		html += 'Puntos anuales por torneo: 6-10 jugadores: 3 al ganador y 1 al finalista; más de 10: 5 y 2.<br>';
 		html += '<strong style="color:#8097ba;">' + token + 'lbhelp</strong> - muestra esta ayuda.<br>';
 		html += '</details></li>';
 		html += '<li><details><summary><b>Comandos Administrativos</b> <font style="font-size: 8pt">(click para ver información)</font></summary><br>';
@@ -71,7 +72,7 @@ module.exports = {
 		html += '<li><b><font color=#b24a58>alexander90281</font></b> — Códigos, diseño y mantenimiento del bot</li>';
 		html += '</ul></small>';
 		const htmlNoNewlines = html.replace(/\r?\n/g, '');
-		this.send('/sendhtmlpage ' + Text.escapeHTML(this.byIdent.id) + ', lexbott-lbhelp, ' + htmlNoNewlines, Text.mainRoom(App));
+		this.send('/sendhtmlpage ' + Text.escapeHTML(this.byIdent.id) + ', lbhelp, ' + htmlNoNewlines, Text.mainRoom(App));
 	},
 
 	rank: "toursrank",

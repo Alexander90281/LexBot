@@ -13,9 +13,26 @@ const Text = Tools('text');
 const parseTourTree = Tools('tour-tree');
 const checkDir = Tools('checkdir');
 const color = Tools('util');
-const Db = require('origindb')('config/db');
+const AnnualPoints = require('./annual-points.js');
+const Db = AnnualPoints.Db;
 
 const MIN_PLAYERS_FOR_OFFICIAL_TOUR = 5;
+
+function getAnnualTourPayout(participantCount) {
+	if (participantCount > 10) return { winner: 5, finalist: 2 };
+	if (participantCount > 5) return { winner: 3, finalist: 1 };
+	return { winner: 0, finalist: 0 };
+}
+
+exports.getAnnualTourPayout = getAnnualTourPayout;
+
+function botCanHtml(room, App) {
+	let roomid = Text.toRoomid(room);
+	let roomData = App.bot && App.bot.rooms && App.bot.rooms[roomid];
+	let botid = Text.toId(App.bot.getBotNick());
+	let rank = roomData && roomData.users && roomData.users[botid];
+	return !!rank && App.parser.equalOrHigherGroup({ group: rank }, 'bot');
+}
 
 function toDecimalFormat(num) {
 	num = Math.floor(num * 100) / 100;
@@ -57,6 +74,7 @@ exports.setup = function (App) {
 			this.data = this.db.data;
 			this.tourData = Object.create(null);
 			this.isOfficial = Object.create(null);
+			this.completedTours = Object.create(null);
 		}
 
 		addUser(room, user, type, auxData) {
@@ -182,15 +200,7 @@ exports.setup = function (App) {
 
 		getTotalAnnualPoints(user, year) {
 			year = this.getAnnualYear(year);
-			let userid = Text.toId(user);
-			let annual = Db('annualTournamentPoints').get(String(year), {});
-			let total = 0;
-			for (let room in annual) {
-				if (annual[room] && typeof annual[room][userid] === 'number') {
-					total += annual[room][userid];
-				}
-			}
-			return total;
+			return AnnualPoints.getTotal(Text.toId(user), year);
 		}
 
 		addAnnualPoints(userid, points, year, room) {
@@ -288,32 +298,21 @@ exports.setup = function (App) {
 			return backupKey;
 		}
 
-		syncAnnualPoints(room, results, config) {
-			let year = String(new Date().getFullYear());
-			let annual = Db('annualTournamentPoints').get(year, {});
-			if (!annual[room]) annual[room] = Object.create(null);
+		awardAnnualTourPoints(room, results, participantCount) {
+			let payout = getAnnualTourPayout(participantCount);
+			if (!payout.winner && !payout.finalist) return;
 
-			let addPoints = (user, points) => {
-				let userid = Text.toId(user);
-				if (!userid || !points) return;
-				annual[room][userid] = (annual[room][userid] || 0) + points;
-			};
-
-			if (results.winner instanceof Array) {
-				results.winner.forEach(user => addPoints(user, config.winner || 0));
-			} else {
-				addPoints(results.winner, config.winner || 0);
+			let winners = Array.isArray(results.winner) ? results.winner : [results.winner];
+			let finalists = Array.isArray(results.finalist) ? results.finalist : [results.finalist];
+			let winnerIds = new Set(winners.map(Text.toId).filter(Boolean));
+			let finalistIds = new Set(finalists.map(Text.toId).filter(userid => userid && !winnerIds.has(userid)));
+			if (!winnerIds.size || !finalistIds.size) return;
+			for (let userid of winnerIds) {
+				this.addAnnualPoints(userid, payout.winner, undefined, room);
 			}
-			if (results.finalist instanceof Array) {
-				results.finalist.forEach(user => addPoints(user, config.finalist || 0));
-			} else {
-				addPoints(results.finalist, config.finalist || 0);
+			for (let userid of finalistIds) {
+				this.addAnnualPoints(userid, payout.finalist, undefined, room);
 			}
-			results.semiFinalists.forEach(user => addPoints(user, config.semifinalist || 0));
-			for (let user in results.general) {
-				addPoints(user, (config.battle || 0) * (parseInt(results.general[user]) || 0));
-			}
-			Db('annualTournamentPoints').set(year, annual);
 		}
 
 		resetAnnualPoints(user, year) {
@@ -424,6 +423,7 @@ exports.setup = function (App) {
         }
 
 		parseTourResults(room, data) {
+			if (!data || typeof data !== 'object' || this.completedTours[room] === data) return;
 			if (data.format === undefined) return;
 			if (App.bot.formats[data.format] === undefined || App.bot.formats[data.format].name === undefined) return;
 			let tier = App.bot.formats[data.format].name;
@@ -432,10 +432,12 @@ exports.setup = function (App) {
 			if (config.onlyOfficial && !this.isOfficial[room]) return;
 			//if (!Valid_Formats.includes(tier)) return App.bot.sendTo(room, 'Este torneo fue de un formato que no cuenta para el leaderboard.');
 			let results = getResults(data);
-			let number = parseTourTree(data.bracketData.rootNode);
-			let playing = Object.keys(number).length;
-			if (playing < MIN_PLAYERS_FOR_OFFICIAL_TOUR && !this.isOfficial[room]) return App.bot.sendTo(room, `Este torneo fue de menos de ${MIN_PLAYERS_FOR_OFFICIAL_TOUR} jugadores, no contará para el leaderboard.`);
 			if (!results) return;
+			let participantCount = new Set(results.players.map(Text.toId).filter(Boolean)).size;
+			if (participantCount < MIN_PLAYERS_FOR_OFFICIAL_TOUR && !this.isOfficial[room]) {
+				return App.bot.sendTo(room, `Este torneo fue de menos de ${MIN_PLAYERS_FOR_OFFICIAL_TOUR} jugadores, no contará para el leaderboard.`);
+			}
+			this.completedTours[room] = data;
 			if (!this.data[room]) this.data[room] = Object.create(null);
 			for (let i = 0; i < results.players.length; i++) {
 				this.addUser(room, results.players[i], 'A');
@@ -464,7 +466,7 @@ exports.setup = function (App) {
 			for (let user in results.general) {
 				this.addUser(room, user, 'B', results.general[user]);
 			}
-			this.syncAnnualPoints(room, results, config);
+			this.awardAnnualTourPoints(room, results, participantCount);
 			this.db.write();
 			this.generateTable(room);
 			let Tour = App.modules.tourleaderboards.system;
@@ -474,24 +476,18 @@ exports.setup = function (App) {
 			header += `<p><strong style="font-weight: bold; color: green;">+${config.finalist}</strong> puntos para <strong style="font-weight: bold;">${Text.escapeHTML(results.finalist || "-")}</strong></p>`;
 			header += `<p><strong style="font-weight: bold; color: blue;">+${config.semifinalist}</strong> punto para el resto de semi-finalistas</p>`;
 			header += '</div>';
-			let winnerCard = '';
-			if (results.winner && App.modules.profile && App.modules.profile.system &&
-					typeof App.modules.profile.system.renderProfileCard === 'function') {
-				winnerCard = App.modules.profile.system.renderProfileCard(results.winner, {
-					name: results.winner,
-					room: room,
-					annualPoints: this.getTotalAnnualPoints(results.winner),
-				});
-			} else if (results.winner) {
-				winnerCard = '<div style="max-width:760px;margin:8px auto;border:3px solid #0f766e;border-radius:16px;' +
-					'overflow:hidden;background:#065f46;color:#f0fdfa;box-shadow:0 8px 20px rgba(0,0,0,.25);">' +
-					'<div style="background:#0f766e;padding:10px 16px;font-weight:bold;">Trainer Profile — ' +
-					Text.escapeHTML(results.winner) +
-					'</div><div style="padding:16px;text-align:center;"><b>Puntos anuales:</b> ' +
-					this.getTotalAnnualPoints(results.winner) +
-					'</div></div>';
+			let winner = Array.isArray(results.winner) ? results.winner[0] : results.winner;
+			if (winner && botCanHtml(room, App)) {
+				let profile = App.modules.profile && App.modules.profile.system;
+				if (profile && typeof profile.renderProfileCard === 'function') {
+					let winnerCard = profile.renderProfileCard(winner, { name: winner, room: room });
+					winnerCard = winnerCard.replace(/[\r\n]/g, '');
+					App.bot.sendTo(room, '/adduhtml tour-winner-' + Text.toRoomid(room) + ', ' + winnerCard);
+				} else {
+					App.log('Cannot send tournament winner profile: profile module is unavailable.');
+				}
 			}
-			let html = header + (winnerCard ? winnerCard : '') +
+			let html = header +
 				'<div align="center" style="padding:5px;" class="infobox-limited">' + Tour.generateTableCom(room) + '</div>';
 			App.bot.sendTo(room, '/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + html);
 		}
@@ -507,7 +503,13 @@ exports.setup = function (App) {
 		if ((generator + "").endsWith("elimination")) {
 			let res = Object.create(null);
 			let parsedTree = parseTourTree(data.bracketData.rootNode);
-			res.players = Object.keys(parsedTree);
+			let players = new Set();
+			let collectPlayers = node => {
+				if (typeof node.team === 'string' && Text.toId(node.team)) players.add(node.team);
+				if (node.children) node.children.forEach(collectPlayers);
+			};
+			collectPlayers(data.bracketData.rootNode);
+			res.players = Array.from(players);
 			res.general = Object.create(null);
 			for (let i in parsedTree) {
 				res.general[Text.toId(i)] = parsedTree[i];
@@ -558,9 +560,16 @@ exports.setup = function (App) {
 	App.bot.on('line', (room, line, spl, isIntro) => {
 		if (spl[0] !== 'tournament') return;
 		if (isIntro) return;
-		if (!tourData[room]) tourData[room] = Object.create(null);
 		switch (spl[1]) {
+			case 'create':
+				delete TourLeaderBoardsMod.completedTours[room];
+				tourData[room] = Object.create(null);
+				break;
 			case 'update':
+				if (!tourData[room]) {
+					delete TourLeaderBoardsMod.completedTours[room];
+					tourData[room] = Object.create(null);
+				}
 				try {
 					let data = JSON.parseNoPrototype(spl.slice(2).join("|"));
 					for (let i in data) {
@@ -571,6 +580,8 @@ exports.setup = function (App) {
 				}
 				break;
 			case 'end':
+				if (!tourData[room] && TourLeaderBoardsMod.completedTours[room]) break;
+				if (!tourData[room]) tourData[room] = Object.create(null);
 				try {
 					let data = JSON.parseNoPrototype(spl[2]);
 					for (let i in data) {

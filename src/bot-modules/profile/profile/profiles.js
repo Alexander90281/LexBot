@@ -12,6 +12,7 @@ const https = require('https');
 const Db = require('origindb')('config/db');
 exports.Db = Db;
 const League = require('../../league/liga/league.js');
+const AnnualPoints = require('../../tour-leaderboards/annual-points.js');
 const TRAINER_SPRITES = require('./trainer-sprites.js');
 
 let regdateCache = {};
@@ -298,14 +299,7 @@ exports.setup = function (App) {
     exports.getAnnualPoints = function (user, year) {
         if (!year) year = new Date().getFullYear();
         let userid = Text.toId(user);
-        let annual = Db('annualTournamentPoints').get(String(year), {});
-        let total = 0;
-        for (let room in annual) {
-            if (annual[room] && typeof annual[room][userid] === 'number') {
-                total += annual[room][userid];
-            }
-        }
-        return total;
+        return AnnualPoints.getTotal(userid, year);
     };
 
     function getLeagueMedals(userid) {
@@ -365,10 +359,7 @@ exports.setup = function (App) {
         let rankLabel = rank ? (rankNames[rank] || 'User') + ' (' + Text.escapeHTML(rank) + ')' : 'Regular User';
 
         let year = new Date().getFullYear();
-        let annualPoints = Number.isFinite(options.annualPoints) ?
-            options.annualPoints :
-            exports.getAnnualPoints(userid, year);
-        annualPoints = Math.max(0, Math.round(annualPoints));
+        let annualPoints = exports.getAnnualPoints(userid, year);
 
         let team = Array.isArray(profile.team) ? profile.team.slice(0, 6) : [];
         if (!team.length && profile.pokemon) team = [profile.pokemon];
@@ -404,7 +395,7 @@ exports.setup = function (App) {
             ';font-size:0.82em;line-height:1.35;"><font color="' + nameHashColor + '"><b>' + displayName +
             '</b></font> <font size="1" color="' + contrast.bodyText + '">(' + rankLabel + ')</font>';
         html += '<br><b>Puntos anuales:</b> ' + annualPoints;
-        html += '<br><b>Formato:</b> ' + favoriteFormat + '</td>';
+        html += '<br><b>Tier Favorita:</b> ' + favoriteFormat + '</td>';
         html += '<td width="126" align="center" valign="middle" style="padding:6px 8px 6px 4px;border:none;">';
         html += '<div style="border:1px solid ' + contrast.gridBorder +
             ';border-radius:6px;overflow:hidden;background-color:' + contrast.gridTint + ';">';

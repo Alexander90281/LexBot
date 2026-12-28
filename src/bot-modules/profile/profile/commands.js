@@ -182,7 +182,7 @@ function renderProfileEditor(context, App, tab, category, page, canSetCustomAvat
         html += editorButton(botId, 'clear, footer', 'Clear');
     } else if (tab === 'format') {
         html += '<form data-submitsend="/msg ' + botId + ', .profileedit set, format, {format}">' +
-            'Formato favorito: <input name="format" maxlength="40" value="' +
+            'Tier Favorita: <input name="format" maxlength="40" value="' +
             Text.escapeHTML(profile.favoriteFormat || '') + '">' +
             '<button type="submit" class="button">Save</button></form>';
         html += editorButton(botId, 'clear, format', 'Clear');

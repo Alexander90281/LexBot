@@ -55,7 +55,7 @@ Module._load = function (request, parent, isMain) {
 try {
     const Profile = require('../src/bot-modules/profile/profile/profiles.js');
     const commands = require('../src/bot-modules/profile/profile/commands.js');
-    assert.strictEqual(origindbCalls, 1);
+    assert.strictEqual(origindbCalls, 2);
     assert.strictEqual(Profile.Db, getDatabase);
 
     const App = {
@@ -102,7 +102,12 @@ try {
         team: ['pikachu', 'eevee', 'bulbasaur', 'charmander', 'squirtle', 'mew'],
     };
     Profile.Db('profile').set('tester', profile);
-    let card = Profile.renderProfileCard('tester', { name: 'Tester', annualPoints: 42 });
+    let year = new Date().getFullYear();
+    Profile.Db('annualTournamentPoints').set(String(year), {
+        lobby: { tester: 20 },
+        tours: { tester: 22 },
+    });
+    let card = Profile.renderProfileCard('tester', { name: 'Tester' });
     assert(card.includes('sprites/trainers/acetrainer-gen1rb.png'));
     assert(card.includes('width:460px;max-width:100%'));
     assert(card.includes('border-radius:8px;overflow:hidden;border:1px solid #112233'));
@@ -114,15 +119,20 @@ try {
     assert(!card.includes('border="1"'));
     assert(!card.includes('&#x2f;'));
     assert(card.includes('background-image:linear-gradient(90deg, #223344, #dddddd)'));
-    assert(card.includes('<br><b>Formato:</b> gen9ou'));
+    assert(card.includes('<br><b>Tier Favorita:</b> gen9ou'));
+    assert(card.includes('<br><b>Puntos anuales:</b> 42'));
     assert(card.includes('<b>Medallas:</b> Sin Medallas'));
     assert(card.includes('gen9ou'));
     for (let pokemon of profile.team) assert(card.includes('pokemon="' + pokemon + '"'));
     assert.strictEqual((card.match(/<psicon /g) || []).length, 6);
 
+    Profile.Db('annualTournamentPoints').get(String(year)).tours.tester += 3;
+    card = Profile.renderProfileCard('tester', { name: 'Tester' });
+    assert(card.includes('<br><b>Puntos anuales:</b> 45'));
+
     delete profile.footerSecondary;
     Profile.Db('profile').set('tester', profile);
-    card = Profile.renderProfileCard('tester', { name: 'Tester', annualPoints: 42 });
+    card = Profile.renderProfileCard('tester', { name: 'Tester' });
     assert(card.includes('<font color="#000000"><b>Medallas:</b> Sin Medallas</font>'));
 
     let runEditor = function (argument) {
@@ -166,6 +176,7 @@ try {
     assert(!runEditor('clear, footer').error);
     assert.strictEqual(Profile.Db('profile').get('tester').footerColor, undefined);
     assert.strictEqual(Profile.Db('profile').get('tester').footerSecondary, undefined);
+    assert(runEditor('format').html.includes('Tier Favorita: <input name="format"'));
 
     let commandsSource = FileSystem.readFileSync(Path.join(__dirname,
         '../src/bot-modules/profile/profile/commands.js'), 'utf8');
