@@ -362,14 +362,16 @@ exports.setup = function (App) {
 
 		parseTourResults(room, data) {
 			let officialApplied = null;
+			let applied = false;
 			if (this.isOfficial[room]) {
 				const leaderboardsId = Text.toId(this.isOfficial[room] + "");
 				officialApplied = leaderboardsId;
 				const config = App.config.modules.tourldbcustom[leaderboardsId];
 				if (config) {
+					applied = true;
 					const results = this.applyTourResults(leaderboardsId, data);
 
-					if (!config.silent) {
+					if (!config.silent && !this.usesCombinedResults(room)) {
 						this.sendResultsTable(room, leaderboardsId, results);
 					}
 				}
@@ -386,12 +388,18 @@ exports.setup = function (App) {
 					continue;
 				}
 
+				applied = true;
 				const results = this.applyTourResults(leaderboardsId, data);
 
-				if (!config.silent) {
+				if (!config.silent && !this.usesCombinedResults(room)) {
 					this.sendResultsTable(room, leaderboardsId, results);
 				}
 			}
+			return applied;
+		}
+
+		usesCombinedResults(room) {
+			return room === 'hispano' && !!(App.modules.tourleaderboards && App.modules.tourleaderboards.system);
 		}
 
 		sendResultsTable(room, leaderboardsId, results) {
@@ -611,6 +619,10 @@ exports.setup = function (App) {
 				}
 				break;
 			case 'end':
+				if (TourLeaderBoardsMod.usesCombinedResults(room)) {
+					delete tourData[room];
+					break;
+				}
 				try {
 					let data = JSON.parseNoPrototype(spl[2]);
 					for (let i in data) {

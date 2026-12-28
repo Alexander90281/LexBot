@@ -538,6 +538,78 @@ try {
     assert.strictEqual(integrationMessages.length, 1);
     assert(integrationMessages[0].message.includes('<td><b>LiveWinner</b></td><td>5</td><td>1</td>'));
 
+    for (const customFirst of [true, false]) {
+        const eventBot = new EventEmitter();
+        eventBot.formats = bot.formats;
+        const messages = [];
+        eventBot.sendTo = (room, message) => messages.push({ room, message });
+        const eventApp = Object.assign({}, App, {
+            bot: eventBot,
+            modules: { profile: App.modules.profile },
+            config: {
+                server: { url: '' },
+                language: { rooms: {}, default: 'english' },
+                modules: {
+                    tourleaderboards: {
+                        hispano: { winner: 5, finalist: 2 },
+                        elsewhere: { winner: 5, finalist: 2 },
+                    },
+                    tourldbcustom: {
+                        hispano: { name: 'Hispano', room: 'hispano', automated: true, winner: 5, finalist: 2 },
+                        elsewhere: { name: 'Elsewhere', room: 'elsewhere', automated: true, winner: 5, finalist: 2 },
+                    },
+                },
+            },
+            multilang: {
+                mlt: (file, language, key) => language === 'spanish' ? labels[key] : String(key),
+            },
+        });
+        if (customFirst) {
+            eventApp.modules.tourldbcustom = { system: CustomLeaderboards.setup(eventApp) };
+            eventApp.modules.tourleaderboards = { system: TourLeaderboards.setup(eventApp) };
+        } else {
+            eventApp.modules.tourleaderboards = { system: TourLeaderboards.setup(eventApp) };
+            eventApp.modules.tourldbcustom = { system: CustomLeaderboards.setup(eventApp) };
+        }
+        const eventCustom = eventApp.modules.tourldbcustom.system;
+        const eventTour = eventApp.modules.tourleaderboards.system;
+        eventCustom.isOfficial.hispano = 'hispano';
+        const eventPlayers = ['EventWinner', 'EventRunner', 'Event3', 'Event4', 'Event5', 'Event6'];
+        const eventData = {
+            format: 'gen9ou', generator: 'roundrobin',
+            bracketData: { tableHeaders: { cols: eventPlayers }, scores: [5, 4, 3, 2, 1, 0] },
+            results: [['EventWinner'], ['EventRunner'], []],
+        };
+        const annualBefore = eventTour.getAnnualPoints('hispano', 'EventWinner');
+        eventBot.emit('line', 'hispano', '', ['tournament', 'end', JSON.stringify(eventData)], false);
+        assert.strictEqual(messages.length, 1);
+        assert(messages[0].message.includes('Resultados del Torneo'));
+        assert(messages[0].message.includes('Trainer Profile — eventwinner'));
+        assert(messages[0].message.includes('Hispano | Puntuaciones en torneos'));
+        assert(messages[0].message.includes('<td><b>EventWinner</b></td><td>5</td><td>1</td>'));
+        assert.strictEqual(eventCustom.data.hispano.eventwinner[1], 1);
+        assert.strictEqual(eventCustom.data.hispano.eventrunner[2], 1);
+        assert.strictEqual(eventTour.data.hispano, undefined);
+        assert.strictEqual(eventTour.getAnnualPoints('hispano', 'EventWinner'), annualBefore + 3);
+        assert.strictEqual(eventCustom.isOfficial.hispano, undefined);
+        eventBot.emit('line', 'hispano', '', ['tournament', 'end', JSON.stringify(eventData)], false);
+        assert.strictEqual(messages.length, 1);
+        assert.strictEqual(eventCustom.data.hispano.eventwinner[1], 1);
+        assert.strictEqual(eventTour.getAnnualPoints('hispano', 'EventWinner'), annualBefore + 3);
+
+        eventBot.emit('line', 'elsewhere', '', ['tournament', 'end', JSON.stringify(eventData)], false);
+        assert.strictEqual(messages.filter(entry => entry.room === 'elsewhere').length, 2);
+        assert.strictEqual(eventCustom.data.elsewhere.eventwinner[1], 1);
+        assert.strictEqual(eventTour.data.elsewhere.eventwinner[1], 1);
+
+        eventApp.config.modules.tourldbcustom.hispano.automated = false;
+        eventBot.emit('line', 'hispano', '', ['tournament', 'create'], false);
+        eventBot.emit('line', 'hispano', '', ['tournament', 'end', JSON.stringify(eventData)], false);
+        assert.strictEqual(messages.filter(entry => entry.room === 'hispano').length, 2);
+        assert.strictEqual(eventCustom.data.hispano.eventwinner[1], 1);
+        assert.strictEqual(eventTour.data.hispano.eventwinner[1], 1);
+    }
+
     console.log('Tour payout and winner profile card assertions passed.');
 } finally {
     Module._load = originalLoad;
