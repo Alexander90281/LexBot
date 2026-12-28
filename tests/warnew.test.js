@@ -40,7 +40,23 @@ function run(user, arg, room = null, group = ' ') {
     command.call({
         arg, room, token: '.', byIdent: { id: user, name: user, group },
         can: () => true,
-        send: (message, dest) => sent.push({ room: dest, message }),
+        send: (message, dest) => {
+            if (message.startsWith('/sendhtmlpage ')) {
+                let pageId = message.match(/^\/sendhtmlpage [^,]+, ([^,]+), /);
+                assert.ok(pageId);
+                assert.strictEqual(pageId[1], 'warnew');
+                assert.match(pageId[1], /^[a-z0-9]+$/);
+                assert.ok(message.includes('<h2>Gestión de Guerras — Hispano</h2>'));
+                assert.ok(!/[\r\n]|display\s*:\s*flex|(?:^|[; "])gap\s*:|rgba\s*\(|object-fit|overflow\s*:\s*hidden/i.test(message));
+                for (let form of message.match(/<form\b[^>]*>[\s\S]*?<\/form>/gi) || []) {
+                    for (let button of form.match(/<button\b[^>]*>/gi) || []) {
+                        assert.match(button, /\btype="submit"/i);
+                        assert.doesNotMatch(button, /\bname="send"/i);
+                    }
+                }
+            }
+            sent.push({ room: dest, message });
+        },
         replyAccessDenied: () => { denied = true; },
         reply: message => { throw new Error(message); },
         errorReply: message => { throw new Error(message); },
@@ -154,8 +170,4 @@ app.bot.rooms.hispano.users.mod = '%';
 clans.clans.alfa.name = '<script>\n&';
 run('mod', 'back');
 assert.ok(html().includes('&lt;script&gt;') && !html().includes('<script>'));
-for (let item of sent.filter(item => item.message.startsWith('/sendhtmlpage '))) {
-    assert.ok(!/[\r\n]|display\s*:\s*flex|(?:^|[; "])gap\s*:|rgba\s*\(|object-fit|overflow\s*:\s*hidden/i.test(item.message));
-    assert.ok(!/<form\b[^>]*>[\s\S]*?<button[^>]*type="button"[^>]*name="send"[\s\S]*?<\/form>/i.test(item.message));
-}
 console.log('warnew tests passed');

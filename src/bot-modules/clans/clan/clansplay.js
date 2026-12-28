@@ -12,7 +12,7 @@ const boxes = require('./boxes.js');
 const normalizeHex = require('../../../tools/card-colors.js').normalizeHex;
 
 const ROOM = 'hispano';
-const PAGE_ID = 'Clanes Hispano';
+const PAGE_ID = 'clansplay';
 const STAFF_RANKS = ['@', '#', '~'];
 const CAPTAIN = 3;
 const SUB_CAPTAIN = 2;
@@ -368,9 +368,7 @@ function makeUi(App) {
             'Primario hex: <input name="primary" maxlength="7" size="7" value="' + attr(colors.primary) + '"> ' +
             'Secundario hex: <input name="secondary" maxlength="7" size="7" value="' + attr(colors.secondary) + '"> ' +
             'Texto hex: <input name="text" maxlength="7" size="7" value="' + attr(colors.customText) + '"> ' +
-            '<button class="button" type="submit">Guardar</button> ' +
-            '<button class="button" type="button" name="send" value="' + command(['clearcolors', clanId]) +
-            '">Limpiar</button></form>',
+            '<button type="submit" class="button">Guardar</button></form>',
         createForm: () => '<form data-submitsend="' + command(['create', '{abbr}', '{name}', '{logo}', '{lema}']) +
             '"><table><tr><td>Abreviatura</td><td><input name="abbr" maxlength="20" /></td></tr>' +
             '<tr><td>Nombre (sin comas)</td><td><input name="name" maxlength="80" /></td></tr>' +
@@ -382,11 +380,12 @@ function makeUi(App) {
 
 function colorEditor(ui, clanId) {
     let colors = boxes.colors(clanes.clans[clanId]);
-    return '<table width="100%" cellspacing="0" cellpadding="3"><tr><td style="background:' + colors.primary +
-        ';color:' + boxes.colors({ primaryColor: colors.primary, secondaryColor: colors.primary }).text +
-        '">Vista previa primario</td><td style="background:' + colors.secondary + ';color:' +
+    return '<table width="100%" cellspacing="0" cellpadding="3"><tr><td bgcolor="' + colors.primary +
+        '"><font color="' + boxes.colors({ primaryColor: colors.primary, secondaryColor: colors.primary }).text +
+        '">Vista previa primario</font></td><td bgcolor="' + colors.secondary + '"><font color="' +
         boxes.colors({ primaryColor: colors.secondary, secondaryColor: colors.secondary }).text +
-        '">Vista previa secundario</td></tr></table>' + ui.colorForm(clanId, colors);
+        '">Vista previa secundario</font></td></tr></table>' + ui.colorForm(clanId, colors) +
+        ui.button('Limpiar', 'clearcolors', clanId);
 }
 
 function renderMembers(App, ui, clanId, perms) {
@@ -445,7 +444,7 @@ function renderPage(App, context, result) {
         (view === 'create' && !staff) || (view === 'manage' && !managedId) ||
         !['my', 'clans', 'create', 'manage'].includes(view)) view = fallback;
     let role = staff ? 'Staff' : ownId ? ROLE_NAMES[ownRole] : 'Usuario sin clan';
-    let html = '<div class="pad"><h2>Clanes Hispano <small>' + role + '</small></h2>';
+    let html = '<div class="pad"><h2>Clanes Hispano</h2><small>' + role + '</small>';
     if (result.msg) {
         html += '<div class="' + (result.error ? 'message-error' : 'broadcast-green') + '">' +
             (result.error ? 'Error: ' : '') + esc(result.msg) + '</div>';

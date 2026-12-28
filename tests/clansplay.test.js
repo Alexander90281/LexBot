@@ -50,9 +50,13 @@ function run(userid, arg) {
         sendPM: () => { },
     }, App);
     let page = sent[sent.length - 1];
-    assert.ok(page.data.startsWith('/sendhtmlpage ' + userid + ', Clanes Hispano, '));
+    let pageId = page.data.match(/^\/sendhtmlpage [^,]+, ([^,]+), /);
+    assert.ok(pageId);
+    assert.strictEqual(pageId[1], 'clansplay');
+    assert.match(pageId[1], /^[a-z0-9]+$/);
     assert.strictEqual(page.room, 'hispano');
     assert.ok(!/[\r\n]/.test(page.data));
+    assert.ok(page.data.includes('<h2>Clanes Hispano</h2>'));
     return { html: page.data, sent: sent, error: page.data.includes('class="message-error"') };
 }
 
@@ -178,6 +182,12 @@ assert.ok(editor.includes('Vista previa primario') && editor.includes('Vista pre
 assert.strictEqual((editor.match(/<form data-submitsend=/g) || []).length, 1);
 assert.ok(editor.includes('Primario hex:') && editor.includes('Secundario hex:') && editor.includes('Texto hex:'));
 assert.ok(editor.includes('>Guardar</button>') && editor.includes('>Limpiar</button>'));
+assert.match(editor, /<td bgcolor="#e8f4f2"><font color="#[0-9a-f]+">Vista previa primario<\/font>/i);
+assert.match(editor, /<td bgcolor="#d9e8f5"><font color="#[0-9a-f]+">Vista previa secundario<\/font>/i);
+let colorForm = editor.match(/<form data-submitsend="[^"]*\.clansplay colors,[\s\S]*?<\/form>/);
+assert.ok(colorForm);
+assert.ok(colorForm[0].includes('>Guardar</button>') && !colorForm[0].includes('Limpiar'));
+assert.ok(editor.includes('</form><button class="button" name="send" value="/msg lexbot, .clansplay clearcolors, alf">Limpiar</button>'));
 for (let user of ['newbie', 'sub']) {
     assert.ok(!run(user).html.includes('Vista previa primario'));
     denied(user, 'colors, alf, #123, #abcdef, #fff');
@@ -202,14 +212,14 @@ for (let invalid of ['red', '#12', '#1234', '#12345678', 'url(x)', '#fff; color:
 }
 denied('boss', 'colors, alf, #fff, #000');
 let savedColors = run('boss', 'colors, alf, #123, #ABCDEF, #456');
-assert.ok(!savedColors.error && savedColors.html.includes('background:linear-gradient(120deg, #123, #ABCDEF)'));
-assert.ok(savedColors.html.includes('color:#456') && savedColors.html.includes('value="#456"'));
+assert.ok(!savedColors.error && savedColors.html.includes('background-image:linear-gradient(90deg, #123, #ABCDEF)'));
+assert.ok(savedColors.html.includes('<font color="#456">') && savedColors.html.includes('value="#456"'));
 assert.strictEqual(stored().alf.primaryColor, '#123');
 assert.strictEqual(stored().alf.secondaryColor, '#ABCDEF');
 assert.strictEqual(stored().alf.textColor, '#456');
 ok('boss', 'colors, alf, #000, #000, ');
 assert.ok(!('textColor' in stored().alf));
-assert.ok(run('boss').html.includes('color:#ffffff'));
+assert.ok(run('boss').html.includes('<font color="#ffffff">'));
 clanes.clans.alf.cardColor = '#abc';
 ok('boss', 'clearcolors, alf');
 assert.ok(!('cardColor' in stored().alf) && !('primaryColor' in stored().alf));
@@ -234,7 +244,9 @@ assert.ok(card.includes('1777 Pr. · 1 miembro') && card.includes('Guerras: 0 ·
 assert.ok(card.includes('Récord: 0V / 0E / 0D') && card.includes('&lt;hello&gt;'));
 assert.ok(card.includes('#123') && card.includes('#456789') && card.includes('#fff'));
 assert.ok(!/[\r\n]/.test(card) && !card.includes('<ul>') && !card.includes('<li>'));
-assert.ok(card.includes('object-fit:contain'));
+assert.ok(card.startsWith('<table cellspacing="0" cellpadding="0" width="100%" style="max-width:480px;border-collapse:collapse;">'));
+assert.ok(card.includes('<tr bgcolor="#123" style="background-color:#123;background-image:linear-gradient(90deg, #123, #456789);border:none;">'));
+assert.ok(!/display\s*:\s*flex|(?:^|[; "])gap\s*:|object-fit|overflow\s*:\s*hidden|rgba\s*\(/i.test(card));
 let ownPage = run('chief').html;
 assert.ok(ownPage.includes(card) && !ownPage.includes('<details>'));
 let chatCard = boxes.infoBox('bet');

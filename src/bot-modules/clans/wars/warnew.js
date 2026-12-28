@@ -309,7 +309,7 @@ function warnew(App) {
         message = 'Uno de los clanes ya no existe.';
         error = true;
     }
-    this.send(('/sendhtmlpage ' + this.byIdent.id + ', Gestión de Guerras — Hispano, ' +
+    this.send(('/sendhtmlpage ' + this.byIdent.id + ', warnew, ' +
         page(App, this, d, message, error)).replace(/[\r\n]/g, ''), ROOM);
 }
 
