@@ -449,11 +449,18 @@ exports.setup = function (App) {
 			let participantCount = new Set(results.players.map(Text.toId).filter(Boolean)).size;
 			this.completedTours[room] = data;
 			this.awardAnnualTourPoints(room, results, participantCount);
+			let custom = App.modules.tourldbcustom && App.modules.tourldbcustom.system;
+			let customApplied = false;
+			if (room === 'hispano' && custom) {
+				if (canScoreMonthly) customApplied = custom.parseTourResults(room, data);
+				delete custom.isOfficial[room];
+				custom.dbOfficial.write();
+			}
 			let config = App.config.modules.tourleaderboards[room];
 			let format = App.bot.formats[data.format];
 			let tier = format && format.name || data.format || '-';
 			let tooSmall = participantCount < MIN_PLAYERS_FOR_OFFICIAL_TOUR && !this.isOfficial[room];
-			let monthlyEligible = canScoreMonthly && config && (!config.onlyOfficial || this.isOfficial[room]) &&
+			let monthlyEligible = !customApplied && canScoreMonthly && config && (!config.onlyOfficial || this.isOfficial[room]) &&
 				format && format.name && !tooSmall;
 			let header = `<div align="center" style="padding:5px; overflow: hidden;" class="infobox-limited">`;
 			header += `<h2>Resultados del Torneo</h2><p style="margin: 2px 0; line-height: 1.25;"><strong>Formato:</strong> ${Text.escapeHTML(tier)}</p>`;
@@ -491,7 +498,7 @@ exports.setup = function (App) {
 				header += `<p style="margin: 2px 0; line-height: 1.25;"><strong style="font-weight: bold; color: green;">+${config.winner}</strong> puntos para <strong style="font-weight: bold;">${Text.escapeHTML(results.winner || "-")}</strong></p>`;
 				header += `<p style="margin: 2px 0; line-height: 1.25;"><strong style="font-weight: bold; color: green;">+${config.finalist}</strong> puntos para <strong style="font-weight: bold;">${Text.escapeHTML(results.finalist || "-")}</strong></p>`;
 				header += `<p style="margin: 2px 0; line-height: 1.25;"><strong style="font-weight: bold; color: blue;">+${config.semifinalist}</strong> punto para el resto de semi-finalistas</p>`;
-			} else if (config && canScoreMonthly && tooSmall && (!config.onlyOfficial || this.isOfficial[room])) {
+			} else if (!customApplied && config && canScoreMonthly && tooSmall && (!config.onlyOfficial || this.isOfficial[room])) {
 				header += `<p style="margin: 2px 0; line-height: 1.25;">Este torneo fue de menos de ${MIN_PLAYERS_FOR_OFFICIAL_TOUR} jugadores, no contará para el leaderboard.</p>`;
 			}
 			let winner = data.results && data.results[0] && data.results[0][0];
@@ -510,7 +517,6 @@ exports.setup = function (App) {
 				App.log('Tournament winner profile card is empty or profile module is unavailable in ' + room + '.');
 				winnerCard = '<p>Perfil del ganador no disponible.</p>';
 			}
-			let custom = App.modules.tourldbcustom && App.modules.tourldbcustom.system;
 			let table = custom && typeof custom.makeRoomChatTableHTML === 'function' ? custom.makeRoomChatTableHTML(room) : '';
 			if (!table) table = this.generateAnnualTop5();
 			let html = header + '<p style="margin: 2px 0; line-height: 1.25;">¡Felicidades ' + Text.escapeHTML(winner) + ' por haber ganado el torneo!</p></div>' +
