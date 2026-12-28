@@ -8,9 +8,9 @@
 const Text = Tools('text');
 const Types = Tools('typechart');
 const Pkmn = Tools('inexact-pokemon');
-const Db = require('origindb')('config/db');
-const moment = require('moment');
 const Profile = require('./profiles.js');
+const Db = Profile.Db;
+const moment = require('moment');
 const TRAINER_SPRITES = require('./trainer-sprites.js');
 const Clans = require('../../clans/clan/clan.js');
 
@@ -169,11 +169,16 @@ function renderProfileEditor(context, App, tab, category, page, canSetCustomAvat
         html += editorButton(botId, 'clear, ' + tabLabel, 'Clear');
     } else if (tab === 'footer') {
         let footerColor = Profile.normalizeCardColor(profile.footerColor, '#d1fae5');
-        html += '<table width="100%" border="1"><tr><td bgcolor="' + footerColor +
-            '" align="center">Medallas / Sin Medallas</td></tr></table><br>';
-        html += '<form data-submitsend="/msg ' + botId + ', .profileedit set, footer, {primary}">' +
-            'Footer hex: <input name="primary" value="' + footerColor +
+        let footerSecondary = Profile.normalizeCardColor(profile.footerSecondary, '#000000');
+        html += '<table width="100%" border="1" cellspacing="0" cellpadding="8"><tr><td bgcolor="' +
+            footerColor + '" align="center"><font color="' + footerSecondary +
+            '"><b>Medallas:</b> Sin Medallas</font></td></tr></table><br>';
+        html += '<form data-submitsend="/msg ' + botId + ', .profileedit set, footer, {primary}, {secondary}">' +
+            'Footer bg hex: <input name="primary" value="' + footerColor +
+            '"> Text hex: <input name="secondary" value="' + footerSecondary +
             '"> <button type="submit" class="button">Save</button></form>';
+        html += editorButton(botId, 'set, footer, ' + footerColor + ', #000000', 'Black text color') + ' ';
+        html += editorButton(botId, 'set, footer, ' + footerColor + ', #ffffff', 'White text color') + ' ';
         html += editorButton(botId, 'clear, footer', 'Clear');
     } else if (tab === 'format') {
         html += '<form data-submitsend="/msg ' + botId + ', .profileedit set, format, {format}">' +
@@ -1386,6 +1391,7 @@ module.exports = {
                         break;
                     case 'footer':
                         delete profile.footerColor;
+                        delete profile.footerSecondary;
                         tab = 'footer';
                         break;
                     case 'format':
@@ -1433,13 +1439,22 @@ module.exports = {
                         tab = field;
                         break;
                     }
-                    case 'footer':
-                        if (!/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)) {
-                            return this.errorReply('Indica un color hexadecimal válido, por ejemplo #d1fae5.');
+                    case 'footer': {
+                        let rawColors = args.slice(2).map(part => part.trim());
+                        let isValidColor = color => /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(color);
+                        if (rawColors.length === 1 && isValidColor(rawColors[0])) {
+                            profile.footerColor = rawColors[0];
+                        } else if (rawColors.length === 2 && isValidColor(rawColors[0]) && !rawColors[1]) {
+                            profile.footerColor = rawColors[0];
+                        } else if (rawColors.length === 2 && rawColors.every(isValidColor)) {
+                            profile.footerColor = rawColors[0];
+                            profile.footerSecondary = rawColors[1];
+                        } else {
+                            return this.errorReply('Indica uno o dos colores hexadecimales válidos, por ejemplo #d1fae5, #000000.');
                         }
-                        profile.footerColor = value;
                         tab = 'footer';
                         break;
+                    }
                     case 'format':
                         if (!value || value.length > 40 || /[<>{}]/.test(value)) {
                             return this.errorReply('El formato favorito debe tener entre 1 y 40 caracteres y no incluir HTML.');
