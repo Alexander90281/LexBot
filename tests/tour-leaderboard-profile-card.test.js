@@ -157,13 +157,16 @@ try {
     const completedData = tour.tourData.testroom;
     bot.emit('line', 'testroom', '', ['tournament', 'end', JSON.stringify({ results: [['Winner']] })], false);
 
-    const winnerMessage = sentMessages.find(entry => entry.message.startsWith('/adduhtml tour-winner-testroom, '));
+    const winnerMessage = sentMessages.find(entry => entry.message.startsWith('/adduhtml tour-result-testroom, '));
     assert(winnerMessage);
     assert.strictEqual(winnerMessage.room, 'testroom');
+    assert(winnerMessage.message.includes('¡Felicidades Winner por haber ganado el torneo!'));
     assert(winnerMessage.message.includes('Trainer Profile — winner'));
     assert(winnerMessage.message.includes('<b>Puntos anuales:</b> 12'));
     assert(winnerMessage.message.includes('<b>Tier Favorita:</b>'));
+    assert(winnerMessage.message.includes('Victorias</th>'));
     assert(!winnerMessage.message.includes('\n'));
+    assert.strictEqual(sentMessages.length, 1);
     assert.strictEqual(tour.getTotalAnnualPoints('winner'), 12);
     assert.strictEqual(tour.getTotalAnnualPoints('runner'), 2);
     assert(Profile.renderProfileCard('winner').includes('<b>Puntos anuales:</b> 12'));
@@ -251,16 +254,19 @@ try {
         bot.emit('line', room, '', ['tournament', 'end', JSON.stringify(data)], false);
         assert.strictEqual(tour.getTotalAnnualPoints(participants[0]), winnerPoints);
         assert.strictEqual(tour.getTotalAnnualPoints(participants[1]), finalistPoints);
-        assert.strictEqual(sentMessages.slice(before).filter(entry =>
-            entry.message.startsWith('/adduhtml tour-winner-' + room + ', ')).length, room === 'nohtml' ? 0 : 1);
+        const messages = sentMessages.slice(before);
+        assert.strictEqual(messages.length, 1);
+        assert(messages[0].message.startsWith('/adduhtml tour-result-' + room + ', '));
+        assert(messages[0].message.includes('¡Felicidades ' + participants[0] + ' por haber ganado el torneo!'));
+        assert(messages[0].message.includes('Trainer Profile — ' + toId(participants[0])));
+        assert(messages[0].message.includes(room === 'unconfigured' || room === 'nohtml' ?
+            'Top 5 anual ' : 'Victorias</th>'));
         assert(!tour.data[room]);
         const after = sentMessages.length;
         bot.emit('line', room, '', ['tournament', 'end', JSON.stringify(data)], false);
         assert.strictEqual(sentMessages.length, after);
         assert.strictEqual(tour.getTotalAnnualPoints(participants[0]), winnerPoints);
     }
-    assert(logs.some(message => message.includes('nohtml') && message.includes('HTML is not permitted')));
-
     const beforeWalkover = sentMessages.length;
     tour.parseTourResults('smallroom', {
         format: 'gen9ou',
@@ -269,21 +275,27 @@ try {
         bracketData: { rootNode: { team: 'WalkoverWinner', children: [{ team: 'WalkoverWinner' }, {}] } },
     });
     assert(sentMessages.slice(beforeWalkover).some(entry =>
-        entry.message.startsWith('/adduhtml tour-winner-smallroom, ') && entry.message.includes('walkoverwinner')));
+        entry.message.startsWith('/adduhtml tour-result-smallroom, ') && entry.message.includes('WalkoverWinner')));
     const beforeDisqualification = sentMessages.length;
-    delete bot.rooms.smallroom.users.bot;
+    bot.rooms.smallroom.users.bot = '+';
+    App.config.modules.tourleaderboards.smallroom.onlyOfficial = true;
     tour.parseTourResults('smallroom', {
         format: 'gen9ou',
         generator: 'roundrobin',
         results: [['DqWinner'], [], []],
         bracketData: {
-            tableHeaders: { cols: ['DqWinner', 'p1', 'p2', 'p3', 'p4', 'p5'] },
-            scores: [1, 0, 0, 0, 0, 0],
+            tableHeaders: { cols: ['DqWinner', 'p1', 'p2'] },
+            scores: [1, 0, 0],
         },
     });
-    assert(sentMessages.slice(beforeDisqualification).some(entry =>
-        entry.message.startsWith('/adduhtml tour-winner-smallroom, ') && entry.message.includes('dqwinner')));
-    assert.strictEqual(tour.getTotalAnnualPoints('dqwinner'), 3);
+    const dqMessages = sentMessages.slice(beforeDisqualification);
+    assert.strictEqual(dqMessages.length, 1);
+    assert(dqMessages[0].message.startsWith('/adduhtml tour-result-smallroom, '));
+    assert(dqMessages[0].message.includes('¡Felicidades DqWinner por haber ganado el torneo!'));
+    assert(dqMessages[0].message.includes('Trainer Profile — dqwinner'));
+    assert(dqMessages[0].message.includes('Victorias</th>'));
+    assert(!/[\r\n]/.test(dqMessages[0].message));
+    assert.strictEqual(tour.getTotalAnnualPoints('dqwinner'), 0);
     const profile = App.modules.profile;
     delete App.modules.profile;
     tour.parseTourResults('smallroom', {
@@ -292,8 +304,27 @@ try {
         bracketData: { tableHeaders: { cols: ['NoProfile'] }, scores: [0] },
         results: [['NoProfile'], [], []],
     });
-    assert(logs.some(message => message.includes('profile module is unavailable')));
+    assert(logs.some(message => message.includes('smallroom') && message.includes('profile module is unavailable')));
+    assert(sentMessages[sentMessages.length - 1].message.includes('Perfil del ganador no disponible.'));
     App.modules.profile = profile;
+    const originalRender = profile.system.renderProfileCard;
+    profile.system.renderProfileCard = () => '';
+    tour.parseTourResults('smallroom', {
+        generator: 'roundrobin',
+        bracketData: { tableHeaders: { cols: ['EmptyCard'] }, scores: [0] },
+        results: [['EmptyCard']],
+    });
+    assert(logs.some(message => message.includes('smallroom') && message.includes('profile card is empty')));
+    assert(sentMessages[sentMessages.length - 1].message.includes('Perfil del ganador no disponible.'));
+    profile.system.renderProfileCard = originalRender;
+    const savedSendTo = bot.sendTo;
+    delete bot.sendTo;
+    tour.parseTourResults('smallroom', { generator: 'unknown', results: [['NoSender']] });
+    assert(logs.some(message => message.includes('smallroom') && message.includes('App.bot.sendTo is unavailable')));
+    bot.sendTo = savedSendTo;
+    tour.parseTourResults('unconfigured', { generator: 'unknown', results: [['UnknownBracket']] });
+    assert(sentMessages[sentMessages.length - 1].message.includes('¡Felicidades UnknownBracket por haber ganado el torneo!'));
+    assert(sentMessages[sentMessages.length - 1].message.includes('Top 5 anual '));
 
     tourCommands.annualpointsadd.call({
         arg: 'Winner, 4, testroom',
@@ -391,9 +422,8 @@ try {
     const beforeUnprivilegedTour = sentMessages.length;
     bot.emit('line', 'testroom', '', ['tournament', 'update', JSON.stringify(tourData)], false);
     bot.emit('line', 'testroom', '', ['tournament', 'end', JSON.stringify({ results: [['Winner']] })], false);
-    assert(!sentMessages.slice(beforeUnprivilegedTour).some(entry =>
-        entry.message.startsWith('/adduhtml tour-winner-testroom, ')));
-    assert(logs.some(message => message.includes('testroom') && message.includes('HTML is not permitted')));
+    assert.strictEqual(sentMessages.slice(beforeUnprivilegedTour).filter(entry =>
+        entry.message.startsWith('/adduhtml tour-result-testroom, ')).length, 1);
 
     console.log('Tour payout and winner profile card assertions passed.');
 } finally {

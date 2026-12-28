@@ -589,14 +589,7 @@ module.exports = {
 			return this.errorReply(err.message);
 		}
 		if (this.getRoomType(this.room) === 'chat' && canSendTournamentHtml(this.room, App)) {
-			let html = '<div class="infobox"><b>Top 5 anual ' + year + '</b>';
-			html += '<table><tr><th>Puesto</th><th>Usuario</th><th>Puntos</th></tr>';
-			for (const entry of ranking) {
-				html += '<tr><td>' + Text.escapeHTML(entry.rank) + '</td><td>' +
-					Text.escapeHTML(entry.name) + '</td><td>' + entry.points + '</td></tr>';
-			}
-			if (!ranking.length) html += '<tr><td colspan="3">El ranking está vacío.</td></tr>';
-			html += '</table></div>';
+			let html = mod.generateAnnualTop5(year);
 			return App.bot.sendTo(this.room, '/adduhtml annual-top5-' + Text.toRoomid(this.room) + ', ' + html);
 		}
 		if (!ranking.length) return this.restrictReply('El ranking anual de ' + year + ' está vacío.');
