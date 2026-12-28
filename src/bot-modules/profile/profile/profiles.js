@@ -125,9 +125,11 @@ exports.setup = function (App) {
         return reply;
     };
 
-    exports.userSymbol = function (user) {
+    exports.userSymbol = function (user, room) {
         let userid = Text.toId(user);
-        let users = App.bot.rooms[Text.mainRoom(App)].users;
+        let roomData = room || (App.bot && App.bot.rooms && App.bot.rooms[Text.mainRoom(App)]);
+        let users = roomData && roomData.users;
+        if (!users) return '';
         let rank = users[userid];
         if (rank === undefined) return '';
         return rank;
@@ -174,7 +176,8 @@ exports.setup = function (App) {
         }
         avatar = safeImageUrl(avatar);
 
-        let rank = exports.userSymbol ? exports.userSymbol(userid) : '';
+        let room = App.bot && App.bot.rooms && App.bot.rooms[Text.mainRoom(App)];
+        let rank = exports.userSymbol ? exports.userSymbol(userid, room) : '';
         let roomRank = 'Regular User';
         if (rank === '#') roomRank = 'Room Owner';
         else if (rank === '@') roomRank = 'Moderator';
