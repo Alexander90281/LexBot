@@ -11,8 +11,121 @@ const FileSystem = require('fs');
 const https = require('https');
 const Db = require('origindb')('config/db');
 const League = require('../../league/liga/league.js');
+const TRAINER_SPRITES = require('./trainer-sprites.js');
 
 let regdateCache = {};
+const TRAINER_SPRITE_CACHE = 'config/trainer-sprites.json';
+const TRAINER_SPRITE_URL = 'https://play.pokemonshowdown.com/sprites/trainers/';
+const TRAINER_SPRITE_PATTERN = /^[a-z0-9_-]+$/i;
+let trainerSpriteCache = [];
+let trainerSpriteSyncInterval;
+
+function normalizeTrainerSprites(sprites) {
+    if (!Array.isArray(sprites)) return [];
+    return Array.from(new Set(sprites
+        .filter(sprite => typeof sprite === 'string' && TRAINER_SPRITE_PATTERN.test(sprite))
+        .map(sprite => sprite.toLowerCase()))).sort();
+}
+
+function curatedTrainerSprites() {
+    return Object.keys(TRAINER_SPRITES).reduce((sprites, category) =>
+        sprites.concat(TRAINER_SPRITES[category]), []);
+}
+
+function loadTrainerSpriteCache() {
+    try {
+        let cachedSprites = JSON.parse(FileSystem.readFileSync(TRAINER_SPRITE_CACHE, 'utf8'));
+        let normalizedSprites = normalizeTrainerSprites(cachedSprites);
+        if (normalizedSprites.length) trainerSpriteCache = normalizedSprites;
+    } catch (e) {}
+}
+loadTrainerSpriteCache();
+
+function reportTrainerSpriteError(App, err) {
+    if (App && typeof App.reportCrash === 'function') {
+        try {
+            App.reportCrash(err);
+            return;
+        } catch (reportError) {}
+    }
+    console.error('Trainer sprite catalog:', err.message);
+}
+
+function saveTrainerSpriteCache(sprites, App) {
+    try {
+        FileSystem.writeFileSync(TRAINER_SPRITE_CACHE, JSON.stringify(sprites));
+    } catch (err) {
+        reportTrainerSpriteError(App, err);
+    }
+}
+
+function syncTrainerSpriteCatalog(App, url, redirects) {
+    url = url || TRAINER_SPRITE_URL;
+    redirects = redirects || 0;
+    if (redirects > 3) {
+        reportTrainerSpriteError(App, new Error('Too many trainer sprite index redirects.'));
+        return;
+    }
+
+    let request;
+    try {
+        request = https.get(url, function (response) {
+            if (response.statusCode >= 300 && response.statusCode < 400 && response.headers.location) {
+                let redirectUrl;
+                try {
+                    redirectUrl = new URL(response.headers.location, url);
+                } catch (err) {
+                    response.resume();
+                    reportTrainerSpriteError(App, err);
+                    return;
+                }
+                response.resume();
+                if (redirectUrl.protocol === 'https:' && redirectUrl.hostname === 'play.pokemonshowdown.com') {
+                    syncTrainerSpriteCatalog(App, redirectUrl.href, redirects + 1);
+                } else {
+                    reportTrainerSpriteError(App, new Error('Unexpected trainer sprite index redirect.'));
+                }
+                return;
+            }
+            if (response.statusCode < 200 || response.statusCode >= 300) {
+                response.resume();
+                reportTrainerSpriteError(App, new Error('Trainer sprite index returned HTTP ' + response.statusCode + '.'));
+                return;
+            }
+
+            let html = '';
+            response.on('data', chunk => {
+                html += chunk;
+                if (html.length > 2 * 1024 * 1024) request.destroy(new Error('Trainer sprite index is too large.'));
+            });
+            response.on('end', () => {
+                let matches = [];
+                let expression = /href=["']([a-z0-9_-]+)\.png["']/gi;
+                let match;
+                while ((match = expression.exec(html))) matches.push(match[1]);
+                let sprites = normalizeTrainerSprites(matches);
+                if (!sprites.length) return;
+                trainerSpriteCache = sprites;
+                saveTrainerSpriteCache(sprites, App);
+            });
+        });
+        request.setTimeout(10000, () => request.destroy(new Error('Trainer sprite index request timed out.')));
+        request.on('error', err => {
+            reportTrainerSpriteError(App, err);
+        });
+    } catch (err) {
+        reportTrainerSpriteError(App, err);
+    }
+}
+
+function getTrainerSprites() {
+    return normalizeTrainerSprites(curatedTrainerSprites().concat(trainerSpriteCache));
+}
+function getSyncedTrainerSprites() {
+    return trainerSpriteCache.slice();
+}
+exports.getTrainerSprites = getTrainerSprites;
+exports.getSyncedTrainerSprites = getSyncedTrainerSprites;
 
 function loadRegdateCache() {
     try {
@@ -55,6 +168,12 @@ function safeImageUrl(value) {
 }
 
 exports.setup = function (App) {
+    if (!trainerSpriteSyncInterval) {
+        syncTrainerSpriteCatalog(App);
+        trainerSpriteSyncInterval = setInterval(() => syncTrainerSpriteCatalog(App), 24 * 60 * 60 * 1000);
+        if (trainerSpriteSyncInterval.unref) trainerSpriteSyncInterval.unref();
+    }
+
     exports.nameColor = function (name, bold) {
         return (bold ? "<b>" : "") + "<font color=" + color.hashColor(name) + ">" + Text.escapeHTML(name) + "</font>" + (bold ? "</b>" : "");
     };
@@ -142,6 +261,7 @@ exports.setup = function (App) {
     };
 
     exports.normalizeCardColor = normalizeCardColor;
+    exports.getTrainerSprites = getTrainerSprites;
 
     exports.getAnnualPoints = function (user, year) {
         if (!year) year = new Date().getFullYear();

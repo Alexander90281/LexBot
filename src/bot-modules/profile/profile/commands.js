@@ -11,23 +11,52 @@ const Pkmn = Tools('inexact-pokemon');
 const Db = require('origindb')('config/db');
 const moment = require('moment');
 const Profile = require('./profiles.js');
+const TRAINER_SPRITES = require('./trainer-sprites.js');
 const Clans = require('../../clans/clan/clan.js');
 
 const COOLDOWN = 1 * 60 * 1000;
-const TRAINER_SPRITE_PAGE_SIZE = 12;
-const TRAINER_SPRITES = {
-    default: ['unknown', 'red', 'blue', 'ethan', 'lyra', 'brendan', 'may', 'lucas', 'dawn', 'hilbert', 'hilda', 'nate', 'rosa', 'calem', 'serena', 'elio', 'selene', 'victor', 'gloria'],
-    gen1: ['acetrainer-gen1', 'agatha-gen1', 'beauty-gen1', 'biker-gen1', 'birdkeeper-gen1', 'blackbelt-gen1', 'blaine-gen1', 'blue-gen1', 'brock-gen1', 'bruno-gen1', 'bugcatcher-gen1', 'erika-gen1', 'giovanni-gen1', 'hiker-gen1', 'juggler-gen1', 'koga-gen1', 'lass-gen1', 'lance-gen1', 'lorelei-gen1', 'ltsurge-gen1', 'misty-gen1', 'psychic-gen1', 'sabrina-gen1', 'scientist-gen1', 'swimmer-gen1', 'youngster-gen1'],
-    gen2: ['acetrainer-gen2', 'beauty-gen2', 'boarder-gen2', 'bugcatcher-gen2', 'bugsy-gen2', 'camper-gen2', 'chuck-gen2', 'clair-gen2', 'ethan-gen2', 'gentleman-gen2', 'hiker-gen2', 'karen-gen2', 'kimonogirl-gen2', 'kris-gen2', 'lance-gen2', 'lyra', 'pokefan-gen2', 'psychic-gen2', 'sailor-gen2', 'silver', 'will', 'youngster-gen2'],
-    gen3: ['anabel-gen3', 'archie-gen3', 'brendan', 'acetrainer-gen3', 'drake-gen3', 'flannery', 'glacia', 'juggler-gen3', 'lucy-gen3', 'maxie-gen3', 'may-gen3', 'norman', 'phoebe-gen3', 'shelly-gen3', 'steven-gen3', 'tate', 'wallace', 'winona', 'wally'],
-    gen4: ['acetrainer-gen4', 'barry', 'candice', 'cynthia', 'dawn', 'flint', 'gardenia', 'jupiter', 'lucas', 'lucian', 'mars', 'maylene', 'roark', 'saturn', 'volkner', 'acetrainer-gen4dp'],
-    gen5: ['alder', 'burgh', 'caitlin', 'cheren', 'clay', 'ghetsis', 'hilbert', 'hilda', 'hugh', 'iris', 'marshal', 'n', 'nate', 'rosa', 'roxie', 'shauntal', 'skyla', 'elesa'],
-    gen6: ['alain', 'calem', 'diantha', 'grant', 'malva', 'olympia', 'sycamore', 'serena', 'shauna', 'trevor', 'tierno', 'valerie', 'wulfric', 'lysandre', 'korrina'],
-    gen7: ['acerola', 'elio', 'gladion', 'guzma', 'hau', 'ilima', 'kahili', 'kukui', 'lillie', 'lusamine', 'mallow', 'mina', 'olivia', 'selene', 'sophocles', 'pokemonbreederf-gen7'],
-    gen8: ['bea', 'bede', 'gloria', 'hop', 'leon', 'marnie', 'nessa', 'oleana', 'piers', 'raihan', 'rose', 'sonia', 'victor', 'allister', 'melony'],
-    gen9: ['artist-gen9', 'backpacker-gen9', 'beauty-gen9', 'blackbelt-gen9', 'bodybuilder-gen9', 'bodybuilderf-gen9', 'cabbie-gen9', 'cook-gen9', 'delinquent-gen9', 'delinquentf-gen9', 'dragontamer-gen9', 'hiker-gen9', 'janitor-gen9', 'musician-gen9', 'officeworker-gen9', 'officeworkerf-gen9', 'pokemaniac-gen9', 'scientist-gen9', 'waiter-gen9', 'waitress-gen9', 'worker-gen9'],
-    masters: ['lillie-masters4', 'marnie-masters4', 'perrin-masters', 'poppy-masters', 'red-masters4', 'rei-masters', 'rika-masters', 'rosa-masters4', 'silver-masters2', 'skyla-masters3', 'sonia-masters2', 'steven-masters5', 'tricia-masters', 'trinnia-masters', 'trista-masters', 'willem', 'phoebe-masters', 'scottie-masters'],
-};
+const TRAINER_SPRITE_PAGE_SIZE = 24;
+const TRAINER_SPRITE_CATEGORIES = [
+    'default', 'gen1', 'gen2', 'gen3', 'gen4', 'gen5', 'gen6', 'gen7', 'gen8', 'gen9',
+    'masters', 'other', 'all',
+];
+
+function buildTrainerSpriteCategories() {
+    let categories = {};
+    TRAINER_SPRITE_CATEGORIES.forEach(category => {
+        categories[category] = new Set(TRAINER_SPRITES[category] || []);
+    });
+
+    Profile.getSyncedTrainerSprites().forEach(sprite => {
+        let generation = /-gen([1-9])[a-z]*$/i.exec(sprite);
+        if (generation) {
+            categories['gen' + generation[1]].add(sprite);
+        } else if (/-masters\d*$/i.test(sprite)) {
+            categories.masters.add(sprite);
+        } else {
+            categories.other.add(sprite);
+        }
+    });
+    Profile.getTrainerSprites().forEach(sprite => categories.all.add(sprite));
+
+    let result = {};
+    TRAINER_SPRITE_CATEGORIES.forEach(category => {
+        result[category] = Array.from(categories[category]);
+    });
+    result.other.sort();
+    result.all.sort();
+    return result;
+}
+
+function sanitizeTrainerSearchQuery(query) {
+    return String(query || '').replace(/[^a-z0-9_-]/gi, '');
+}
+
+function trainerEditorCommand(category, page, query) {
+    let command = 'trainer, ' + category + ', ' + page;
+    if (query) command += ', ' + query;
+    return command;
+}
 
 function isProfileModerator(context, App) {
     let roomData = App.bot && App.bot.rooms && App.bot.rooms[Text.mainRoom(App)];
@@ -40,7 +69,7 @@ function editorButton(botId, command, label) {
         command + '">' + label + '</button>';
 }
 
-function renderProfileEditor(context, App, tab, category, page, canSetCustomAvatar) {
+function renderProfileEditor(context, App, tab, category, page, canSetCustomAvatar, query) {
     let userid = context.byIdent.id;
     let profile = Db('profile').get(userid, { data: { title: {}, music: {} } }) || {};
     let botId = Text.parseUserIdent(App.bot.getBotNick()).id;
@@ -63,29 +92,56 @@ function renderProfileEditor(context, App, tab, category, page, canSetCustomAvat
     html += '</center><hr>';
 
     if (tab === 'trainer') {
-        category = TRAINER_SPRITES[category] ? category : 'default';
-        let sprites = TRAINER_SPRITES[category];
-        let pageCount = Math.ceil(sprites.length / TRAINER_SPRITE_PAGE_SIZE);
+        let categories = buildTrainerSpriteCategories();
+        category = categories[category] ? category : 'default';
+        query = sanitizeTrainerSearchQuery(query);
+        let sprites = query ?
+            categories.all.filter(sprite => sprite.toLowerCase().includes(query.toLowerCase())) :
+            categories[category];
+        let pageCount = Math.max(1, Math.ceil(sprites.length / TRAINER_SPRITE_PAGE_SIZE));
         page = Math.max(0, Math.min(Number.isInteger(page) ? page : 0, pageCount - 1));
         html += '<center>';
-        Object.keys(TRAINER_SPRITES).forEach(group => {
+        TRAINER_SPRITE_CATEGORIES.forEach(group => {
             let label = group === 'default' ? 'Default' :
-                group === 'masters' ? 'Masters' : 'Gen ' + group.slice(3);
-            html += editorButton(botId, 'trainer, ' + group + ', 0', label) + ' ';
+                group === 'masters' ? 'Masters' :
+                    group === 'other' ? 'Other' :
+                        group === 'all' ? 'All' : 'Gen ' + group.slice(3);
+            html += editorButton(botId, trainerEditorCommand(group, 0, query), label) + ' ';
         });
-        html += '</center><br><center>';
+        html += '</center><br>';
+        html += '<form data-submitsend="/msg ' + botId + ', .profileedit ' +
+            trainerEditorCommand(category, 0, '{query}') + '">' +
+            'Search avatar: <input name="query" maxlength="40" value="' + Text.escapeHTML(query) +
+            '"> <button type="submit" class="button">Search</button></form> ' +
+            editorButton(botId, trainerEditorCommand(category, 0, ''), 'Reset');
+        html += '<br><center>';
         let start = page * TRAINER_SPRITE_PAGE_SIZE;
-        sprites.slice(start, start + TRAINER_SPRITE_PAGE_SIZE).forEach(sprite => {
+        let visibleSprites = sprites.slice(start, start + TRAINER_SPRITE_PAGE_SIZE);
+        visibleSprites.forEach(sprite => {
             html += '<form data-submitsend="/msg ' + botId + ', .profileedit set, trainer, ' +
-                Text.escapeHTML(sprite) + '" style="display:inline-block;margin:4px;">' +
+                sprite + ', ' + category + ', ' + page + (query ? ', ' + query : '') +
+                '" style="display:inline-block;margin:4px;">' +
                 '<button type="submit" class="button"><img src="https://play.pokemonshowdown.com/sprites/trainers/' +
                 encodeURIComponent(sprite) + '.png" width="48" height="48" alt="' + Text.escapeHTML(sprite) +
                 '"><br>' + Text.escapeHTML(sprite) + '</button></form>';
         });
+        if (!sprites.length) html += 'No trainer sprites match your search.';
         html += '</center><br><center>';
-        if (page > 0) html += editorButton(botId, 'trainer, ' + category + ', ' + (page - 1), 'Previous') + ' ';
+        if (page > 0) {
+            html += editorButton(botId, trainerEditorCommand(category, 0, query), 'First') + ' ' +
+                editorButton(botId, trainerEditorCommand(category, page - 1, query), 'Previous') + ' ';
+        } else {
+            html += '<button class="button" disabled>First</button> ' +
+                '<button class="button" disabled>Previous</button> ';
+        }
         html += 'Page ' + (page + 1) + ' of ' + pageCount;
-        if (page + 1 < pageCount) html += ' ' + editorButton(botId, 'trainer, ' + category + ', ' + (page + 1), 'Next');
+        if (page + 1 < pageCount) {
+            html += ' ' + editorButton(botId, trainerEditorCommand(category, page + 1, query), 'Next') + ' ' +
+                editorButton(botId, trainerEditorCommand(category, pageCount - 1, query), 'Last');
+        } else {
+            html += ' <button class="button" disabled>Next</button> ' +
+                '<button class="button" disabled>Last</button>';
+        }
         html += ' ' + editorButton(botId, 'clear, trainer', 'Clear / Default') + '</center>';
         if (canSetCustomAvatar) {
             html += '<hr><b>Custom avatar (HTTPS; staff only)</b>' +
@@ -138,8 +194,8 @@ function renderProfileEditor(context, App, tab, category, page, canSetCustomAvat
     return html;
 }
 
-function sendProfileEditor(context, App, tab, category, page, canSetCustomAvatar) {
-    let html = renderProfileEditor(context, App, tab, category, page, canSetCustomAvatar);
+function sendProfileEditor(context, App, tab, category, page, canSetCustomAvatar, query) {
+    let html = renderProfileEditor(context, App, tab, category, page, canSetCustomAvatar, query);
     html = html.replace(/\r?\n/g, '');
     return context.send('/sendhtmlpage ' + context.byIdent.id +
         ', profileeditor, ' + html, Text.mainRoom(App) || 'lobby');
@@ -1302,6 +1358,7 @@ module.exports = {
             let tab = action || 'trainer';
             let category = Text.toId(args[1]) || 'default';
             let page = parseInt(args[2]) || 0;
+            let query = sanitizeTrainerSearchQuery(args.slice(3).join(','));
             let canSetCustomAvatar = isProfileModerator(this, App);
 
             if (action === 'set' || action === 'clear') {
@@ -1344,12 +1401,13 @@ module.exports = {
                         return this.errorReply('No se reconoce la opción que quieres limpiar.');
                     }
                 } else {
-                    let value = args.slice(2).join(',').trim();
+                    let value = (field === 'trainer' ? (args[2] || '') : args.slice(2).join(',')).trim();
                     switch (field) {
                     case 'trainer': {
                         let sprite = value.toLowerCase();
-                        let allSprites = Object.keys(TRAINER_SPRITES).flatMap(group => TRAINER_SPRITES[group]);
-                        if (!allSprites.includes(sprite)) return this.errorReply('No se reconoce ese sprite de entrenador.');
+                        if (!/^[a-z0-9_-]+$/i.test(sprite) || !Profile.getTrainerSprites().includes(sprite)) {
+                            return this.errorReply('No se reconoce ese sprite de entrenador.');
+                        }
                         profile.avatar = sprite;
                         tab = 'trainer';
                         break;
@@ -1413,6 +1471,7 @@ module.exports = {
                 Db('profile').set(this.byIdent.id, profile);
                 category = Text.toId(args[3]) || 'default';
                 page = parseInt(args[4]) || 0;
+                query = sanitizeTrainerSearchQuery(args.slice(5).join(','));
             }
 
             if (!['trainer', 'header', 'table', 'footer', 'format', 'pokemon'].includes(tab)) {
@@ -1422,9 +1481,10 @@ module.exports = {
                 if (tab === 'trainer') {
                     category = Text.toId(args[3]) || 'default';
                     page = parseInt(args[4]) || 0;
+                    query = sanitizeTrainerSearchQuery(args.slice(5).join(','));
                 }
             }
-            return sendProfileEditor(this, App, tab, category, page, canSetCustomAvatar);
+            return sendProfileEditor(this, App, tab, category, page, canSetCustomAvatar, query);
         } catch (err) {
             App.reportCrash(err);
             return this.errorReply('No se pudo abrir o actualizar el editor de perfil. El error fue registrado.');
