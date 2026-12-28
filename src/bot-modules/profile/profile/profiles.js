@@ -214,22 +214,28 @@ exports.setup = function (App) {
         let favoriteFormat = String(profile.favoriteFormat || 'Sin definir').slice(0, 40);
         favoriteFormat = Text.escapeHTML(favoriteFormat);
         let usernameColor = normalizeCardColor(profile.ucolor, color.hashColor(userid));
+        let headerPrimary = normalizeCardColor(profile.headerPrimary, '#0f766e');
+        let headerSecondary = normalizeCardColor(profile.headerSecondary, '#ffffff');
+        let tablePrimary = normalizeCardColor(profile.tablePrimary, '#f0fdfa');
+        let tableSecondary = normalizeCardColor(profile.tableSecondary, '#ccfbf1');
+        let footerColor = normalizeCardColor(profile.footerColor, '#d1fae5');
         let medals = getLeagueMedals(userid);
 
         let html = '<table width="100%" border="1" cellspacing="0" cellpadding="6"><tbody>';
-        html += '<tr><th colspan="3"><strong>Trainer Profile — ' + displayName + '</strong></th></tr>';
-        html += '<tr><td colspan="3" align="center"><font color="' + usernameColor + '"><b>' +
+        html += '<tr bgcolor="' + headerPrimary + '"><th colspan="3"><font color="' +
+            headerSecondary + '"><strong>Trainer Profile</strong></font></th></tr>';
+        html += '<tr bgcolor="' + tablePrimary + '"><td colspan="3" align="center"><font color="' + usernameColor + '"><b>' +
             displayName + '</b></font> (' + rankLabel + ')</td></tr>';
-        html += '<tr><td><b>Puntos anuales:</b> ' + annualPoints + '</td>';
+        html += '<tr bgcolor="' + tablePrimary + '"><td><b>Puntos anuales:</b> ' + annualPoints + '</td>';
         html += '<td><b>Formato favorito:</b> ' + favoriteFormat + '</td>';
         html += '<td align="center"><img src="' + avatar + '" height="92" width="92" alt="Trainer avatar"></td></tr>';
-        html += '<tr><td colspan="3"><table width="100%" border="1" cellspacing="0" cellpadding="6"><tbody>';
+        html += '<tr bgcolor="' + tablePrimary + '"><td colspan="3"><table width="100%" border="1" cellspacing="0" cellpadding="6"><tbody>';
         for (let row = 0; row < 2; row++) {
             html += '<tr>';
             for (let col = 0; col < 3; col++) {
                 let index = row * 3 + col;
                 let pokemon = team[index];
-                html += '<td width="33%" align="center">';
+                html += '<td width="33%" align="center" bgcolor="' + tableSecondary + '">';
                 if (pokemon) {
                     let pokemonId = Text.toId(pokemon);
                     if (pokemonId) html += '<psicon pokemon="' + Text.escapeHTML(pokemonId) + '">';
@@ -240,7 +246,7 @@ exports.setup = function (App) {
             html += '</tr>';
         }
         html += '</tbody></table></td></tr>';
-        html += '<tr><td colspan="3" align="center"><b>Medallas:</b> ' +
+        html += '<tr bgcolor="' + footerColor + '"><td colspan="3" align="center"><b>Medallas:</b> ' +
             (medals.length ? medals.join(' | ') : 'Sin Medallas') + '</td></tr>';
         html += '</tbody></table>';
         return html.replace(/[\r\n]/g, '');
