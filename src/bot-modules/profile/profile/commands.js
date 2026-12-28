@@ -21,11 +21,30 @@ function pColor(user) {
     return '<font color="' + color + '">';
 }
 
-function sendProfileCard(context, App, card) {
-    if (context.isPM) {
-        context.send('/pminfobox ' + context.byIdent.id + ',' + card, Text.mainRoom(App));
-    } else {
-        context.send('/addhtmlbox ' + card, context.room);
+function sendProfileCard(context, App) {
+    try {
+        let target = Text.toId(context.arg.trim()) || context.byIdent.id;
+        if (target.length > 18) {
+            context.errorReply('Los nombres de usuario no pueden exceder los 18 caracteres.');
+            return false;
+        }
+        let targetUser = App.userdata.getLastSeen(target);
+        let username = targetUser && targetUser.name ? targetUser.name : target;
+        let room = context.isPM ? Text.mainRoom(App) : context.room;
+        let card = Profile.renderProfileCard(target, {
+            name: username,
+            room: context.isPM ? Text.mainRoom(App) : context.room,
+        });
+        if (context.isPM) {
+            context.send('/pminfobox ' + context.byIdent.id + ',' + card, room);
+        } else {
+            context.send('/addhtmlbox ' + card, room);
+        }
+        return true;
+    } catch (err) {
+        App.reportCrash(err);
+        context.errorReply('No se pudo mostrar el perfil. El error fue registrado.');
+        return false;
     }
 }
 
@@ -1113,26 +1132,24 @@ module.exports = {
     },
 
     profile: function (App) {
-        let target = Text.toId(this.arg.trim()) || this.byIdent.id;
-        if (target.length > 18) return this.errorReply('Los nombres de usuario no pueden exceder los 18 caracteres.');
-        let targetUser = App.userdata.getLastSeen(target);
-        let username = targetUser && targetUser.name ? targetUser.name : target;
-        let card = Profile.renderProfileCard(target, { name: username });
-        sendProfileCard(this, App, card);
+        sendProfileCard(this, App);
     },
 
     profileinfo: function (App) {
-        let timer = Db('cooldown').get(this.byIdent.id, {});
-        if (Date.now() - timer.profileinfo < COOLDOWN) return this.errorReply('Solo puedes usar este comando una vez cada minuto.');
-        if (!this.can('profile', this.room)) return this.replyAccessDenied('profile');
-        let target = Text.toId(this.arg.trim()) || this.byIdent.id;
-        if (target.length > 18) return this.errorReply('Los nombres de usuario no pueden exceder los 18 caracteres.');
-        let targetUser = App.userdata.getLastSeen(target);
-        let username = targetUser && targetUser.name ? targetUser.name : target;
-        let card = Profile.renderProfileCard(target, { name: username });
-        timer.profileinfo = Date.now();
-        Db('cooldown').set(this.byIdent.id, timer);
-        sendProfileCard(this, App, card);
+        try {
+            let timer = Db('cooldown').get(this.byIdent.id, {});
+            if (Date.now() - timer.profileinfo < COOLDOWN) {
+                return this.errorReply('Solo puedes usar este comando una vez cada minuto.');
+            }
+            let room = this.isPM ? Text.mainRoom(App) : this.room;
+            if (!this.can('profile', room)) return this.replyAccessDenied('profile');
+            if (!sendProfileCard(this, App)) return;
+            timer.profileinfo = Date.now();
+            Db('cooldown').set(this.byIdent.id, timer);
+        } catch (err) {
+            App.reportCrash(err);
+            this.errorReply('No se pudo mostrar el perfil. El error fue registrado.');
+        }
     },
 
     profilehelp: function (App) {
