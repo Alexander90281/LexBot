@@ -353,7 +353,7 @@ exports.setup = function (App) {
                     encodeURIComponent(profile.avatar) + '.png';
             }
         }
-        avatar = safeImageUrl(avatar) ||
+        let safeAvatarUrl = safeImageUrl(avatar) ||
             'https://play.pokemonshowdown.com/sprites/trainers/unknown.png';
 
         let room = options.room || Text.mainRoom(App);
@@ -374,7 +374,7 @@ exports.setup = function (App) {
         if (!team.length && profile.pokemon) team = [profile.pokemon];
         let favoriteFormat = String(profile.favoriteFormat || 'Sin definir').slice(0, 40);
         favoriteFormat = Text.escapeHTML(favoriteFormat);
-        let usernameColor = normalizeCardColor(profile.ucolor, color.hashColor(userid));
+        let nameHashColor = color.hashColor(userid);
         let headerPrimary = normalizeCardColor(profile.headerPrimary, '#0f766e');
         let headerSecondary = normalizeCardColor(profile.headerSecondary, '#ffffff');
         let tablePrimary = normalizeCardColor(profile.tablePrimary, '#f0fdfa');
@@ -389,35 +389,35 @@ exports.setup = function (App) {
             medal.leagueName + ': ' + medal.medalName).join(' | ');
         if (!medalsHtml) medalsHtml = 'Sin Medallas';
 
-        let html = '<center><div style="width:500px;max-width:100%;border-radius:10px;overflow:hidden;border:2px solid ' +
+        let html = '<center><div style="width:460px;max-width:100%;border-radius:8px;overflow:hidden;border:1px solid ' +
             headerPrimary + ';text-align:left;font-family:Verdana,sans-serif;">';
         html += '<table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:none;"><tbody>';
-        html += '<tr><td colspan="2" bgcolor="' + headerPrimary + '" style="background-color:' + headerPrimary +
-            ';color:' + headerSecondary + ';padding:8px 12px;text-align:center;border:none;font-size:1.05em;"><font color="' +
+        html += '<tr><td colspan="3" bgcolor="' + headerPrimary + '" style="background-color:' + headerPrimary +
+            ';color:' + headerSecondary + ';padding:4px 10px;text-align:center;border:none;font-size:0.9em;line-height:1.2;"><font color="' +
             headerSecondary + '"><b>Trainer Profile — ' + displayName + '</b></font></td></tr>';
         html += '<tr bgcolor="' + tablePrimary + '" style="background-color:' + tablePrimary +
             ';background-image:linear-gradient(90deg, ' + tablePrimary + ', ' + tableSecondary + ');border:none;">';
-        html += '<td width="52%" valign="top" style="padding:10px 8px 10px 14px;border:none;color:' +
-            contrast.bodyText + ';"><font color="' + usernameColor + '" size="4"><b>' + displayName +
+        html += '<td width="64" align="center" valign="middle" style="padding:6px 4px 6px 8px;border:none;">';
+        html += '<img src="' + safeAvatarUrl +
+            '" width="56" height="56" alt="Trainer avatar" style="display:block;border:none;"></td>';
+        html += '<td valign="middle" style="padding:6px 6px;border:none;color:' + contrast.bodyText +
+            ';font-size:0.82em;line-height:1.35;"><font color="' + nameHashColor + '"><b>' + displayName +
             '</b></font> <font size="1" color="' + contrast.bodyText + '">(' + rankLabel + ')</font>';
-        html += '<br><font size="2" color="' + contrast.bodyText + '"><b>Puntos anuales:</b> ' + annualPoints + '</font>';
-        html += '<br><font size="2" color="' + contrast.bodyText + '"><b>Formato favorito:</b> ' + favoriteFormat + '</font>';
-        html += '<div style="margin-top:8px;"><img src="' + avatar +
-            '" width="72" height="72" alt="Trainer avatar" style="display:block;border:none;"></div></td>';
-        html += '<td width="48%" valign="middle" align="center" style="padding:10px 14px 10px 8px;border:none;">';
+        html += '<br><b>Puntos anuales:</b> ' + annualPoints;
+        html += '<br><b>Formato:</b> ' + favoriteFormat + '</td>';
+        html += '<td width="126" align="center" valign="middle" style="padding:6px 8px 6px 4px;border:none;">';
         html += '<div style="border:1px solid ' + contrast.gridBorder +
-            ';border-radius:8px;overflow:hidden;background-color:' + contrast.gridTint + ';">';
-        html += '<table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:none;"><tbody>';
+            ';border-radius:6px;overflow:hidden;background-color:' + contrast.gridTint + ';">';
+        html += '<table width="114" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:none;"><tbody>';
         for (let row = 0; row < 2; row++) {
             html += '<tr>';
             for (let col = 0; col < 3; col++) {
                 let index = row * 3 + col;
                 let pokemon = team[index];
-                let width = col === 2 ? '34%' : '33%';
                 let cellStyle = '';
                 if (col < 2) cellStyle += 'border-right:1px solid ' + contrast.gridBorder + ';';
                 if (row === 0) cellStyle += 'border-bottom:1px solid ' + contrast.gridBorder + ';';
-                html += '<td width="' + width + '" height="52" align="center" valign="middle" style="' +
+                html += '<td width="38" height="32" align="center" valign="middle" style="' +
                     cellStyle + '">';
                 let hasPokemonIcon = false;
                 if (pokemon) {
@@ -433,8 +433,8 @@ exports.setup = function (App) {
             html += '</tr>';
         }
         html += '</tbody></table></div></td></tr>';
-        html += '<tr><td colspan="2" bgcolor="' + footerColor + '" style="background-color:' + footerColor +
-            ';color:' + footerSecondary + ';padding:7px 12px;border:none;text-align:center;font-size:0.88em;"><font color="' +
+        html += '<tr><td colspan="3" bgcolor="' + footerColor + '" style="background-color:' + footerColor +
+            ';color:' + footerSecondary + ';padding:3px 10px;border:none;text-align:center;font-size:0.78em;line-height:1.2;"><font color="' +
             footerSecondary + '"><b>Medallas:</b> ' + medalsHtml + '</font></td></tr>';
         html += '</tbody></table></div></center>';
         return html.replace(/[\r\n]/g, '');
