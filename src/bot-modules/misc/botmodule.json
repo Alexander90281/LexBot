@@ -17,6 +17,9 @@
     "randpoke": {
       "group": "voice"
     },
+    "wikipedia": {
+      "group": "voice"
+    },
     "showpaste": {
       "group": "voice"
     },
@@ -27,7 +30,8 @@
   "langfiles": [
     "./commands/fun.translations",
     "./commands/randomanswer.translations",
-    "./commands/regdate.translations"
+    "./commands/regdate.translations",
+    "./commands/wiki.translations"
   ],
   "description": "Misc Commands Plugins"
 }
