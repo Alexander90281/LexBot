@@ -21,6 +21,14 @@ function pColor(user) {
     return '<font color="' + color + '">';
 }
 
+function sendProfileCard(context, App, card) {
+    if (context.isPM) {
+        context.send('/pminfobox ' + context.byIdent.id + ',' + card, Text.mainRoom(App));
+    } else {
+        context.send('/addhtmlbox ' + card, context.room);
+    }
+}
+
 function showBadges(user) {
     if (Db('userBadges').has(Text.toId(user))) {
         let badges = Db('userBadges').get(Text.toId(user));
@@ -1105,13 +1113,12 @@ module.exports = {
     },
 
     profile: function (App) {
-        if (!this.isPM) return this.pmReply('Este comando solo funciona desde el mensaje privado de ' + Text.parseUserIdent(App.bot.getBotNick()).name + '.');
         let target = Text.toId(this.arg.trim()) || this.byIdent.id;
         if (target.length > 18) return this.errorReply('Los nombres de usuario no pueden exceder los 18 caracteres.');
         let targetUser = App.userdata.getLastSeen(target);
         let username = targetUser && targetUser.name ? targetUser.name : target;
         let card = Profile.renderProfileCard(target, { name: username });
-        this.send('/pminfobox ' + this.byIdent.id + ',' + card, Text.mainRoom(App));
+        sendProfileCard(this, App, card);
     },
 
     profileinfo: function (App) {
@@ -1125,11 +1132,7 @@ module.exports = {
         let card = Profile.renderProfileCard(target, { name: username });
         timer.profileinfo = Date.now();
         Db('cooldown').set(this.byIdent.id, timer);
-        if (this.isPM) {
-            this.send('/pminfobox ' + this.byIdent.id + ',' + card, Text.mainRoom(App));
-        } else {
-            this.send('/addhtmlbox ' + card, this.room);
-        }
+        sendProfileCard(this, App, card);
     },
 
     profilehelp: function (App) {

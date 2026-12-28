@@ -44,7 +44,7 @@ function normalizeCardColor(value, fallback) {
 function safeImageUrl(value) {
     if (typeof value !== 'string') return '';
     value = value.trim();
-    if (/^https?:\/\/[^"'<>]+$/i.test(value)) return Text.escapeHTML(value);
+    if (/^https:\/\/[^"'<>\s]+$/i.test(value)) return Text.escapeHTML(value);
     return '';
 }
 
@@ -174,7 +174,8 @@ exports.setup = function (App) {
                     encodeURIComponent(profile.avatar) + '.png';
             }
         }
-        avatar = safeImageUrl(avatar);
+        avatar = safeImageUrl(avatar) ||
+            'https://play.pokemonshowdown.com/sprites/trainers/unknown.png';
 
         let room = App.bot && App.bot.rooms && App.bot.rooms[Text.mainRoom(App)];
         let rank = exports.userSymbol ? exports.userSymbol(userid, room) : '';
