@@ -51,17 +51,22 @@ exports.card = function (target) {
     let logo = imageUrl(clan.logo);
     let count = Object.keys(clan.members).length;
     let wars = Number(clan.wins) + Number(clan.draws) + Number(clan.losses);
-    return ('<div class="fichaclan" style="border-radius:8px;overflow:hidden;background:linear-gradient(120deg, ' +
-        colors.primary + ', ' + colors.secondary + ');color:' + colors.text + '">' +
-        '<div style="padding:3px 8px;background:rgba(127,127,127,0.12)"><b>' + esc(clan.compname || clan.name) +
-        ' [' + esc(clan.name) + ']</b></div><div style="display:flex;align-items:center;gap:8px;padding:4px 8px">' +
-        (logo ? '<img src="' + esc(logo) + '" width="54" height="54" style="width:54px;height:54px;object-fit:contain">' : '') +
-        '<div style="font-size:11.5px;line-height:1.2">' + esc(clan.rating) + ' Pr. · ' + count +
+    return ('<table cellspacing="0" cellpadding="0" width="100%" style="max-width:480px;border-collapse:collapse;">' +
+        '<tr bgcolor="' + colors.primary + '" style="background-color:' + colors.primary + ';">' +
+        '<td colspan="2" style="padding:3px 8px;border:none;"><font color="' + colors.text + '"><b>' +
+        esc(clan.compname || clan.name) + ' [' + esc(clan.name) + ']</b></font></td></tr>' +
+        '<tr bgcolor="' + colors.primary + '" style="background-color:' + colors.primary +
+        ';background-image:linear-gradient(90deg, ' + colors.primary + ', ' + colors.secondary + ');border:none;">' +
+        '<td width="64" align="center" valign="middle" style="padding:6px 4px 6px 8px;border:none;">' +
+        (logo ? '<img src="' + esc(logo) + '" width="54" height="54" alt="Clan logo" style="display:block;border:none;">' : '') +
+        '</td><td style="padding:4px 8px;border:none;font-size:11.5px;line-height:1.25;"><font color="' +
+        colors.text + '">' + esc(clan.rating) + ' Pr. · ' + count +
         (count === 1 ? ' miembro' : ' miembros') + '<br>Guerras: ' + esc(wars) + ' · Medallas: ' +
         Object.keys(clan.medals || {}).length + '<br>Récord: ' + esc(clan.wins) + 'V / ' +
-        esc(clan.draws) + 'E / ' + esc(clan.losses) + 'D</div></div>' +
-        '<div style="padding:3px 8px;background:rgba(127,127,127,0.12)"><i>&quot;' +
-        esc(clan.lema) + '&quot;</i></div></div>').replace(/[\r\n]/g, '');
+        esc(clan.draws) + 'E / ' + esc(clan.losses) + 'D</font></td></tr>' +
+        '<tr bgcolor="' + colors.secondary + '" style="background-color:' + colors.secondary + ';">' +
+        '<td colspan="2" style="padding:3px 8px;border:none;"><font color="' + colors.text + '"><i>&quot;' +
+        esc(clan.lema) + '&quot;</i></font></td></tr></table>').replace(/[\r\n]/g, '');
 };
 
 exports.infoBox = function (target) {
