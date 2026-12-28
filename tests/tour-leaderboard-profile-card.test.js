@@ -64,6 +64,8 @@ try {
     JSON.parseNoPrototype = JSON.parse;
     FileSystem.mkdirSync(Path.join(temporaryDirectory, 'tour-tables'));
     const TourLeaderboards = require('../src/bot-modules/tour-leaderboards/main.js');
+    const CustomLeaderboards = require('../src/bot-modules/tour-ldb-custom/main.js');
+    const customCommands = require('../src/bot-modules/tour-ldb-custom/commands.js');
     const Profile = require('../src/bot-modules/profile/profile/profiles.js');
     const profileCommands = require('../src/bot-modules/profile/profile/commands.js');
     const tourCommands = require('../src/bot-modules/tour-leaderboards/commands.js');
@@ -86,7 +88,11 @@ try {
                 tourleaderboards: {
                     testroom: { onlyOfficial: false, winner: 5, finalist: 3, semifinalist: 0, battle: 0 },
                 },
+                tourldbcustom: {
+                    hispano: { name: 'Hispano', room: 'testroom', aliases: 'testroom', winner: 5 },
+                },
             },
+            server: { url: '' },
         },
         dataDir: temporaryDirectory,
         dam: {
@@ -101,6 +107,14 @@ try {
             getRoomTitle: room => room,
         },
         modules: { profile: { system: { templates: { profile: Profile } } } },
+        multilang: {
+            mlt: (file, language, key) => {
+                assert.strictEqual(language, 'spanish');
+                return { 28: 'Puntuaciones en torneos', user: 'Usuario', 19: 'Puntos',
+                    20: 'Torneos ganados', 21: 'Finalista', 22: 'Semi-Finalista',
+                    extra: 'Puntos extra', 31: 'Último reinicio' }[key];
+            },
+        },
         userdata: { getLastSeen: user => ({ name: user }) },
         reportCrash: err => { throw err; },
         log: message => logs.push(message),
@@ -125,6 +139,27 @@ try {
     Profile.setup(App);
     tour = TourLeaderboards.setup(App);
     App.modules.tourleaderboards = { system: tour };
+    const custom = CustomLeaderboards.setup(App);
+    App.modules.tourldbcustom = { system: custom };
+    custom.data.hispano = { winner: ['Winner', 2, 1, 0, 3, 0] };
+    const labels = { 28: 'Puntuaciones en torneos', user: 'Usuario', 19: 'Puntos',
+        20: 'Torneos ganados', 21: 'Finalista', 22: 'Semi-Finalista',
+        extra: 'Puntos extra', 31: 'Último reinicio' };
+    let customCommandHtml = '';
+    bot.rooms.testroom.users.bot = 'allowed';
+    customCommands.tourldbcustom.call({
+        args: ['top100', 'hispano'], room: 'testroom',
+        setLangFile: () => {}, getRoomType: () => 'chat', can: () => true,
+        mlt: key => labels[key], send: message => { customCommandHtml = message; },
+    }, App);
+    bot.rooms.testroom.users.bot = '*';
+    App.config.modules.tourldbcustom.other = { name: 'Other', room: 'differentroom', aliases: 'missingroom' };
+    custom.data.other = { wrong: ['Wrong', 1, 0, 0, 0, 0] };
+    assert.strictEqual(custom.makeRoomChatTableHTML('missingroom'), '');
+    App.config.modules.tourldbcustom.auto = { name: 'Auto', room: 'autoroom', automated: true, winner: 5 };
+    custom.data.auto = { auto: ['AutoWinner', 1, 0, 0, 0, 0] };
+    assert(custom.makeRoomChatTableHTML('autoroom').includes('Auto | Puntuaciones en torneos'));
+    delete App.config.modules.tourldbcustom.auto;
     tourCommands.annualpointsadd.call({
         arg: 'Winner, 7, testroom',
         cmd: 'annualpointsadd',
@@ -164,13 +199,20 @@ try {
     assert(winnerMessage.message.includes('Trainer Profile — winner'));
     assert(winnerMessage.message.includes('<b>Puntos anuales:</b> 12'));
     assert(winnerMessage.message.includes('<b>Tier Favorita:</b>'));
-    assert(winnerMessage.message.includes('Victorias</th>'));
+    assert(winnerMessage.message.includes(customCommandHtml.slice('/addhtmlbox '.length)));
+    assert(winnerMessage.message.includes('Hispano | Puntuaciones en torneos'));
+    assert(winnerMessage.message.includes('<th>#</th><th>Usuario</th><th>Puntos</th><th>Torneos ganados</th>' +
+        '<th>Finalista</th><th>Semi-Finalista</th><th>Puntos extra</th>'));
+    assert(winnerMessage.message.includes('<td><b>Winner</b></td><td>13</td><td>2</td><td>1</td><td>0</td><td>3</td>'));
+    assert(!winnerMessage.message.includes('Victorias</th>'));
     assert(!winnerMessage.message.includes('\n'));
     assert.strictEqual(sentMessages.length, 1);
     assert.strictEqual(tour.getTotalAnnualPoints('winner'), 12);
     assert.strictEqual(tour.getTotalAnnualPoints('runner'), 2);
     assert(Profile.renderProfileCard('winner').includes('<b>Puntos anuales:</b> 12'));
     assert(winnerMessage.message.includes('Formato:</strong> Gen 9 OU'));
+    assert(winnerMessage.message.includes('<p style="margin: 2px 0; line-height: 1.25;"><strong>Formato:'));
+    assert(winnerMessage.message.includes('<p style="margin: 2px 0; line-height: 1.25;">¡Felicidades Winner'));
     assert(!winnerMessage.message.includes('Perfil del ganador no disponible.'));
 
     const sentCount = sentMessages.length;
@@ -260,8 +302,11 @@ try {
         assert(messages[0].message.startsWith('/adduhtml tour-result-' + room + ', '));
         assert(messages[0].message.includes('¡Felicidades ' + participants[0] + ' por haber ganado el torneo!'));
         assert(messages[0].message.includes('Trainer Profile — ' + toId(participants[0])));
-        assert(messages[0].message.includes(room === 'unconfigured' || room === 'nohtml' ?
-            'Top 5 anual ' : 'Victorias</th>'));
+        assert(messages[0].message.includes('Top 5 anual '));
+        if (room === 'smallroom') {
+            assert(messages[0].message.includes('<p style="margin: 2px 0; line-height: 1.25;">Este torneo fue de menos de 5 jugadores, no contará para el leaderboard.</p>' +
+                '<p style="margin: 2px 0; line-height: 1.25;">¡Felicidades smallroomplayer0 por haber ganado el torneo!</p></div>'));
+        }
         assert(!tour.data[room]);
         const after = sentMessages.length;
         bot.emit('line', room, '', ['tournament', 'end', JSON.stringify(data)], false);
@@ -294,7 +339,7 @@ try {
     assert(dqMessages[0].message.startsWith('/adduhtml tour-result-smallroom, '));
     assert(dqMessages[0].message.includes('¡Felicidades DqWinner por haber ganado el torneo!'));
     assert(dqMessages[0].message.includes('Trainer Profile — dqwinner'));
-    assert(dqMessages[0].message.includes('Victorias</th>'));
+    assert(dqMessages[0].message.includes('Top 5 anual '));
     assert(!/[\r\n]/.test(dqMessages[0].message));
     assert.strictEqual(tour.getTotalAnnualPoints('dqwinner'), 0);
     const profile = App.modules.profile;
@@ -357,6 +402,15 @@ try {
     tour.parseTourResults('unconfigured', { generator: 'unknown', results: [['UnknownBracket']] });
     assert(sentMessages[sentMessages.length - 1].message.includes('¡Felicidades UnknownBracket por haber ganado el torneo!'));
     assert(sentMessages[sentMessages.length - 1].message.includes('Top 5 anual '));
+    const savedCustomData = custom.data.hispano;
+    delete custom.data.hispano;
+    tour.parseTourResults('testroom', { generator: 'unknown', results: [['NoCustomData']] });
+    assert(sentMessages[sentMessages.length - 1].message.includes('Top 5 anual '));
+    custom.data.hispano = savedCustomData;
+    delete App.modules.tourldbcustom;
+    tour.parseTourResults('testroom', { generator: 'unknown', results: [['NoCustomModule']] });
+    assert(sentMessages[sentMessages.length - 1].message.includes('Top 5 anual '));
+    App.modules.tourldbcustom = { system: custom };
 
     tourCommands.annualpointsadd.call({
         arg: 'Winner, 4, testroom',
@@ -456,6 +510,33 @@ try {
     bot.emit('line', 'testroom', '', ['tournament', 'end', JSON.stringify({ results: [['Winner']] })], false);
     assert.strictEqual(sentMessages.slice(beforeUnprivilegedTour).filter(entry =>
         entry.message.startsWith('/adduhtml tour-result-testroom, ')).length, 1);
+
+    FileSystem.mkdirSync(Path.join(temporaryDirectory, 'tour-tables-custom'));
+    const integrationBot = new EventEmitter();
+    integrationBot.formats = bot.formats;
+    const integrationMessages = [];
+    integrationBot.sendTo = (room, message) => integrationMessages.push({ room, message });
+    const integrationApp = Object.assign({}, App, {
+        bot: integrationBot,
+        modules: { profile: App.modules.profile },
+        config: {
+            server: { url: '' },
+            modules: {
+                tourleaderboards: {},
+                tourldbcustom: { hispano: { name: 'Hispano', room: 'live', automated: true, silent: true, winner: 5 } },
+            },
+        },
+    });
+    integrationApp.modules.tourldbcustom = { system: CustomLeaderboards.setup(integrationApp) };
+    integrationApp.modules.tourleaderboards = { system: TourLeaderboards.setup(integrationApp) };
+    const livePlayers = ['LiveWinner', 'LiveRunner', 'LiveThird'];
+    integrationBot.emit('line', 'live', '', ['tournament', 'end', JSON.stringify({
+        format: 'gen9ou', generator: 'roundrobin',
+        bracketData: { tableHeaders: { cols: livePlayers }, scores: [2, 1, 0] },
+        results: [['LiveWinner'], ['LiveRunner'], []],
+    })], false);
+    assert.strictEqual(integrationMessages.length, 1);
+    assert(integrationMessages[0].message.includes('<td><b>LiveWinner</b></td><td>5</td><td>1</td>'));
 
     console.log('Tour payout and winner profile card assertions passed.');
 } finally {

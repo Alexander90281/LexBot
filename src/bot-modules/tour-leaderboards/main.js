@@ -456,7 +456,7 @@ exports.setup = function (App) {
 			let monthlyEligible = canScoreMonthly && config && (!config.onlyOfficial || this.isOfficial[room]) &&
 				format && format.name && !tooSmall;
 			let header = `<div align="center" style="padding:5px; overflow: hidden;" class="infobox-limited">`;
-			header += `<p><h2>Resultados del Torneo</h2><h4 style="font-weight: normal;"><strong style="font-weight: bold;">Formato:</strong> ${Text.escapeHTML(tier)}</h4></p>`;
+			header += `<h2>Resultados del Torneo</h2><p style="margin: 2px 0; line-height: 1.25;"><strong>Formato:</strong> ${Text.escapeHTML(tier)}</p>`;
 			if (monthlyEligible) {
 				if (!this.data[room]) this.data[room] = Object.create(null);
 				for (let i = 0; i < results.players.length; i++) {
@@ -488,13 +488,12 @@ exports.setup = function (App) {
 				}
 				this.db.write();
 				this.generateTable(room);
-				header += `<p><strong style="font-weight: bold; color: green;">+${config.winner}</strong> puntos para <strong style="font-weight: bold;">${Text.escapeHTML(results.winner || "-")}</strong></p>`;
-				header += `<p><strong style="font-weight: bold; color: green;">+${config.finalist}</strong> puntos para <strong style="font-weight: bold;">${Text.escapeHTML(results.finalist || "-")}</strong></p>`;
-				header += `<p><strong style="font-weight: bold; color: blue;">+${config.semifinalist}</strong> punto para el resto de semi-finalistas</p>`;
+				header += `<p style="margin: 2px 0; line-height: 1.25;"><strong style="font-weight: bold; color: green;">+${config.winner}</strong> puntos para <strong style="font-weight: bold;">${Text.escapeHTML(results.winner || "-")}</strong></p>`;
+				header += `<p style="margin: 2px 0; line-height: 1.25;"><strong style="font-weight: bold; color: green;">+${config.finalist}</strong> puntos para <strong style="font-weight: bold;">${Text.escapeHTML(results.finalist || "-")}</strong></p>`;
+				header += `<p style="margin: 2px 0; line-height: 1.25;"><strong style="font-weight: bold; color: blue;">+${config.semifinalist}</strong> punto para el resto de semi-finalistas</p>`;
 			} else if (config && canScoreMonthly && tooSmall && (!config.onlyOfficial || this.isOfficial[room])) {
-				header += `<p>Este torneo fue de menos de ${MIN_PLAYERS_FOR_OFFICIAL_TOUR} jugadores, no contará para el leaderboard.</p>`;
+				header += `<p style="margin: 2px 0; line-height: 1.25;">Este torneo fue de menos de ${MIN_PLAYERS_FOR_OFFICIAL_TOUR} jugadores, no contará para el leaderboard.</p>`;
 			}
-			header += '</div>';
 			let winner = data.results && data.results[0] && data.results[0][0];
 			if (!winner) {
 				App.log('Skipped tournament result announcement in ' + room + ': no winner.');
@@ -511,8 +510,10 @@ exports.setup = function (App) {
 				App.log('Tournament winner profile card is empty or profile module is unavailable in ' + room + '.');
 				winnerCard = '<p>Perfil del ganador no disponible.</p>';
 			}
-			let table = config ? this.generateTableCom(room) : this.generateAnnualTop5();
-			let html = header + '<p>¡Felicidades ' + Text.escapeHTML(winner) + ' por haber ganado el torneo!</p>' +
+			let custom = App.modules.tourldbcustom && App.modules.tourldbcustom.system;
+			let table = custom && typeof custom.makeRoomChatTableHTML === 'function' ? custom.makeRoomChatTableHTML(room) : '';
+			if (!table) table = this.generateAnnualTop5();
+			let html = header + '<p style="margin: 2px 0; line-height: 1.25;">¡Felicidades ' + Text.escapeHTML(winner) + ' por haber ganado el torneo!</p></div>' +
 				winnerCard + '<div align="center" style="padding:5px;" class="infobox-limited">' + table + '</div>';
 			if (!App.bot || typeof App.bot.sendTo !== 'function') {
 				App.log('Skipped tournament result announcement in ' + room + ': App.bot.sendTo is unavailable.');

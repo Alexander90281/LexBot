@@ -207,6 +207,54 @@ exports.setup = function (App) {
 			return res;
 		}
 
+		makeChatTableHTML(leaderboardsId, maxTableLength, mlt) {
+			let config = App.config.modules.tourldbcustom[leaderboardsId];
+			if (!config) return "";
+			let top = this.getTop(leaderboardsId);
+			if (!top) return "";
+			let html = '';
+			if (config.customTitle) {
+				html += '<h3 style="text-align:center;">' + Text.escapeHTML(config.customTitle) + '</h3>';
+			} else {
+				html += '<h3 style="text-align:center;">' + Text.escapeHTML(config.name || leaderboardsId) + " | " + Text.escapeHTML(mlt(28)) + '</h3>';
+			}
+			if (config.description) {
+				html += '<p style="text-align:center;">' + Chat.parseMessage(Text.escapeHTML(config.description)) + '</p>';
+			}
+			html += '<div style="overflow: auto; height: 120px; width: 100%;">';
+			html += '<table border="1" cellspacing="0" cellpadding="3" style="min-width:100%;"><tr><th>#</th>';
+			for (let key of ["user", 19, 20, 21, 22, "extra"]) {
+				html += '<th>' + Text.escapeHTML(mlt(key)) + '</th>';
+			}
+			html += '</tr>';
+			for (let i = 0; i < maxTableLength && i < top.length; i++) {
+				html += '<tr><td style="text-align:center;"><b>' + (i + 1) + '</b></td>';
+				html += '<td><b>' + Text.escapeHTML(top[i][0]) + '</b></td>';
+				html += '<td>' + Text.escapeHTML(top[i][6] + "") + '</td>';
+				for (let column of [1, 2, 3, 4]) html += '<td>' + top[i][column] + '</td>';
+				html += '</tr>';
+			}
+			html += '</table>';
+			html += '<p>' + Text.escapeHTML(mlt(31)) + ': ' + Text.escapeHTML(config.cleanPoint || "-") + '</p>';
+			let server = App.config.server.url;
+			if (server) {
+				let fullTablelink = server + (server.endsWith('/') ? '' : '/') + 'tourtablecustom/' + leaderboardsId + '/get';
+				html += '<p>' + Text.escapeHTML(mlt(32)) + ': <a href="' + fullTablelink + '">' + fullTablelink + '</a></p>';
+			}
+			return html + '</div>';
+		}
+
+		makeRoomChatTableHTML(room) {
+			let configs = App.config.modules.tourldbcustom;
+			let alias = this.findAlias(Text.toId(room));
+			let available = id => configs[id] && configs[id].room === room && this.data[id];
+			let tableId = available(alias) ? alias :
+				Object.keys(configs).find(id => available(id) && configs[id].automated) ||
+				Object.keys(configs).find(available);
+			if (!tableId) return "";
+			return this.makeChatTableHTML(tableId, 100, key => App.multilang.mlt(Lang_File, 'spanish', key));
+		}
+
 		makeTableHTML(leaderboardsId) {
 			let config = App.config.modules.tourldbcustom[leaderboardsId];
 			if (!config) return "";

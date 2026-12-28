@@ -611,69 +611,7 @@ module.exports = {
 
 					if (this.getRoomType(this.room) === 'chat' && botCanHtml(this.room, App) && this.can('ldbcustomrank', this.room)) {
 						// Send html table in chat
-						let html = '';
-
-						if (Config[leaderboardsId].customTitle) {
-							html += '<h3 style="text-align:center;">' + Text.escapeHTML(Config[leaderboardsId].customTitle) + '</h3>';
-						} else {
-							html += '<h3 style="text-align:center;">' + Text.escapeHTML(Config[leaderboardsId].name || leaderboardsId) + " | " + Text.escapeHTML(this.mlt(28)) + '</h3>';
-						}
-
-						if (Config[leaderboardsId].description) {
-							html += '<p style="text-align:center;">' + Chat.parseMessage(Text.escapeHTML(Config[leaderboardsId].description)) + '</p>';
-						}
-
-						html += '<div style="overflow: auto; height: 120px; width: 100%;">';
-
-						html += '<table border="1" cellspacing="0" cellpadding="3" style="min-width:100%;">';
-
-						html += '<tr>';
-						html += '<th>#</th>';
-						html += '<th>' + Text.escapeHTML(this.mlt("user")) + '</th>';
-						html += '<th>' + Text.escapeHTML(this.mlt(19)) + '</th>';
-						html += '<th>' + Text.escapeHTML(this.mlt(20)) + '</th>';
-						html += '<th>' + Text.escapeHTML(this.mlt(21)) + '</th>';
-						html += '<th>' + Text.escapeHTML(this.mlt(22)) + '</th>';
-						html += '<th>' + Text.escapeHTML(this.mlt("extra")) + '</th>';
-						html += '</tr>';
-
-						for (let i = 0; i < maxTableLength && i < top.length; i++) {
-							html += '<tr>';
-
-							html += '<td style="text-align:center;"><b>' + (i + 1) + '</b></td>';
-
-							html += '<td><b>' + Text.escapeHTML(top[i][0]) + '</b></td>';
-
-							html += '<td>' + Text.escapeHTML(top[i][6] + "") + '</td>';
-
-							html += '<td>' + top[i][1] + '</td>';
-
-							html += '<td>' + top[i][2] + '</td>';
-
-							html += '<td>' + top[i][3] + '</td>';
-
-							html += '<td>' + top[i][4] + '</td>';
-
-							html += '</tr>';
-						}
-
-						html += '</table>';
-
-						html += '<p>' + Text.escapeHTML(this.mlt(31)) + ': ' + Text.escapeHTML(Config[leaderboardsId].cleanPoint || "-") + '</p>';
-
-						if (server) {
-							let fullTablelink;
-							if (server.charAt(server.length - 1) === '/') {
-								fullTablelink = App.config.server.url + 'tourtablecustom/' + leaderboardsId + '/get';
-							} else {
-								fullTablelink = App.config.server.url + '/tourtablecustom/' + leaderboardsId + '/get';
-							}
-
-							html += '<p>' + Text.escapeHTML(this.mlt(32)) + ': <a href="' + fullTablelink + '">' + fullTablelink + '</a></p>';
-						}
-
-						html += '</div>';
-
+						let html = Mod.makeChatTableHTML(leaderboardsId, maxTableLength, key => this.mlt(key));
 						this.send("/addhtmlbox " + html, this.room);
 					} else {
 						// Send text message
