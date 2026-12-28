@@ -16,6 +16,7 @@ const Pastie = Tools('pastie');
 const Text = Tools('text');
 const Chat = Tools('chat');
 const LineSplitter = Tools('line-splitter');
+const canSendTournamentHtml = require('./main.js').botCanHtml;
 
 const Lang_File = Path.resolve(__dirname, 'commands.translations');
 
@@ -587,7 +588,7 @@ module.exports = {
 		} catch (err) {
 			return this.errorReply(err.message);
 		}
-		if (this.getRoomType(this.room) === 'chat' && botCanHtml(this.room, App)) {
+		if (this.getRoomType(this.room) === 'chat' && canSendTournamentHtml(this.room, App)) {
 			let html = '<div class="infobox"><b>Top 5 anual ' + year + '</b>';
 			html += '<table><tr><th>Puesto</th><th>Usuario</th><th>Puntos</th></tr>';
 			for (const entry of ranking) {
