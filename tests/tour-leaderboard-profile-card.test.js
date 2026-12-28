@@ -100,7 +100,7 @@ try {
             equalOrHigherGroup: ident => ident.group === 'allowed',
             getRoomTitle: room => room,
         },
-        modules: { profile: { system: Profile } },
+        modules: { profile: { system: { templates: { profile: Profile } } } },
         userdata: { getLastSeen: user => ({ name: user }) },
         reportCrash: err => { throw err; },
         log: message => logs.push(message),
@@ -170,7 +170,8 @@ try {
     assert.strictEqual(tour.getTotalAnnualPoints('winner'), 12);
     assert.strictEqual(tour.getTotalAnnualPoints('runner'), 2);
     assert(Profile.renderProfileCard('winner').includes('<b>Puntos anuales:</b> 12'));
-    assert(sentMessages.some(entry => entry.message.includes('Tier Favorita:</strong> Gen 9 OU')));
+    assert(winnerMessage.message.includes('Formato:</strong> Gen 9 OU'));
+    assert(!winnerMessage.message.includes('Perfil del ganador no disponible.'));
 
     const sentCount = sentMessages.length;
     tour.parseTourResults('testroom', completedData);
@@ -297,18 +298,40 @@ try {
     assert(!/[\r\n]/.test(dqMessages[0].message));
     assert.strictEqual(tour.getTotalAnnualPoints('dqwinner'), 0);
     const profile = App.modules.profile;
+    const originalRender = Profile.renderProfileCard;
+    let nestedCalls = 0;
+    profile.system.templates.profile = {
+        renderProfileCard(user, options) {
+            nestedCalls++;
+            assert.strictEqual(user, 'NestedWinner');
+            assert.deepStrictEqual(options, { name: 'NestedWinner', room: 'smallroom' });
+            return '\r\n' + originalRender(user, options) + '\n';
+        },
+    };
+    profile.system.renderProfileCard = () => { throw new Error('Nested renderer should take precedence'); };
+    tour.parseTourResults('smallroom', { generator: 'unknown', results: [['NestedWinner']] });
+    assert.strictEqual(nestedCalls, 1);
+    assert(sentMessages[sentMessages.length - 1].message.includes('Trainer Profile — nestedwinner'));
+    assert(!/[\r\n]/.test(sentMessages[sentMessages.length - 1].message));
+    assert(!sentMessages[sentMessages.length - 1].message.includes('Perfil del ganador no disponible.'));
+
+    App.modules.profile = { system: Profile };
+    tour.parseTourResults('smallroom', { generator: 'unknown', results: [['DirectWinner']] });
+    assert(sentMessages[sentMessages.length - 1].message.includes('Trainer Profile — directwinner'));
+
     delete App.modules.profile;
+    const logsBeforeFallback = logs.length;
     tour.parseTourResults('smallroom', {
         format: 'gen9ou',
         generator: 'roundrobin',
         bracketData: { tableHeaders: { cols: ['NoProfile'] }, scores: [0] },
         results: [['NoProfile'], [], []],
     });
-    assert(logs.some(message => message.includes('smallroom') && message.includes('profile module is unavailable')));
-    assert(sentMessages[sentMessages.length - 1].message.includes('Perfil del ganador no disponible.'));
+    assert(sentMessages[sentMessages.length - 1].message.includes('Trainer Profile — noprofile'));
+    assert(!sentMessages[sentMessages.length - 1].message.includes('Perfil del ganador no disponible.'));
+    assert(!logs.slice(logsBeforeFallback).some(message => message.includes('profile card is empty')));
     App.modules.profile = profile;
-    const originalRender = profile.system.renderProfileCard;
-    profile.system.renderProfileCard = () => '';
+    profile.system.templates.profile = { renderProfileCard: () => '\r\n' };
     tour.parseTourResults('smallroom', {
         generator: 'roundrobin',
         bracketData: { tableHeaders: { cols: ['EmptyCard'] }, scores: [0] },
@@ -316,7 +339,16 @@ try {
     });
     assert(logs.some(message => message.includes('smallroom') && message.includes('profile card is empty')));
     assert(sentMessages[sentMessages.length - 1].message.includes('Perfil del ganador no disponible.'));
-    profile.system.renderProfileCard = originalRender;
+    profile.system.templates.profile = Profile;
+    delete profile.system.renderProfileCard;
+
+    delete App.modules.profile;
+    delete Profile.renderProfileCard;
+    tour.parseTourResults('smallroom', { generator: 'unknown', results: [['UnavailableCard']] });
+    assert(logs.some(message => message.includes('smallroom') && message.includes('profile module is unavailable')));
+    assert(sentMessages[sentMessages.length - 1].message.includes('Perfil del ganador no disponible.'));
+    Profile.renderProfileCard = originalRender;
+    App.modules.profile = profile;
     const savedSendTo = bot.sendTo;
     delete bot.sendTo;
     tour.parseTourResults('smallroom', { generator: 'unknown', results: [['NoSender']] });
