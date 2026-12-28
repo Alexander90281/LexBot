@@ -168,6 +168,37 @@ function safeImageUrl(value) {
         .replace(/>/g, '&gt;');
 }
 
+function getCardContrastColors(value) {
+    let namedColorLuminance = {
+        white: 255, black: 0, silver: 192, gray: 128, grey: 128, red: 76,
+        maroon: 48, yellow: 226, olive: 142, lime: 215, green: 75, aqua: 178,
+        cyan: 178, teal: 94, blue: 29, navy: 15, fuchsia: 105, magenta: 105,
+        purple: 60, orange: 173, pink: 192, brown: 86, gold: 179, indigo: 75,
+        violet: 130, turquoise: 179, emerald: 136, beige: 231, ivory: 255, tan: 210,
+    };
+    let luminance = namedColorLuminance[value.toLowerCase()];
+    if (luminance === undefined) luminance = 255;
+    let match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value);
+    if (match) {
+        let hex = match[1];
+        if (hex.length === 3) hex = hex.replace(/(.)/g, '$1$1');
+        let red = parseInt(hex.slice(0, 2), 16);
+        let green = parseInt(hex.slice(2, 4), 16);
+        let blue = parseInt(hex.slice(4, 6), 16);
+        luminance = (red * 299 + green * 587 + blue * 114) / 1000;
+    }
+
+    return luminance < 128 ? {
+        bodyText: '#f8fafc',
+        gridBorder: 'rgba(255,255,255,0.45)',
+        gridTint: 'rgba(255,255,255,0.12)',
+    } : {
+        bodyText: '#111827',
+        gridBorder: 'rgba(0,0,0,0.22)',
+        gridTint: 'rgba(0,0,0,0.06)',
+    };
+}
+
 exports.setup = function (App) {
     if (!trainerSpriteSyncInterval) {
         syncTrainerSpriteCatalog(App);
@@ -291,7 +322,11 @@ exports.setup = function (App) {
                 if (!earned[medalId] || !medalData[medalId]) continue;
                 let leagueName = league.name || leagueId;
                 let medalName = medalData[medalId].name || medalId;
-                medals.push(Text.escapeHTML(leagueName) + ': ' + Text.escapeHTML(medalName));
+                medals.push({
+                    leagueName: Text.escapeHTML(leagueName),
+                    medalName: Text.escapeHTML(medalName),
+                    image: safeImageUrl(medalData[medalId].image),
+                });
             }
         }
         return medals;
@@ -347,36 +382,61 @@ exports.setup = function (App) {
         let footerColor = normalizeCardColor(profile.footerColor, '#d1fae5');
         let footerSecondary = normalizeCardColor(profile.footerSecondary, '#000000');
         let medals = getLeagueMedals(userid);
+        let contrast = getCardContrastColors(tablePrimary);
+        let medalsHtml = medals.map(medal => medal.image ?
+            '<img src="' + medal.image + '" width="20" height="20" alt="' + medal.medalName +
+                '" title="' + medal.leagueName + ': ' + medal.medalName + '">' :
+            medal.leagueName + ': ' + medal.medalName).join(' | ');
+        if (!medalsHtml) medalsHtml = 'Sin Medallas';
 
-        let html = '<table width="100%" border="1" cellspacing="0" cellpadding="6"><tbody>';
-        html += '<tr bgcolor="' + headerPrimary + '"><th colspan="3"><font color="' +
-            headerSecondary + '"><strong>Trainer Profile</strong></font></th></tr>';
-        html += '<tr bgcolor="' + tablePrimary + '"><td colspan="3" align="center"><font color="' + usernameColor + '"><b>' +
-            displayName + '</b></font> (' + rankLabel + ')</td></tr>';
-        html += '<tr bgcolor="' + tablePrimary + '"><td><b>Puntos anuales:</b> ' + annualPoints + '</td>';
-        html += '<td><b>Formato favorito:</b> ' + favoriteFormat + '</td>';
-        html += '<td align="center"><img src="' + avatar + '" height="92" width="92" alt="Trainer avatar"></td></tr>';
-        html += '<tr bgcolor="' + tablePrimary + '"><td colspan="3"><table width="100%" border="1" cellspacing="0" cellpadding="6"><tbody>';
+        let html = '<center><div style="width:500px;max-width:100%;border-radius:10px;overflow:hidden;border:2px solid ' +
+            headerPrimary + ';text-align:left;font-family:Verdana,sans-serif;">';
+        html += '<table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:none;"><tbody>';
+        html += '<tr><td colspan="2" bgcolor="' + headerPrimary + '" style="background-color:' + headerPrimary +
+            ';color:' + headerSecondary + ';padding:8px 12px;text-align:center;border:none;font-size:1.05em;"><font color="' +
+            headerSecondary + '"><b>Trainer Profile — ' + displayName + '</b></font></td></tr>';
+        html += '<tr bgcolor="' + tablePrimary + '" style="background-color:' + tablePrimary +
+            ';background-image:linear-gradient(90deg, ' + tablePrimary + ', ' + tableSecondary + ');border:none;">';
+        html += '<td width="52%" valign="top" style="padding:10px 8px 10px 14px;border:none;color:' +
+            contrast.bodyText + ';"><font color="' + usernameColor + '" size="4"><b>' + displayName +
+            '</b></font> <font size="1" color="' + contrast.bodyText + '">(' + rankLabel + ')</font>';
+        html += '<br><font size="2" color="' + contrast.bodyText + '"><b>Puntos anuales:</b> ' + annualPoints + '</font>';
+        html += '<br><font size="2" color="' + contrast.bodyText + '"><b>Formato favorito:</b> ' + favoriteFormat + '</font>';
+        html += '<div style="margin-top:8px;"><img src="' + avatar +
+            '" width="72" height="72" alt="Trainer avatar" style="display:block;border:none;"></div></td>';
+        html += '<td width="48%" valign="middle" align="center" style="padding:10px 14px 10px 8px;border:none;">';
+        html += '<div style="border:1px solid ' + contrast.gridBorder +
+            ';border-radius:8px;overflow:hidden;background-color:' + contrast.gridTint + ';">';
+        html += '<table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:none;"><tbody>';
         for (let row = 0; row < 2; row++) {
             html += '<tr>';
             for (let col = 0; col < 3; col++) {
                 let index = row * 3 + col;
                 let pokemon = team[index];
-                html += '<td width="33%" align="center" bgcolor="' + tableSecondary + '">';
+                let width = col === 2 ? '34%' : '33%';
+                let cellStyle = '';
+                if (col < 2) cellStyle += 'border-right:1px solid ' + contrast.gridBorder + ';';
+                if (row === 0) cellStyle += 'border-bottom:1px solid ' + contrast.gridBorder + ';';
+                html += '<td width="' + width + '" height="52" align="center" valign="middle" style="' +
+                    cellStyle + '">';
+                let hasPokemonIcon = false;
                 if (pokemon) {
                     let pokemonId = Text.toId(pokemon);
-                    if (pokemonId) html += '<psicon pokemon="' + Text.escapeHTML(pokemonId) + '">';
+                    if (pokemonId) {
+                        html += '<psicon pokemon="' + Text.escapeHTML(pokemonId) + '">';
+                        hasPokemonIcon = true;
+                    }
                 }
-                html += '&nbsp;';
+                if (!hasPokemonIcon) html += '&nbsp;';
                 html += '</td>';
             }
             html += '</tr>';
         }
-        html += '</tbody></table></td></tr>';
-        html += '<tr bgcolor="' + footerColor + '"><td colspan="3" align="center"><font color="' +
-            footerSecondary + '"><b>Medallas:</b> ' +
-            (medals.length ? medals.join(' | ') : 'Sin Medallas') + '</font></td></tr>';
-        html += '</tbody></table>';
+        html += '</tbody></table></div></td></tr>';
+        html += '<tr><td colspan="2" bgcolor="' + footerColor + '" style="background-color:' + footerColor +
+            ';color:' + footerSecondary + ';padding:7px 12px;border:none;text-align:center;font-size:0.88em;"><font color="' +
+            footerSecondary + '"><b>Medallas:</b> ' + medalsHtml + '</font></td></tr>';
+        html += '</tbody></table></div></center>';
         return html.replace(/[\r\n]/g, '');
     };
 };
