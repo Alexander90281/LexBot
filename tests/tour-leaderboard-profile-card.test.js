@@ -536,7 +536,53 @@ try {
         results: [['LiveWinner'], ['LiveRunner'], []],
     })], false);
     assert.strictEqual(integrationMessages.length, 1);
-    assert(integrationMessages[0].message.includes('<td><b>LiveWinner</b></td><td>5</td><td>1</td>'));
+    assert(integrationMessages[0].message.includes('<td><b>LiveWinner</b></td><td>1</td><td>1</td>'));
+
+    const customSystem = integrationApp.modules.tourldbcustom.system;
+    integrationApp.config.modules.tourldbcustom.hispano.finalist = 3;
+    integrationApp.config.modules.tourldbcustom.hispano.semifinalist = 1;
+    const smallBracket = {
+        generator: 'elimination',
+        results: [['CapWinner']],
+        bracketData: { rootNode: {
+            team: 'CapWinner', children: [
+                { team: 'CapWinner', children: [{ team: 'CapWinner' }, { team: 'CapSemi1' }] },
+                { team: 'CapRunner', children: [{ team: 'CapRunner' }, { team: 'CapSemi2' }] },
+            ],
+        } },
+    };
+    const smallResults = customSystem.applyTourResults('hispano', smallBracket);
+    for (const [player, points] of [['CapWinner', 1], ['CapRunner', 0], ['CapSemi1', 0], ['CapSemi2', 0]]) {
+        assert.strictEqual(customSystem.getUserPoints('hispano', player).points, points);
+        assert.strictEqual(customSystem.getTop('hispano').find(entry => toId(entry[0]) === toId(player))[6], points);
+    }
+    assert.strictEqual(customSystem.getUserPoints('hispano', 'CapWinner').wins, 1);
+    assert.strictEqual(customSystem.getUserPoints('hispano', 'CapRunner').finals, 1);
+    assert.strictEqual(customSystem.getUserPoints('hispano', 'CapSemi1').semis, 1);
+    integrationApp.config.language = { rooms: {}, default: 'spanish' };
+    customSystem.sendResultsTable('live', 'hispano', smallResults);
+    assert(integrationMessages[integrationMessages.length - 1].message.includes('<b>+1</b>'));
+    assert(!integrationMessages[integrationMessages.length - 1].message.includes('<b>+3</b>'));
+
+    const largeBracket = JSON.parse(JSON.stringify(smallBracket));
+    largeBracket.bracketData.rootNode.children[0].children[1].children = [
+        { team: 'CapSemi1' }, { team: 'Disqualified', state: 'finished' }, {},
+    ];
+    customSystem.applyTourResults('hispano', largeBracket);
+    for (const [player, points] of [['CapWinner', 6], ['CapRunner', 3], ['CapSemi1', 1], ['CapSemi2', 1]]) {
+        assert.strictEqual(customSystem.getUserPoints('hispano', player).points, points);
+    }
+    customSystem.applyTourResults('hispano', smallBracket, true);
+    for (const [player, points] of [['CapWinner', 5], ['CapRunner', 3], ['CapSemi1', 1], ['CapSemi2', 1]]) {
+        assert.strictEqual(customSystem.getUserPoints('hispano', player).points, points);
+    }
+    customSystem.applyTourResults('hispano', smallBracket);
+    integrationApp.config.modules.tourldbcustom.hispano.winner = 7;
+    integrationApp.config.modules.tourldbcustom.hispano.finalist = 4;
+    integrationApp.config.modules.tourldbcustom.hispano.semifinalist = 2;
+    for (const [player, points] of [['CapWinner', 8], ['CapRunner', 4], ['CapSemi1', 2], ['CapSemi2', 2]]) {
+        assert.strictEqual(customSystem.getUserPoints('hispano', player).points, points);
+    }
 
     for (const customFirst of [true, false]) {
         const eventBot = new EventEmitter();
@@ -597,6 +643,24 @@ try {
         assert.strictEqual(eventCustom.data.hispano.eventwinner[1], 1);
         assert.strictEqual(eventTour.getAnnualPoints('hispano', 'EventWinner'), annualBefore + 3);
 
+        const smallEventPlayers = ['SmallWinner', 'SmallRunner', 'SmallSemi', 'SmallFourth'];
+        const smallEvent = {
+            format: 'gen9ou', generator: 'roundrobin',
+            bracketData: { tableHeaders: { cols: smallEventPlayers }, scores: [3, 2, 1, 0] },
+            results: [['SmallWinner'], ['SmallRunner'], ['SmallSemi']],
+        };
+        eventBot.emit('line', 'hispano', '', ['tournament', 'create'], false);
+        const smallAnnualBefore = eventTour.getAnnualPoints('hispano', 'SmallWinner');
+        eventBot.emit('line', 'hispano', '', ['tournament', 'end', JSON.stringify(smallEvent)], false);
+        const smallMessage = messages[messages.length - 1].message;
+        assert(smallMessage.includes('Resultados del Torneo'));
+        assert(smallMessage.includes('Trainer Profile — smallwinner'));
+        assert(smallMessage.includes('Hispano | Puntuaciones en torneos'));
+        assert(smallMessage.includes('<td><b>SmallWinner</b></td><td>1</td><td>1</td>'));
+        assert.strictEqual(eventCustom.getUserPoints('hispano', 'SmallRunner').points, 0);
+        assert.strictEqual(eventCustom.getUserPoints('hispano', 'SmallSemi').points, 0);
+        assert.strictEqual(eventTour.getAnnualPoints('hispano', 'SmallWinner'), smallAnnualBefore);
+
         eventBot.emit('line', 'elsewhere', '', ['tournament', 'end', JSON.stringify(eventData)], false);
         assert.strictEqual(messages.filter(entry => entry.room === 'elsewhere').length, 2);
         assert.strictEqual(eventCustom.data.elsewhere.eventwinner[1], 1);
@@ -605,7 +669,7 @@ try {
         eventApp.config.modules.tourldbcustom.hispano.automated = false;
         eventBot.emit('line', 'hispano', '', ['tournament', 'create'], false);
         eventBot.emit('line', 'hispano', '', ['tournament', 'end', JSON.stringify(eventData)], false);
-        assert.strictEqual(messages.filter(entry => entry.room === 'hispano').length, 2);
+        assert.strictEqual(messages.filter(entry => entry.room === 'hispano').length, 3);
         assert.strictEqual(eventCustom.data.hispano.eventwinner[1], 1);
         assert.strictEqual(eventTour.data.hispano.eventwinner[1], 1);
     }

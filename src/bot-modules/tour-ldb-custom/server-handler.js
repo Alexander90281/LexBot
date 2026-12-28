@@ -139,6 +139,9 @@ exports.setup = function (App) {
 						parseInt(userData[3]) || 0,
 						parseInt(userData[4]) || 0,
 						parseInt(userData[5]) || 0,
+						parseInt(userData[6]) || 0,
+						parseInt(userData[7]) || 0,
+						parseInt(userData[8]) || 0,
 					];
 				}
 				App.modules.tourldbcustom.system.db.write();
