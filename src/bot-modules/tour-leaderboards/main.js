@@ -31,8 +31,11 @@ function botCanHtml(room, App) {
 	let roomData = App.bot && App.bot.rooms && App.bot.rooms[roomid];
 	let botid = Text.toId(App.bot.getBotNick());
 	let rank = roomData && roomData.users && roomData.users[botid];
-	return !!rank && App.parser.equalOrHigherGroup({ group: rank }, 'bot');
+	return !rank || ['*', '@', '#', '&', '~'].includes(rank) ||
+		App.parser.equalOrHigherGroup({ group: rank }, 'bot');
 }
+
+exports.botCanHtml = botCanHtml;
 
 function toDecimalFormat(num) {
 	num = Math.floor(num * 100) / 100;
@@ -306,7 +309,7 @@ exports.setup = function (App) {
 			let finalists = Array.isArray(results.finalist) ? results.finalist : [results.finalist];
 			let winnerIds = new Set(winners.map(Text.toId).filter(Boolean));
 			let finalistIds = new Set(finalists.map(Text.toId).filter(userid => userid && !winnerIds.has(userid)));
-			if (!winnerIds.size || !finalistIds.size) return;
+			if (!winnerIds.size) return;
 			for (let userid of winnerIds) {
 				this.addAnnualPoints(userid, payout.winner, undefined, room);
 			}
@@ -430,9 +433,11 @@ exports.setup = function (App) {
 			this.completedTours[room] = data;
 			this.awardAnnualTourPoints(room, results, participantCount);
 			let winner = Array.isArray(results.winner) ? results.winner[0] : results.winner;
-			if (winner && botCanHtml(room, App)) {
+			if (winner) {
 				let profile = App.modules.profile && App.modules.profile.system;
-				if (profile && typeof profile.renderProfileCard === 'function') {
+				if (!botCanHtml(room, App)) {
+					App.log('Cannot send tournament winner profile in ' + room + ': HTML is not permitted.');
+				} else if (profile && typeof profile.renderProfileCard === 'function') {
 					let winnerCard = profile.renderProfileCard(winner, { name: winner, room: room });
 					winnerCard = winnerCard.replace(/[\r\n]/g, '');
 					App.bot.sendTo(room, '/adduhtml tour-winner-' + Text.toRoomid(room) + ', ' + winnerCard);
