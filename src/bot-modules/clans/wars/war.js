@@ -100,6 +100,7 @@ exports.setup = function (App) {
             authA: wars[roomId].authA,
             authB: wars[roomId].authB,
             matchups: wars[roomId].matchups,
+            matchupOrder: wars[roomId].matchupOrder,
             byes: wars[roomId].byes,
             teamWithByes: wars[roomId].teamWithByes,
             teamAMembers: wars[roomId].teamAMembers,
@@ -108,6 +109,10 @@ exports.setup = function (App) {
             size: wars[roomId].size,
             type: wars[roomId].type,
             tourRound: wars[roomId].tourRound,
+            roomType: wars[roomId].roomType,
+            room: wars[roomId].room,
+            host: wars[roomId].host,
+            tierOrder: wars[roomId].tierOrder,
             customTour: wars[roomId].custom,
         };
         return data;
@@ -193,6 +198,7 @@ exports.setup = function (App) {
     exports.newTeamTour = function (room, type, format, size, teamA, teamB, location, authA, authB) {
         let roomId = Text.toId(room);
         wars[roomId] = {
+            room: room,
             teamA: teamA,
             teamB: teamB,
             authA: authA,
@@ -263,13 +269,14 @@ exports.setup = function (App) {
     exports.regParticipants = function (room, user, source) {
         let roomId = Text.toId(room);
         let userId = Text.toId(user);
-        let params = source.split(',');
+        let params = source.split(',').map(value => value.trim().replace(/^[\s"',]+|[\s"',]+$/g, ''));
         if (!wars[roomId]) return 'No había ninguna guerra en esta sala.';
         if (wars[roomId].tourRound !== 0) return 'La guerra ya ha empezado. No se pueden registrar alieaciones.';
         if (wars[roomId].type !== 'lineups') return 'Esta guerra no es por alineaciones.';
         let lineup = {};
+        let order = [];
         let oldLineup = {};
-        if (params.length < (wars[roomId].size + 1)) return 'Debes especificar la alineación completa.';
+        if (params.length !== (wars[roomId].size + 1)) return 'Debes especificar la alineación completa.';
         let targetUser;
         let targetClan;
         if (Text.toId(user) === Text.toId(wars[roomId].authA)) {
@@ -280,16 +287,25 @@ exports.setup = function (App) {
             oldLineup = wars[roomId].teamAMembers;
             targetClan = Text.toId(wars[roomId].teamB);
         }
+        if (!targetClan) return 'Solo los capitanes designados pueden registrar la alineación.';
+        if (Text.toId(wars[roomId].authA) === Text.toId(wars[roomId].authB)) return 'La guerra debe tener dos capitanes distintos.';
         for (let n = 0; n < wars[roomId].size; ++n) {
+            if (!Text.toId(params[n + 1])) return 'Debes especificar la alineación completa.';
             targetUser = App.userdata.getLastSeen(params[n + 1]);
             if (!targetUser || targetUser === null) return Text.toId(params[n + 1]) + ' no existe o no está disponible. Todos los usuarios de la alineacón deben estarlo.';
             if ((targetUser.name).includes('>') || (targetUser.name).includes('<')) return 'No puedes registrar a un usuario con <> en su nombre.';
             if (oldLineup[Text.toId(targetUser.name)] || lineup[Text.toId(targetUser.name)]) return Text.toId(params[n + 1]) + ' ya estaba en otro equipo o lo has escrito 2 veces.';
             if (!clans.findClanFromMember(targetUser.name) || Text.toId(clans.findClanFromMember(targetUser.name)) !== targetClan) return Text.toId(params[n + 1]) + ' no pertenece al clan.';
             lineup[Text.toId(targetUser.name)] = 1;
+            order.push(Text.toId(targetUser.name));
         }
-        if (userId === Text.toId(wars[roomId].authA)) wars[roomId].teamAMembers = lineup;
-        if (userId === Text.toId(wars[roomId].authB)) wars[roomId].teamBMembers = lineup;
+        if (userId === Text.toId(wars[roomId].authA)) {
+            wars[roomId].teamAMembers = lineup;
+            wars[roomId].lineupAOrder = order;
+        } else {
+            wars[roomId].teamBMembers = lineup;
+            wars[roomId].lineupBOrder = order;
+        }
         return null;
     };
 
@@ -312,6 +328,7 @@ exports.setup = function (App) {
         let roomId = Text.toId(room);
         if (!wars[roomId]) return 'No había ninguna guerra en esta sala.';
         if (wars[roomId].type !== 'lineups') return 'Esta guerra no es por alineaciones.';
+        if (!Text.toId(authA) || !Text.toId(authB) || Text.toId(authA) === Text.toId(authB)) return 'Indica dos capitanes distintos.';
         wars[roomId].authA = authA;
         wars[roomId].authB = authB;
         return null;
@@ -343,9 +360,12 @@ exports.setup = function (App) {
         let teamAMembers;
         let teamBMembers;
         if (!wars[roomId]) return null;
+        if (wars[roomId].tourRound !== 0 || exports.getFreePlaces(room) !== 0) return null;
         if (wars[roomId].type === 'lineups') {
-            teamAMembers = exports.getAvailableMembers(wars[roomId].teamAMembers);
-            teamBMembers = exports.getAvailableMembers(wars[roomId].teamBMembers);
+            if (Object.keys(wars[roomId].teamAMembers).length !== wars[roomId].size ||
+                Object.keys(wars[roomId].teamBMembers).length !== wars[roomId].size) return null;
+            teamAMembers = wars[roomId].lineupAOrder || exports.getAvailableMembers(wars[roomId].teamAMembers);
+            teamBMembers = wars[roomId].lineupBOrder || exports.getAvailableMembers(wars[roomId].teamBMembers);
         } else {
             teamAMembers = randomize(exports.getAvailableMembers(wars[roomId].teamAMembers));
             teamBMembers = randomize(exports.getAvailableMembers(wars[roomId].teamBMembers));
@@ -354,8 +374,10 @@ exports.setup = function (App) {
         let matchups = {};
         for (let m = 0; m < memberCount; ++m) {
             matchups[Text.toId(teamAMembers[m])] = { from: teamAMembers[m], to: teamBMembers[m], battleLink: '', result: 0 };
+            if (wars[roomId].tierOrder && wars[roomId].tierOrder[m]) matchups[Text.toId(teamAMembers[m])].tier = wars[roomId].tierOrder[m];
         }
         wars[roomId].matchups = matchups;
+        wars[roomId].matchupOrder = teamAMembers.slice(0, memberCount).map(Text.toId);
         wars[roomId].tourRound = 1;
         exports.writeWarData();
         return true;
@@ -401,6 +423,7 @@ exports.setup = function (App) {
             if (avaliableMembersA.length < avaliableMembersB.length) byes[Text.toId(avaliableMembersB[m])] = 1;
         }
         wars[roomId].matchups = matchups;
+        delete wars[roomId].matchupOrder;
         wars[roomId].byes = byes;
         ++wars[roomId].tourRound;
         let disp = exports.viewTourStatus(roomId);
@@ -449,6 +472,7 @@ exports.setup = function (App) {
             let matchups = {};
             matchups[Text.toId(wars[roomId].authA)] = { from: wars[roomId].authA, to: wars[roomId].authB, battleLink: '', result: 0 };
             wars[roomId].matchups = matchups;
+            delete wars[roomId].matchupOrder;
             wars[roomId].teamAMembers = {};
             wars[roomId].teamAMembers[Text.toId(wars[roomId].authA)] = 1;
             wars[roomId].teamBMembers = {};

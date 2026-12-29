@@ -116,13 +116,16 @@ function page(App, d, message, error) {
         if (d.war && wars.getTourData(d.war)) {
             let w = wars.getTourData(d.war);
             html += button('← Volver a guerras', 'tab, active') + wars.viewTourStatus(d.war);
+            html += button('Mostrar en sala (.war)', 'show, ' + Text.toId(d.war));
             html += button('Cancelar guerra', 'cancel, ' + Text.toId(d.war));
             if (w.type === 'lineups' && !w.tourRound) {
                 html += '<p>En la sala de la guerra, asigna capitanes con <code>.war auth, capitán 1, capitán 2</code> si es necesario. ' +
-                    'Cada capitán registra su alineación con <code>.war reg, jugador 1, jugador 2, ...</code>; ' +
-                    'después el staff usa <code>.war start</code>.</p>';
+                    'Cada capitán registra su alineación en privado desde Mi clan o con <code>.war reg, jugador 1, jugador 2, ...</code>. ' +
+                    'La guerra comienza automáticamente cuando ambas estén registradas.</p>' +
+                    '<p>' + esc(w.teamA) + ': ' + (Object.keys(w.teamAMembers).length ? 'Registrada (oculta)' : 'Pendiente') +
+                    ' · ' + esc(w.teamB) + ': ' + (Object.keys(w.teamBMembers).length ? 'Registrada (oculta)' : 'Pendiente') + '</p>';
             }
-            for (let match of Object.values(w.matchups)) {
+            for (let match of Object.values(w.type === 'lineups' && !w.tourRound ? {} : w.matchups)) {
                 if (w.type === 'lineups' && Text.toId(w.format) === 'multitier') {
                     html += '<div>' + esc(match.from + ' vs ' + match.to) + ' ' +
                         form('tier, ' + Text.toId(d.war) + ', ' + match.from + ', {tier}',
@@ -196,12 +199,17 @@ function warnew(App) {
             if (d.mode === 'lineups' && d.captainA) {
                 for (let captain of [d.captainA, d.captainB]) {
                     this.sendPM(captain, 'Eres capitán de una guerra en ' + target +
-                        '. Registra tu alineación allí con .war reg, jugador 1, jugador 2, ...');
+                        '. Usa el botón Join o abre .clansplay → Mi clan para registrar tu alineación en privado con .war reg.');
                 }
             }
             d.success = code;
             d.tab = 'active';
             d.war = target;
+        } else if (action === 'show') {
+            check(d.tab === 'active' && d.war && Text.toId(args[0]) === Text.toId(d.war), 'Selecciona una guerra.');
+            check(wars.getTourData(d.war), 'La guerra ya no existe.');
+            warCommand.call(commandContext(App, this, d.war, 'round'), App);
+            message = 'Guerra mostrada en la sala.';
         } else if (action === 'cancel') {
             check(d.tab === 'active' && d.war && Text.toId(args[0]) === Text.toId(d.war), 'Selecciona una guerra.');
             check(wars.getTourData(d.war), 'La guerra ya no existe.');

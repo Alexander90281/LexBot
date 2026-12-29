@@ -459,6 +459,16 @@ assert.ok(run('mod', 'view, ghost').html.includes('Alfa'));
 denied('mod', 'publish, ghost');
 ok('mod', 'add, alf, recruit');
 
+// Four maximum-size wars still fit the private HTML page and each has ordered fields.
+for (let i = 0; i < 4; i++) {
+    wars.newTeamTour('groupchat-hispano-size' + i, 'lineups', 'Multi-Tier', 7, 'alf', 'other', 'groupchat', 'boss', 'other');
+}
+let lineupPage = run('boss').html;
+assert.strictEqual((lineupPage.match(/Registrar alineación<\/button>/g) || []).length, 4);
+assert.strictEqual((lineupPage.match(/name="p[1-7]"/g) || []).length, 28);
+assert.ok(lineupPage.includes('.war reg, groupchat-hispano-size0, {p1}'));
+for (let i = 0; i < 4; i++) wars.endTeamTour('groupchat-hispano-size' + i);
+
 // Unexpected render or send errors are reported to the user
 let crashes = [];
 App.reportCrash = err => crashes.push(err.message);

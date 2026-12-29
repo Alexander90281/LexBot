@@ -26,6 +26,7 @@ function announcement(host, format, size, teamA, teamB, logoA, logoB, groupchat,
     let botNick = Text.toId(options.botNick);
     let warRoom = Text.toRoomid(options.warRoom);
     let token = options.token || '.';
+    let lineups = options.type === 'lineups';
     if (!/^[^\s,|]+$/.test(token)) throw new Error('Invalid war command token');
     let command = '/msgroom ' + botRoom + ', /botmsg ' + botNick + ', ' + token + 'war join, ' + warRoom;
     let button = '<button name="send" value="' + command.replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -48,15 +49,22 @@ function announcement(host, format, size, teamA, teamB, logoA, logoB, groupchat,
         '</td></tr></tbody></table></td></tr><tr><td colspan="3" style="padding:0;"><hr style="border:0;border-top:1px solid #8a96a3;margin:6px 10px;" /></td></tr>' +
         '<tr><td colspan="3" style="padding:0 6px;"><ul style="margin:6px 0 8px 22px;padding:0;text-align:left;font-size:13px;line-height:1.45;color:#111;">' +
         '<li><b>Host:</b> ' + hostHtml + '</li><li><b>Formato:</b> ' + esc(format) +
-        '</li><li><b>Modo:</b> Total</li><li><b>Jugadores:</b> ' + esc(size) + ' vs ' + esc(size) +
-        '</li></ul></td></tr><tr><td colspan="3" style="padding:4px 6px 6px;text-align:center;">' +
-        (groupchat || !botRoom || !botNick || !warRoom ? 'Para participar: <b>.war join</b>' : button) +
+        '</li><li><b>Modo:</b> ' + (lineups ? 'Clásica' : 'Total') + '</li><li><b>Jugadores:</b> ' + esc(size) + ' vs ' + esc(size) +
+        '</li>' + (lineups ? '<li><b>Capitanes:</b> ' + esc(options.authA || '-') + ' y ' + esc(options.authB || '-') + '</li>' : '') +
+        '</ul></td></tr><tr><td colspan="3" style="padding:4px 6px 6px;text-align:center;">' +
+        (groupchat || !botRoom || !botNick || !warRoom ?
+            (lineups ? 'Capitanes: abre .clansplay → Mi clan para registrar tu alineación en privado.' : 'Para participar: <b>.war join</b>') : button) +
         '</td></tr></tbody></table>').replace(/[\r\n]/g, '');
+}
+
+function orderedMatchups(war) {
+    return war.type === 'lineups' && !war.tourRound ? [] :
+        war.matchupOrder ? war.matchupOrder.map(id => (war.matchups || {})[id]).filter(Boolean) : Object.values(war.matchups || {});
 }
 
 function scores(war) {
     let result = { A: 0, B: 0 };
-    for (let matchup of Object.values(war.matchups || {})) {
+    for (let matchup of orderedMatchups(war)) {
         if (matchup.result === 2) result.A++;
         if (matchup.result === 3) result.B++;
     }
@@ -88,9 +96,9 @@ function render(war, final, linkRoom, displayName, plain) {
         html += '<tr><td colspan="4" style="padding:2px 6px;text-align:center;">' +
             esc(war.size) + ' vs ' + esc(war.size) + ' · ' + instructions + '</td></tr>';
     }
-    for (let matchup of Object.values(war.matchups || {})) {
-        let left = player(displayName ? displayName(matchup.from) : matchup.from, matchup.result === 2 ? 'green' : matchup.result === 3 ? 'red' : '');
-        let right = player(displayName ? displayName(matchup.to) : matchup.to, matchup.result === 3 ? 'green' : matchup.result === 2 ? 'red' : '');
+    for (let matchup of orderedMatchups(war)) {
+        let left = player(displayName ? displayName(matchup.from) : matchup.from, matchup.result === 2 ? '#0b5d1e' : matchup.result === 3 ? '#c62828' : '#111');
+        let right = player(displayName ? displayName(matchup.to) : matchup.to, matchup.result === 3 ? '#0b5d1e' : matchup.result === 2 ? '#c62828' : '#111');
         let versus = 'vs';
         if (matchup.result === 1 && /^[a-z0-9-]+$/i.test(matchup.battleLink || '')) {
             versus = '<a href="/' + esc(matchup.battleLink) + '" room="' + esc(matchup.battleLink) +
@@ -98,13 +106,14 @@ function render(war, final, linkRoom, displayName, plain) {
             left = '<a href="/' + esc(matchup.battleLink) + '" class="ilink">' + left + '</a>';
             right = '<a href="/' + esc(matchup.battleLink) + '" class="ilink">' + right + '</a>';
         }
-        html += '<tr><td align="right" style="padding:2px 6px;">' + left +
-            '</td><td align="center" style="padding:2px 6px;">' + versus +
-            '</td><td style="padding:2px 6px;">' + right + '</td><td style="padding:2px 6px;">' +
+        let padding = plain ? '' : ' style="padding:2px 6px;"';
+        html += '<tr><td align="right"' + padding + '>' + left +
+            '</td><td align="center"' + padding + '>' + versus +
+            '</td><td' + padding + '>' + right + '</td><td' + padding + '>' +
             (war.type === 'lineups' ? esc(matchup.tier || matchup.format || (Text.toId(war.format) === 'multitier' ? 'Tier sin asignar' : war.format)) : '') +
             '</td></tr>';
     }
-    for (let bye of Object.keys(war.byes || {})) {
+    for (let bye of Object.keys(war.type === 'lineups' && !war.tourRound ? {} : war.byes || {})) {
         html += '<tr><td colspan="4" style="padding:2px 6px;text-align:center;">' +
             player(displayName ? displayName(bye) : bye, 'green') + ' ha pasado a la siguiente ronda</td></tr>';
     }
