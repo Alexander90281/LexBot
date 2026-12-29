@@ -42,12 +42,12 @@ function isStaff(App, userid) {
 }
 
 function findClanId(userid) {
-    return Object.keys(clanes.clans).find(id => has(clanes.clans[id].members, userid)) || null;
+    return Object.keys(clanes.clans).find(id => has(clanes.clans[id]?.members, userid)) || null;
 }
 
 function roleIn(clanId, userid) {
     let clan = clanes.clans[clanId];
-    if (!has(clan.members, userid)) return -1;
+    if (!has(clan?.members, userid)) return -1;
     if (has(clan.leaders, userid)) return CAPTAIN;
     if (has(clan.oficials, userid)) return clan.oficials[userid] === 2 ? SUB_CAPTAIN : 1;
     return 0;
@@ -62,7 +62,7 @@ function access(App, userid, clanId) {
 
 function getClan(value) {
     let id = Text.toId(value);
-    check(has(clanes.clans, id), 'El clan no existe.');
+    check(has(clanes.clans, id) && clanes.clans[id], 'El clan no existe.');
     return id;
 }
 
@@ -78,7 +78,7 @@ function userName(App, userid) {
 }
 
 function clanLabel(clanId) {
-    return clanes.clans[clanId].compname || clanes.clans[clanId].name;
+    return clanes.clans[clanId]?.compname || clanes.clans[clanId]?.name || clanId;
 }
 
 function checkNotInWar(clanId, userid) {
@@ -151,7 +151,7 @@ const actions = {
         let userid = context.byIdent.id;
         let clanId = getClan(args[0]);
         check(!findClanId(userid), 'Ya perteneces a un clan.');
-        let pending = Object.keys(clanes.clans).find(id => has(clanes.clans[id].requests, userid));
+        let pending = Object.keys(clanes.clans).find(id => has(clanes.clans[id]?.requests, userid));
         check(!pending, pending && 'Ya tienes una solicitud pendiente en ' + clanLabel(pending) + '. Cancélala primero.');
         clanes.clans[clanId].requests[userid] = 1;
         save(App, context);
@@ -405,7 +405,7 @@ function pageLinks(ui, page, count, ...view) {
 
 function renderMembers(App, ui, clanId, perms, page) {
     let clan = clanes.clans[clanId];
-    let members = Object.keys(clan.members).sort((a, b) => roleIn(clanId, b) - roleIn(clanId, a) || a.localeCompare(b));
+    let members = Object.keys(clan.members || {}).sort((a, b) => roleIn(clanId, b) - roleIn(clanId, a) || a.localeCompare(b));
     if (!members.length) return '<i>Sin miembros.</i><br />';
     return members.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map(userid => {
         let role = roleIn(clanId, userid);
@@ -422,9 +422,9 @@ function renderMembers(App, ui, clanId, perms, page) {
 
 function renderManagement(App, ui, clanId, perms, requestedPage) {
     let clan = clanes.clans[clanId];
-    let requests = Object.keys(clan.requests);
-    let invitations = Object.keys(clan.invitations);
-    let count = Math.max(requests.length, invitations.length, Object.keys(clan.members).length);
+    let requests = Object.keys(clan.requests || {});
+    let invitations = Object.keys(clan.invitations || {});
+    let count = Math.max(requests.length, invitations.length, Object.keys(clan.members || {}).length);
     let page = pageIndex(requestedPage, count);
     let range = items => items.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
     let html = '<hr /><b>Gestión de ' + esc(clanLabel(clanId)) + '</b><br />' + boxes.card(clanId) + '<br />';
@@ -457,7 +457,7 @@ function renderPage(App, context, result) {
     let managedId = null;
     if (view === 'manage') {
         let target = result.clanId || ownId;
-        if (target && has(clanes.clans, target) && access(App, userid, target).manage) managedId = target;
+        if (target && has(clanes.clans, target) && clanes.clans[target] && access(App, userid, target).manage) managedId = target;
     }
     if ((view === 'my' && !ownId) || (view === 'clans' && ownId && !staff) ||
         (view === 'create' && !staff) || (view === 'manage' && !managedId) ||
@@ -485,7 +485,7 @@ function renderPage(App, context, result) {
     } else if (view === 'my') {
         html += '<hr /><b>Mi clan</b><br />' + boxes.card(ownId);
         if (access(App, userid, ownId).lead) html += colorEditor(ui, ownId);
-        let count = Object.keys(clanes.clans[ownId].members).length;
+        let count = Object.keys(clanes.clans[ownId].members || {}).length;
         let page = pageIndex(result.page, count);
         html += '<b>Miembros</b><br />' + renderMembers(App, ui, ownId, null, page) +
             pageLinks(ui, page, count, 'my') + ui.button('Abandonar clan', 'leave');
@@ -499,7 +499,8 @@ function renderPage(App, context, result) {
 
 function renderDirectory(App, ui, userid, staff, requestedPage) {
     let html = '';
-    let clanIds = Object.keys(clanes.clans).sort((a, b) => clanes.clans[b].rating - clanes.clans[a].rating);
+    let clanIds = Object.keys(clanes.clans).filter(id => clanes.clans[id])
+        .sort((a, b) => (Number(clanes.clans[b].rating) || 0) - (Number(clanes.clans[a].rating) || 0));
     let pending = clanIds.filter(id => has(clanes.clans[id].requests, userid));
     let page = pageIndex(requestedPage, clanIds.length);
     html += '<hr /><b>Clanes</b><br />';
@@ -507,7 +508,7 @@ function renderDirectory(App, ui, userid, staff, requestedPage) {
     clanIds.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).forEach(id => {
         let clan = clanes.clans[id];
         html += '<b>' + esc(String(clanLabel(id)).slice(0, 80)) + '</b> [' + esc(id) + '] · ' +
-            esc(clan.rating) + ' Pr. · ' + Object.keys(clan.members).length + ' miembros<br />' +
+            esc(clan.rating) + ' Pr. · ' + Object.keys(clan.members || {}).length + ' miembros<br />' +
             '<i>' + esc(String(clan.lema || '').slice(0, 80)) + '</i><br />';
         if (!staff && has(clan.invitations, userid)) {
             html += 'Invitación de <b>' + esc(clanLabel(id)) + '</b> ' +
@@ -526,25 +527,30 @@ function renderDirectory(App, ui, userid, staff, requestedPage) {
 
 module.exports = {
     clansplay: function (App) {
-        let args = this.arg.split(',').map(a => a.trim());
-        let action = Text.toId(args.shift());
-        let result = {};
-        if (action) {
-            try {
-                check(has(actions, action), 'Acción desconocida.');
-                result = actions[action](App, this, args);
-                if (action !== 'view' && result.view && has(clanes.clans, result.view)) {
-                    result.clanId = result.view;
-                    result.view = 'manage';
+        try {
+            let args = this.arg.split(',').map(a => a.trim());
+            let action = Text.toId(args.shift());
+            let result = {};
+            if (action) {
+                try {
+                    check(has(actions, action), 'Acción desconocida.');
+                    result = actions[action](App, this, args);
+                    if (action !== 'view' && result.view && has(clanes.clans, result.view)) {
+                        result.clanId = result.view;
+                        result.view = 'manage';
+                    }
+                } catch (err) {
+                    if (!(err instanceof ActionError)) throw err;
+                    // Keep the user on the clan they were managing
+                    let clanId = Text.toId(args[0]);
+                    result = { msg: err.message, error: true, view: action === 'colors' || action === 'clearcolors' ? 'my' : 'manage',
+                        clanId: has(clanes.clans, clanId) ? clanId : null };
                 }
-            } catch (err) {
-                if (!(err instanceof ActionError)) throw err;
-                // Keep the user on the clan they were managing
-                let clanId = Text.toId(args[0]);
-                result = { msg: err.message, error: true, view: action === 'colors' || action === 'clearcolors' ? 'my' : 'manage',
-                    clanId: has(clanes.clans, clanId) ? clanId : null };
             }
+            return sendPage(this, PAGE_ID, renderPage(App, this, result));
+        } catch (err) {
+            App.reportCrash(err);
+            return this.errorReply('No se pudo abrir la ventana de clanes. El error fue registrado.');
         }
-        return sendPage(this, PAGE_ID, renderPage(App, this, result));
     },
 };

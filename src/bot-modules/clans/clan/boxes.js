@@ -49,7 +49,7 @@ exports.card = function (target) {
     let clan = clanes.clans[Text.toId(target)];
     let colors = exports.colors(clan);
     let logo = imageUrl(clan.logo);
-    let count = Object.keys(clan.members).length;
+    let count = Object.keys(clan.members || {}).length;
     let wars = Number(clan.wins) + Number(clan.draws) + Number(clan.losses);
     return ('<table cellspacing="0" cellpadding="0" width="100%" style="max-width:480px;border-collapse:collapse;">' +
         '<tr bgcolor="' + colors.primary + '" style="background-color:' + colors.primary + ';">' +
