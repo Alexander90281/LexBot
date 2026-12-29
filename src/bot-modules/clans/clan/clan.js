@@ -56,30 +56,35 @@ exports.setup = function (App) {
         }
     };
 
+    exports.getRankedClanIds = function () {
+        let score = value => {
+            let number = Number(value);
+            return Number.isFinite(number) ? number : 0;
+        };
+        return Object.keys(clans).filter(id => clans[id]).sort(function (a, b) {
+            return score(clans[b].rating) - score(clans[a].rating) ||
+                score(clans[b].wins) - score(clans[a].wins) ||
+                (a < b ? -1 : a > b ? 1 : 0);
+        });
+    };
+
     exports.getClansList = function (order) {
         let clanIds = {};
         let returnData = {};
         let clansList = Object.keys(clans).sort().join(",");
         clanIds = clansList.split(',');
         if (Text.toId(order) === 'puntos' || Text.toId(order) === 'rank') {
-            let ol = [];
-            ol.push(clans);
-            ol.sort(function (a, b) {
-                return b.rating - a.rating;
-            });
-            let some = {};
-            let clanz = Object.keys(ol[0]).join(",");
-            some = clanz.split(',');
-            for (let p in some) {
-                returnData[some[p]] = 1;
+            for (let id of exports.getRankedClanIds()) {
+                returnData[id] = 1;
             }
             return returnData;
         } else if (Text.toId(order) === 'members' || Text.toId(order) === 'miembros') {
             let actualMembers = -1;
             let actualclanId = null;
             for (let f in clanIds) {
-                if (exports.getMembers(clanIds[f]).length > actualMembers && !returnData[clanIds[f]]) {
-                    actualMembers = exports.getMembers(clanIds[f]).length;
+                let members = exports.getMembers(clanIds[f]);
+                if (members && members.length > actualMembers && !returnData[clanIds[f]]) {
+                    actualMembers = members.length;
                     actualclanId = clanIds[f];
                 }
             }
@@ -214,7 +219,7 @@ exports.setup = function (App) {
         if (!clans[clanId]) {
             return null;
         }
-        return Object.keys(clans[clanId].members);
+        return Object.keys(clans[clanId].members || {});
     };
 
     exports.getInvitations = function (clan) {

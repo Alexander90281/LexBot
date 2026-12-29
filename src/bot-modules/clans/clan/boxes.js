@@ -92,12 +92,15 @@ exports.infoBox = function (target) {
 
 exports.rankingBox = function (order, title) {
     let clansTable = '<details><summary><b>' + title + '</b> <font style="font-size: 8pt">(Click para ver ranking)</font></summary><table class="clanstable" style=" border-radius: 5px 5px 0 0;" width="100%" border="1" cellspacing="3" cellpadding="2" target="_blank"><tr style="background-color: rgba(238, 58, 58, .95) ; color: #fff;"><td style="border-radius: 5px 0 0 0;"><center><strong>Clan</strong></center></td><td><center><strong>Nombre</strong></center></td><td><center><strong>Miembros</strong></center></td><td><center><strong>Guerras</strong></center></td><td><center><strong>Prestigio</strong></center></td></tr>';
-    let clansList = clanes.getClansList(Text.toId(order));
-    for (let m in clansList) {
+    let orderId = Text.toId(order);
+    let clansList = orderId === 'rank' || orderId === 'puntos' ?
+        clanes.getRankedClanIds() : Object.keys(clanes.getClansList(orderId));
+    for (let m of clansList) {
         let data = clanes.getElementalData(m);
         if (!data) continue;
         let members = clanes.getMembers(m);
-        clansTable += '<tr style="background-color: rgba(242,247,250,.98)"><td><center><b><font color=red>' + Text.escapeHTML(clanes.getClanName(m)) + '</font></b></center></td><td><center><font color=black>' + Text.escapeHTML(data.compname) + '</font></center></td><td><center><font color=black>' + (members ? members.length : 0) + '</font></center></td><td><center><font color=black>' + Text.escapeHTML(data.wins + data.losses + data.draws) + '</font></center></td><td><center><font color=green><b>' + Text.escapeHTML(data.rating) + '</b></font></center></td></tr>';
+        let wars = (Number(data.wins) || 0) + (Number(data.losses) || 0) + (Number(data.draws) || 0);
+        clansTable += '<tr style="background-color: rgba(242,247,250,.98)"><td><center><b><font color=red>' + Text.escapeHTML(clanes.getClanName(m) || m) + '</font></b></center></td><td><center><font color=black>' + Text.escapeHTML(data.compname || m) + '</font></center></td><td><center><font color=black>' + (members ? members.length : 0) + '</font></center></td><td><center><font color=black>' + Text.escapeHTML(wars) + '</font></center></td><td><center><font color=green><b>' + Text.escapeHTML(data.rating || 0) + '</b></font></center></td></tr>';
     }
     clansTable += '<br></table><br></details>';
     return clansTable;
