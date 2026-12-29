@@ -8,9 +8,9 @@ const BACKGROUND = 'https://i.postimg.cc/hPKqX1kV/800px-Estadio-Pokemon-2-SSBU.j
 // Showdown strips rgba() and layered backgrounds, so the veil is a hex color on an inner cell
 function stadium(content) {
     return ('<table align="center" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f4f7fa" ' +
-        'style="max-width:480px;border-collapse:collapse;color:#111;line-height:1.3;' +
+        'style="max-width:520px;border-collapse:collapse;color:#111;line-height:1.3;' +
         'background-image:url(' + BACKGROUND + ');background-size:cover;background-position:center;">' +
-        '<tbody><tr><td style="padding:4px;background-color:#f4f7faa6;">' + content +
+        '<tbody><tr><td style="padding:10px 14px;background-color:#f4f7faa6;">' + content +
         '</td></tr></tbody></table>').replace(/[\r\n]/g, '');
 }
 
@@ -76,32 +76,47 @@ function player(name, color) {
         '><span class="username">' + esc(name) + '</span></b>';
 }
 
+const hr = margin => '<hr style="border:0;border-top:1px solid #6b7a88;margin:' + margin + ';" />';
+const signed = value => (Number(value) > 0 ? '+' : '') + esc(Number(value));
+const pointsColor = value => Number(value) > 0 ? '#0b5d1e' : Number(value) < 0 ? '#c62828' : '#111';
+
 function render(war, final, linkRoom, displayName, plain) {
     let score = final || scores(war);
     let teamA = esc(war.teamA);
     let teamB = esc(war.teamB);
     let mode = war.type === 'lineups' ? 'Clásica' :
         war.type === 'total' ? 'Total' : 'Standard';
-    let rule = '<tr><td colspan="4" style="padding:0;"><hr style="border:0;border-top:1px solid #8a96a3;margin:6px 10px;" /></td></tr>';
-    let html = '<table width="100%" cellspacing="0" cellpadding="0" ' +
-        'style="border-collapse:collapse;font-size:11.5px;line-height:1.25;">' +
-        '<tbody>' + rule + '<tr><td colspan="4" style="padding:2px 6px;text-align:center;">' +
-        '<b style="font-size:14px;color:#0b5d1e;">' + teamA + '</b> [' + esc(score.A) + '] vs [' + esc(score.B) + '] ' +
-        '<b style="font-size:14px;color:#0b5d1e;">' + teamB + '</b><br />' +
-        '<span style="font-size:11.5px;color:#222;">' + esc(mode) + ' · ' + esc(war.format) + '</span></td></tr>' + rule;
+    let columns = '<td width="44%" align="right" style="vertical-align:middle;">';
+    let center = '</td><td width="12%" align="center" style="vertical-align:middle;">';
+    let right = '</td><td width="44%" align="left" style="vertical-align:middle;">';
+    let table = '<table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;table-layout:fixed;"><tbody>';
+    let html = plain ? '<div style="text-align:center;"><b>' + teamA + '</b> [' + esc(score.A) + '] vs [' +
+        esc(score.B) + '] <b>' + teamB + '</b><br />' + esc(mode) + ' · ' + esc(war.format) + '</div>' :
+        hr('4px 4px 8px') + table + '<tr>' + columns +
+        '<b style="font-size:16px;color:#0b5d1e;letter-spacing:0.3px;">' + teamA +
+        '</b> <b style="font-size:14px;color:#111;">[' + esc(score.A) + ']</b>' + center +
+        '<b style="font-size:13px;color:#111;letter-spacing:0.8px;">vs</b>' + right +
+        '<b style="font-size:14px;color:#111;">[' + esc(score.B) + ']</b> ' +
+        '<b style="font-size:16px;color:#0b5d1e;letter-spacing:0.3px;">' + teamB + '</b></td></tr>' +
+        '<tr><td colspan="3" style="padding-top:3px;font-size:11.5px;color:#333;letter-spacing:0.2px;text-align:center;">' +
+        esc(mode) + ' · ' + esc(war.format) + '</td></tr></tbody></table>' + hr('8px 4px 8px');
     if (!plain) {
-        html += '<tr><td colspan="4" style="padding:2px 6px;text-align:center;">' +
-            '<b style="color:#c62828;">Rojo</b> = Perdió | <b style="color:#0b5d1e;">Verde</b> = Ganó' +
-            '<br /><b style="color:#1b4f72;">¡Asegúrate de publicar el link de tu batalla en el chat!</b>' +
-            '<br /><span style="font-size:11px;color:#222;">(Haz click sobre el nombre del rival para retarlo directamente)</span></td></tr>';
+        html += '<div style="padding:4px 6px 6px;line-height:1.45;text-align:center;">' +
+            '<b style="color:#c62828;">Rojo</b> = Perdió &nbsp;|&nbsp; <b style="color:#0b5d1e;">Verde</b> = Ganó' +
+            '<br /><b style="color:#1b4f72;font-size:12px;">¡Asegúrate de publicar el link de tu batalla en el chat!</b>' +
+            '<br /><span style="font-size:11px;color:#2c3e50;">(Haz click sobre el nombre del rival para retarlo directamente)</span></div>';
     }
     if (!war.tourRound) {
         let instructions = war.type === 'lineups' ?
             'Capitanes: ' + esc(war.authA) + ' y ' + esc(war.authB) + ' · Registrar alineaciones: .war reg' :
             war.custom ? 'Para participar: .cwar join, equipo' : 'Para participar: .war join';
-        html += '<tr><td colspan="4" style="padding:2px 6px;text-align:center;">' +
-            esc(war.size) + ' vs ' + esc(war.size) + ' · ' + instructions + '</td></tr>';
+        html += '<div style="padding:2px 6px;text-align:center;">' +
+            esc(war.size) + ' vs ' + esc(war.size) + ' · ' + instructions + '</div>';
     }
+    let lineup = war.type === 'lineups';
+    let colspan = lineup ? 4 : 3;
+    html += plain ? '<table width="100%"><tbody>' :
+        '<table width="100%" cellspacing="0" cellpadding="0" style="padding:6px 0 2px;border-collapse:collapse;table-layout:fixed;"><tbody>';
     for (let matchup of orderedMatchups(war)) {
         let left = player(displayName ? displayName(matchup.from) : matchup.from, matchup.result === 2 ? '#0b5d1e' : matchup.result === 3 ? '#c62828' : '#111');
         let right = player(displayName ? displayName(matchup.to) : matchup.to, matchup.result === 3 ? '#0b5d1e' : matchup.result === 2 ? '#c62828' : '#111');
@@ -112,44 +127,68 @@ function render(war, final, linkRoom, displayName, plain) {
             left = '<a href="/' + esc(matchup.battleLink) + '" class="ilink">' + left + '</a>';
             right = '<a href="/' + esc(matchup.battleLink) + '" class="ilink">' + right + '</a>';
         }
-        let padding = plain ? '' : ' style="padding:2px 6px;"';
-        html += '<tr><td align="right"' + padding + '>' + left +
-            '</td><td align="center"' + padding + '>' + versus +
-            '</td><td align="left"' + padding + '>' + right + '</td><td' + padding + '>' +
-            (war.type === 'lineups' ? esc(matchup.tier || matchup.format || (Text.toId(war.format) === 'multitier' ? 'Tier sin asignar' : war.format)) : '') +
-            '</td></tr>';
+        let padding = plain ? '' : ' style="padding:3px 8px;font-size:12.5px;vertical-align:middle;"';
+        let width = value => plain ? '' : ' width="' + value + '%"';
+        html += '<tr><td' + width(lineup ? 35 : 45) + ' align="right"' + padding + '>' + left +
+            '</td><td' + width(lineup ? 8 : 10) + ' align="center"' + padding + '>' + versus +
+            '</td><td' + width(lineup ? 35 : 45) + ' align="left"' + padding + '>' + right + '</td>' +
+            (lineup ? '<td' + width(22) + ' align="left"' + padding + '>' +
+                esc(matchup.tier || matchup.format || (Text.toId(war.format) === 'multitier' ? 'Tier sin asignar' : war.format)) + '</td>' : '') +
+            '</tr>';
     }
     for (let bye of Object.keys(war.type === 'lineups' && !war.tourRound ? {} : war.byes || {})) {
-        html += '<tr><td colspan="4" style="padding:2px 6px;text-align:center;">' +
+        html += '<tr><td colspan="' + colspan + '" style="padding:8px 6px 2px;font-size:12px;text-align:center;">' +
             player(displayName ? displayName(bye) : bye, 'green') + ' ha pasado a la siguiente ronda</td></tr>';
     }
     if (linkRoom && /^[a-z0-9-]+$/i.test(linkRoom)) {
-        html += '<tr><td colspan="4" style="padding:2px 6px;text-align:center;"><a href="/' +
+        html += '<tr><td colspan="' + colspan + '" style="padding:6px;text-align:center;"><a href="/' +
             esc(linkRoom) + '"><button>Unirse</button></a></td></tr>';
     }
+    html += '</tbody></table>' + (plain ? '' : hr('8px 4px 4px'));
+    let card = plain ? html : stadium(html);
     if (final) {
         let winnerA = final.A > final.B;
         let winner = winnerA ? teamA : teamB;
         let loser = winnerA ? teamB : teamA;
-        let colorA = final.A === final.B ? '' : winnerA ? 'green' : 'red';
-        let colorB = final.A === final.B ? '' : winnerA ? 'red' : 'green';
-        html += '<tr><td colspan="4" style="border-top:1px solid #aab8c2;padding:4px 6px;text-align:center;">' +
-            '<b style="color:' + colorA + ';">' + teamA + ' ' + esc(final.A) + '</b> - ' +
-            '<b style="color:' + colorB + ';">' + esc(final.B) + ' ' + teamB + '</b><br />';
+        let colorA = final.A === final.B ? '#111' : winnerA ? '#0b5d1e' : '#c62828';
+        let colorB = final.A === final.B ? '#111' : winnerA ? '#c62828' : '#0b5d1e';
+        let result = hr('4px 4px 8px') + table + '<tr>' + columns +
+            '<b style="font-size:17px;font-weight:bold;letter-spacing:0.4px;color:' + colorA + ';">' + teamA + '</b>' + center +
+            '<b style="font-size:14px;color:#111;letter-spacing:0.8px;">vs</b>' + right +
+            '<b style="font-size:17px;font-weight:bold;letter-spacing:0.4px;color:' + colorB + ';">' + teamB +
+            '</b></td></tr><tr><td colspan="3">' + hr('8px 4px 10px') + '</td></tr><tr>' +
+            '<td width="44%" align="right" style="vertical-align:middle;padding-right:10px;">' +
+            '<b style="font-size:24px;line-height:1.1;color:' + colorA + ';">' + esc(final.A) + '</b>' + center +
+            '<b style="font-size:18px;color:#556270;">-</b>' +
+            '</td><td width="44%" align="left" style="vertical-align:middle;padding-left:10px;">' +
+            '<b style="font-size:24px;line-height:1.1;color:' + colorB + ';">' + esc(final.B) + '</b></td></tr>' +
+            '<tr><td colspan="3" style="padding:10px 8px 6px;text-align:center;font-size:14px;line-height:1.35;color:#111;">';
         if (final.A === final.B) {
-            html += 'La guerra ha terminado en empate.';
+            result += '<b>La guerra ha terminado en empate.</b>';
         } else {
-            html += '<b>¡Felicidades ' + winner + ', han ganado la Guerra ' + esc(war.format) + ' vs ' + loser + '!</b>';
-            if (final.points) {
+            result += '<b>¡Felicidades <span style="color:#0b5d1e;">' + winner +
+                '</span>, han ganado la Guerra ' + esc(war.format) + ' vs <span style="color:#c62828;">' + loser + '</span>!</b>';
+        }
+        result += '</td></tr>';
+        if (final.points) {
+            result += '<tr><td colspan="3" style="padding:2px 8px 8px;text-align:center;font-size:12.5px;line-height:1.4;color:#111;">';
+            if (final.A === final.B) {
+                result += 'Prestigio: <b>' + teamA + '</b> <b style="color:' + pointsColor(final.points.A) + ';">' + signed(final.points.A) +
+                    '</b> &nbsp;|&nbsp; <b>' + teamB + '</b> <b style="color:' + pointsColor(final.points.B) + ';">' + signed(final.points.B) + '</b>';
+            } else {
                 let won = winnerA ? final.points.A : final.points.B;
                 let lost = winnerA ? final.points.B : final.points.A;
-                html += '<br />Prestigio: ' + winner + ' +' + esc(won) + ' | ' + loser + ' ' + esc(lost);
+                result += 'Prestigio ganado por <b>' + winner + '</b>: <b style="color:#0b5d1e;">' + signed(won) +
+                    '</b> &nbsp;|&nbsp; Prestigio perdido por <b>' + loser + '</b>: <b style="color:#c62828;">' + signed(lost) + '</b>';
             }
+            result += '</td></tr>';
         }
-        html += '</td></tr>';
+        result += '</tbody></table>' + hr('8px 4px 4px');
+        card = '<table width="100%" cellspacing="0" cellpadding="0" align="center" style="max-width:520px;border-collapse:collapse;">' +
+            '<tbody><tr><td>' + card + '</td></tr><tr><td style="height:8px;line-height:8px;font-size:1px;">&nbsp;</td></tr>' +
+            '<tr><td>' + (plain ? result : stadium(result)) + '</td></tr></tbody></table>';
     }
-    html = (html + rule + '</tbody></table>').replace(/[\r\n]/g, '');
-    return plain ? html : stadium(html);
+    return card.replace(/[\r\n]/g, '');
 }
 
 module.exports = render;
