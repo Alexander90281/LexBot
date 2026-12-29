@@ -72,9 +72,10 @@ exports.card = function (target) {
         '" style="background: linear-gradient(90deg, ' + colors.primary + ', ' + colors.secondary + ')"><tr>' +
         '<td width="58%" valign="top" bgcolor="' + colors.primary + '" style="background: transparent"><center><font color="' +
         primaryText + '"><b>Clan - ' + safe(clan.compname || clan.name || Text.toId(target)) +
-        '</b></font></center><table cellspacing="0" cellpadding="4"><tr><td valign="top">' +
+        '</b></font></center><table cellspacing="0" cellpadding="4"><tr>' +
+        '<td valign="top" style="background:transparent; border:0;">' +
         (logo ? '<img src="' + logo.replace(/&/g, '&amp;').replace(/,/g, '&#44;') +
-            '" width="80" height="80" border="0" alt="Clan logo">' : '') +
+            '" width="80" height="80" border="0" alt="Clan logo" style="background:transparent; border:0;">' : '') +
         '</td><td valign="top"><font color="' + primaryText + '">Guerras: ' + wars +
         '<br>Victorias: ' + wins + '<br>Empates: ' + draws + '<br>Derrotas: ' + losses +
         '</font></td></tr></table></td><td width="42%" valign="top" bgcolor="' + colors.primary +
