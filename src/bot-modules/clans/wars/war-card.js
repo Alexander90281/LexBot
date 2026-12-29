@@ -10,7 +10,7 @@ function stadium(content) {
     return ('<table align="center" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f4f7fa" ' +
         'style="max-width:480px;border-collapse:collapse;color:#111;line-height:1.3;' +
         'background-image:url(' + BACKGROUND + ');background-size:cover;background-position:center;">' +
-        '<tbody><tr><td style="padding:4px;background-color:#f4f7fad9;">' + content +
+        '<tbody><tr><td style="padding:4px;background-color:#f4f7faa6;">' + content +
         '</td></tr></tbody></table>').replace(/[\r\n]/g, '');
 }
 
@@ -18,9 +18,14 @@ function announcement(host, format, size, teamA, teamB, logoA, logoB, groupchat,
     let logo = value => {
         let url = value ? imageUrl(value) : '';
         return url ? '<img src="' + url.replace(/&/g, '&amp;').replace(/,/g, '&#44;') +
-            '" width="64" height="64" border="0" alt="Clan logo" ' +
-            'style="background:transparent; border:0;">' : '';
+            '" width="46" height="46" border="0" alt="Clan logo" ' +
+            'style="background:transparent;border:0;">' : '';
     };
+    let team = (name, clanLogo) => '<table align="center" cellspacing="0" cellpadding="0" ' +
+        'style="border-collapse:collapse;"><tbody><tr>' +
+        (clanLogo ? '<td style="padding:0 4px 0 0;vertical-align:middle;">' + clanLogo + '</td>' : '') +
+        '<td style="padding:0;vertical-align:middle;"><b style="font-size:14px;color:#0b5d1e;">' +
+        esc(name) + '</b></td></tr></tbody></table>';
     let botRoom = Text.toRoomid(options.botRoom);
     let botNick = Text.toId(options.botNick);
     let warRoom = Text.toRoomid(options.warRoom);
@@ -28,17 +33,25 @@ function announcement(host, format, size, teamA, teamB, logoA, logoB, groupchat,
     if (!/^[^\s,|]+$/.test(token)) throw new Error('Invalid war command token');
     let command = '/msgroom ' + botRoom + ', /botmsg ' + botNick + ', ' + token + 'war join, ' + warRoom;
     let button = '<button name="send" value="' + command.replace(/&/g, '&amp;').replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;') + '">Join</button>';
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;') +
+        '" style="font-size:13px;font-weight:bold;padding:4px 16px;">Join</button>';
+    let hostHtml = options.hostHtml || esc(host);
     return stadium('<table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">' +
-        '<tbody><tr><td colspan="3" style="padding:6px;text-align:center;">' +
-        '<b>¡Ha iniciado una Guerra de Clanes!</b><br />Host: ' + esc(host) +
-        '<br />Formato: ' + esc(format) + '<br />Modo: Total<br />Jugadores: ' + esc(size) + ' vs ' + esc(size) +
-        '</td></tr><tr><td width="45%" style="padding:4px;text-align:center;">' +
-        logo(logoA) + '<br /><b>' + esc(teamA) + '</b></td><td width="10%" style="text-align:center;"><b>vs</b></td>' +
-        '<td width="45%" style="padding:4px;text-align:center;">' + logo(logoB) + '<br /><b>' + esc(teamB) +
-        '</b></td></tr><tr><td colspan="3" style="padding:4px 6px 6px;text-align:center;">' +
+        '<tbody><tr><td colspan="3" style="padding:0;"><hr style="border:0;border-top:1px solid #8a96a3;margin:6px 10px;" /></td></tr>' +
+        '<tr><td colspan="3" style="padding:2px 6px;text-align:center;">' +
+        '<b style="font-size:15px;font-weight:bold;color:#111;letter-spacing:0.2px;">¡Ha iniciado una Guerra de Clanes!</b>' +
+        '</td></tr><tr><td colspan="3" style="padding:0;"><hr style="border:0;border-top:1px solid #8a96a3;margin:6px 10px;" /></td></tr>' +
+        '<tr><td width="45%" align="center" style="padding:4px;vertical-align:middle;">' + team(teamA, logo(logoA)) +
+        '</td><td width="10%" align="center" style="padding:4px;vertical-align:middle;">' +
+        '<b style="font-size:14px;color:#111;">vs</b></td>' +
+        '<td width="45%" align="center" style="padding:4px;vertical-align:middle;">' + team(teamB, logo(logoB)) +
+        '</td></tr><tr><td colspan="3" style="padding:0;"><hr style="border:0;border-top:1px solid #8a96a3;margin:6px 10px;" /></td></tr>' +
+        '<tr><td colspan="3" style="padding:0 6px;"><ul style="margin:6px 0 8px 22px;padding:0;text-align:left;font-size:13px;line-height:1.45;color:#111;">' +
+        '<li><b>Host:</b> ' + hostHtml + '</li><li><b>Formato:</b> ' + esc(format) +
+        '</li><li><b>Modo:</b> Total</li><li><b>Jugadores:</b> ' + esc(size) + ' vs ' + esc(size) +
+        '</li></ul></td></tr><tr><td colspan="3" style="padding:4px 6px 6px;text-align:center;">' +
         (groupchat || !botRoom || !botNick || !warRoom ? 'Para participar: <b>.war join</b>' : button) +
-        '</td></tr></tbody></table>');
+        '</td></tr></tbody></table>').replace(/[\r\n]/g, '');
 }
 
 function scores(war) {
@@ -63,10 +76,10 @@ function render(war, final, linkRoom, displayName, plain) {
         war.type === 'total' ? 'Total' : 'Standard';
     let html = '<table width="100%" cellspacing="0" cellpadding="0" ' +
         'style="border-collapse:collapse;font-size:11.5px;line-height:1.25;">' +
-        '<tbody><tr><td colspan="4" style="padding:6px 10px;text-align:center;background-color:#d9e8f5d9;">' +
+        '<tbody><tr><td colspan="4" style="padding:6px 10px;text-align:center;background-color:#d9e8f5cc;">' +
         '<b>' + teamA + ' [' + esc(score.A) + '] vs [' + esc(score.B) + '] ' + teamB + '</b><br />' +
         esc(mode) + ' · ' + esc(war.format) + '</td></tr>' +
-        '<tr><td colspan="4" style="padding:2px 6px;text-align:center;background-color:#f0f5f8d9;">' +
+        '<tr><td colspan="4" style="padding:2px 6px;text-align:center;background-color:#f0f5f8c7;">' +
         'Verde = Ganó · Rojo = Perdió · Publica tu replay/link y haz clic en tu rival para retarlo</td></tr>';
     if (!war.tourRound) {
         let instructions = war.type === 'lineups' ?

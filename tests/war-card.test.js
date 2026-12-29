@@ -54,36 +54,53 @@ const stadiumUrl = 'https://i.postimg.cc/hPKqX1kV/800px-Estadio-Pokemon-2-SSBU.j
 function stadium(html) {
     assert.ok(html.includes('bgcolor="#f4f7fa"'));
     assert.ok(html.includes('background-image:url(' + stadiumUrl + ');background-size:cover;background-position:center;'));
-    assert.ok(html.includes('background-color:#f4f7fad9;'));
+    assert.ok(html.includes('background-color:#f4f7faa6;'));
     assert.ok(!/bg-spl|linear-gradient|Personalizada|opacity|display\s*:\s*flex|(?:^|[; "])gap\s*:|rgba\s*\(|object-fit|[\r\n]/i.test(html));
 }
 function safe(html) {
     stadium(html);
     assert.ok(html.includes('max-width:480px') && html.includes('border-collapse:collapse'));
+    assert.ok(html.includes('background-color:#d9e8f5cc;'));
+    assert.ok(html.includes('background-color:#f0f5f8c7;'));
     assert.ok(!/<hr\b|overflow\s*:\s*hidden/i.test(html));
     assert.strictEqual((html.match(/<table\b/g) || []).length, 2);
 }
 function announcement(html, groupchat) {
     stadium(html);
-    assert.ok(html.includes('¡Ha iniciado una Guerra de Clanes!') && !html.includes('Personalizada'));
-    assert.ok(html.includes('Host: mod<br />Formato: [Gen 9] OU<br />Modo: Total<br />Jugadores: 3 vs 3'));
+    let title = html.indexOf('¡Ha iniciado una Guerra de Clanes!');
+    let matchup = html.indexOf('width="45%" align="center"');
+    let details = html.indexOf('<ul style="margin:6px 0 8px 22px;padding:0;text-align:left;font-size:13px;line-height:1.45;color:#111;">');
+    let action = html.indexOf(groupchat ? 'Para participar:' : '>Join</button>');
+    assert.ok(title !== -1 && !html.includes('Personalizada'));
+    assert.ok(title < matchup && matchup < details && details < action);
+    assert.ok(html.includes('font-size:15px;font-weight:bold;color:#111;letter-spacing:0.2px;'));
+    assert.ok((html.match(/<hr style="border:0;border-top:1px solid #8a96a3;margin:6px 10px;" \/>/g) || []).length === 3);
+    assert.ok(html.includes('<li><b>Host:</b> <font color='));
+    assert.ok(html.includes('</font></li><li><b>Formato:</b> [Gen 9] OU</li><li><b>Modo:</b> Total</li>' +
+        '<li><b>Jugadores:</b> 3 vs 3</li>'));
     assert.ok(html.includes('https://example.com/alfa.png'));
     assert.ok(html.includes('https://example.com/beta.png'));
-    assert.ok(html.indexOf('alfa.png') < html.indexOf('<b>alfa</b>'));
-    assert.ok(html.indexOf('<b>alfa</b>') < html.indexOf('<b>vs</b>'));
-    assert.ok(html.indexOf('<b>vs</b>') < html.indexOf('beta.png'));
-    assert.ok(html.indexOf('beta.png') < html.indexOf('<b>beta</b>'));
+    assert.ok(html.indexOf('alfa.png') < html.indexOf('<b style="font-size:14px;color:#0b5d1e;">alfa</b>'));
+    assert.ok(html.indexOf('<b style="font-size:14px;color:#0b5d1e;">alfa</b>') < html.indexOf('<b style="font-size:14px;color:#111;">vs</b>'));
+    assert.ok(html.indexOf('<b style="font-size:14px;color:#111;">vs</b>') < html.indexOf('beta.png'));
+    assert.ok(html.indexOf('beta.png') < html.indexOf('<b style="font-size:14px;color:#0b5d1e;">beta</b>'));
+    assert.ok((html.match(/color:#0b5d1e;/g) || []).length === 2);
+    assert.ok(!/<br\s*\/>\s*<b>/.test(html));
+    assert.strictEqual((html.match(/<table\b/g) || []).length, 4);
     let images = html.match(/<img\b[^>]*>/g);
     assert.strictEqual(images.length, 2);
     images.forEach(image => {
-        assert.ok(image.includes('background:transparent; border:0;'));
+        assert.ok(image.includes('width="46" height="46"') && image.includes('background:transparent;border:0;'));
         assert.ok(!/object-fit|rgba\s*\(/i.test(image));
     });
     if (groupchat) {
-        assert.ok(!html.includes('<button') && html.includes('Para participar: <b>.war join</b>'));
+        assert.ok(!html.includes('<button') &&
+            html.includes('<td colspan="3" style="padding:4px 6px 6px;text-align:center;">Para participar: <b>.war join</b>'));
     } else {
         assert.strictEqual((html.match(/<button\b/g) || []).length, 1);
-        assert.ok(html.includes('text-align:center;"><button name="send" value="/msgroom hispano, /botmsg lexbot, .war join, hispano">Join</button>'));
+        assert.ok(html.includes('<td colspan="3" style="padding:4px 6px 6px;text-align:center;"><button name="send" ' +
+            'value="/msgroom hispano, /botmsg lexbot, .war join, hispano" ' +
+            'style="font-size:13px;font-weight:bold;padding:4px 16px;">Join</button>'));
         assert.ok(!html.includes('value=".war join"'));
     }
 }
@@ -99,6 +116,13 @@ configuredCard = render.announcement('mod', '[Gen 9] OU', 3, 'alfa', 'beta', nul
     { botRoom: 'his"pano', botNick: 'Lex"bot', warRoom: 'his<pano', token: '&' });
 assert.ok(configuredCard.includes('value="/msgroom hispano, /botmsg lexbot, &amp;war join, hispano"'));
 assert.ok(!render.announcement('mod', '', 3, 'a', 'b', null, null).includes('name="send"'));
+let coloredHost = render.announcement('<mod>', '[Gen 9] OU', 3, 'alfa', 'beta', null, null, false,
+    { hostHtml: clans.nameColor('<mod>') });
+assert.ok(coloredHost.includes('<li><b>Host:</b> <font color=#') && coloredHost.includes('&lt;mod&gt;</font></li>'));
+assert.ok(!coloredHost.includes('<mod>') && !/[\r\n]/.test(coloredHost));
+let plainHost = render.announcement('<mod>', '[Gen 9] OU', 3, 'alfa', 'beta', null, null, false);
+assert.ok(plainHost.includes('<li><b>Host:</b> &lt;mod&gt;</li>'));
+assert.doesNotThrow(() => clans.nameColor(null));
 sent = [];
 command(commands.war, 'round');
 assert.strictEqual(cards()[0].message.split(',').slice(1).join(','), wars.viewTourStatus('hispano'));
@@ -271,7 +295,8 @@ assert.ok(!cards()[0].message.includes('Prestigio:'));
 assert.strictEqual(clans.clans.alfa.rating, rating);
 
 html = render.announcement('<host>\n', '<format>', 3, '<A>', 'B &', 'javascript:alert(1)', 'https://example.com/x.png?a=1&b=2');
-assert.ok(html.includes('Host: &lt;host&gt;') && html.includes('Formato: &lt;format&gt;'));
+assert.ok(html.includes('<li><b>Host:</b> &lt;host&gt;</li>') &&
+    html.includes('<li><b>Formato:</b> &lt;format&gt;</li>'));
 assert.ok(html.includes('&lt;A&gt;') && html.includes('B &amp;'));
 assert.ok(!html.includes('javascript:') && !/[\r\n]/.test(html));
 assert.strictEqual((html.match(/<img\b/g) || []).length, 1);
