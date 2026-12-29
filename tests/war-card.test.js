@@ -60,9 +60,9 @@ function stadium(html) {
 function safe(html) {
     stadium(html);
     assert.ok(html.includes('max-width:480px') && html.includes('border-collapse:collapse'));
-    assert.ok(html.includes('background-color:#d9e8f5cc;'));
-    assert.ok(html.includes('background-color:#f0f5f8c7;'));
-    assert.ok(!/<hr\b|overflow\s*:\s*hidden/i.test(html));
+    assert.ok(!/#d9e8f5|#f0f5f8|overflow\s*:\s*hidden/i.test(html));
+    assert.strictEqual((html.match(/<hr style="border:0;border-top:1px solid #8a96a3;margin:6px 10px;" \/>/g) || []).length, 3);
+    assert.ok(html.includes('<b style="color:#c62828;">Rojo</b> = Perdió | <b style="color:#0b5d1e;">Verde</b> = Ganó'));
     assert.strictEqual((html.match(/<table\b/g) || []).length, 2);
 }
 function announcement(html, groupchat) {
@@ -117,6 +117,9 @@ function announcement(html, groupchat) {
 command(commands.war, 'new, total, gen9ou, 3, alfa, beta, room');
 assert.strictEqual(cards().length, 1);
 announcement(cards()[0].message);
+assert.strictEqual(wars.getTourData('hispano').host, 'mod');
+assert.strictEqual(JSON.parse(fs.readFileSync('config/wars.json')).hispano.host, 'mod');
+wars.wars.hispano.host = 'originalhost';
 let configuredCard = render.announcement('mod', '[Gen 9] OU', 3, 'alfa', 'beta', null, undefined, false,
     { botRoom: 'Hispano', botNick: ' LexBot', warRoom: 'Groupchat-Hispano-Test', token: '!' });
 assert.ok(configuredCard.includes('value="/msgroom hispano, /botmsg lexbot, !war join, groupchat-hispano-test"'));
@@ -135,8 +138,13 @@ assert.ok(plainHost.includes('<li><b>Host:</b> &lt;mod&gt;</li>'));
 assert.doesNotThrow(() => clans.nameColor(null));
 sent = [];
 command(commands.war, 'round');
-assert.strictEqual(cards()[0].message.split(',').slice(1).join(','), wars.viewTourStatus('hispano'));
-safe(cards()[0].message);
+announcement(cards()[0].message);
+assert.ok(cards()[0].message.includes('originalhost</font>'));
+wars.wars.hispano.teamAMembers.secret = 1;
+sent = [];
+command(commands.war, '');
+announcement(cards()[0].message);
+assert.ok(!cards()[0].message.includes('secret'));
 wars.endTeamTour('hispano');
 sent = [];
 command(commands.war, 'new, total, gen9ou, 3, alfa, beta, room', 'other-room', '!');
@@ -149,6 +157,13 @@ assert.strictEqual(cards().length, 2);
 assert.ok(cards().find(item => item.room === 'hispano').message.includes('href="/groupchat-hispano-alfavsbeta"'));
 safe(cards().find(item => item.room === 'hispano').message);
 announcement(cards().find(item => item.room === 'groupchat-hispano-alfavsbeta').message, true);
+sent = [];
+command(commands.war, 'round', 'groupchat-hispano-alfavsbeta');
+announcement(cards()[0].message, true);
+wars.wars.groupchathispanoalfavsbeta.roomType = 'room';
+sent = [];
+command(commands.war, 'round', 'groupchat-hispano-alfavsbeta');
+announcement(cards()[0].message, true);
 wars.endTeamTour('groupchat-hispano-alfavsbeta');
 
 // Exercise the actual parser with the /botmsg prefix received from Showdown.
@@ -176,6 +191,10 @@ assert.strictEqual(wars.getTourData('hispano').tourRound, 1);
 assert.strictEqual(sent.length, 2);
 assert.ok(sent.every(item => item.room === 'hispano'));
 assert.ok(sent[0].message.startsWith('/addhtmlbox ') && sent[1].message.startsWith('/adduhtml '));
+sent = [];
+command(commands.war, 'round');
+safe(cards()[0].message);
+assert.ok(cards()[0].message.includes('<span class="username">mod</span>'));
 wars.endTeamTour('hispano');
 wars.newTeamTour('groupchat-hispano-test', 'total', '[Gen 9] OU', 1, 'alfa', 'beta', 'groupchat');
 sent = [];
@@ -254,11 +273,15 @@ parser.parse('/botmsg .war reg, hispano, rivalone, rivaltwo', null, ' captainb')
 assert.strictEqual(wars.getTourData('hispano').tourRound, 1);
 assert.strictEqual(cards().length, 1);
 let battle = cards()[0].message;
-stadium(battle);
+safe(battle);
 assert.ok(battle.indexOf('secretone') < battle.indexOf('rivalone') && battle.indexOf('rivalone') < battle.indexOf('secrettwo'));
 assert.ok(battle.includes('[Gen 9] OU') && battle.includes('[Gen 9] UU'));
 assert.strictEqual((battle.match(/color:#111;"\s*><span class="username">/g) || []).length, 4);
 assert.ok(sent.some(item => item.user === 'captainb' && item.message.includes('comenzado')));
+sent = [];
+command(commands.war, 'round');
+assert.strictEqual(cards()[0].message.split(',').slice(1).join(','), wars.viewTourStatus('hispano'));
+safe(cards()[0].message);
 wars.endTeamTour('hispano');
 
 // Numeric user IDs must retain their submitted order despite object key ordering.
@@ -350,7 +373,7 @@ war.matchups = {
 war.byes = { other: 1 };
 let html = wars.viewTourStatus('hispano');
 safe(html);
-assert.ok(html.includes('alfa [1] vs [0] beta'));
+assert.ok(html.includes('>alfa</b> [1] vs [0] <b style="font-size:14px;color:#0b5d1e;">beta</b>'));
 assert.ok(html.includes('&lt;a&gt;') && html.includes('b&amp;') && html.includes('[Gen 9] &lt;OU&gt;'));
 assert.ok(!html.includes('<a>\n') && html.includes('Tier sin asignar'));
 assert.ok(html.includes('href="/battle-gen9uu-123"') && html.includes('ha pasado a la siguiente ronda'));
@@ -395,7 +418,24 @@ assert.strictEqual((html.match(/<img\b/g) || []).length, 1);
 assert.ok(html.includes('x.png?a=1&amp;b=2'));
 assert.ok(!html.includes('margin-left:6px;') && html.includes('margin-right:6px;'));
 
-// Manual wins broadcast only the final card on completion, not a second status card.
+// Each DQ persists and refreshes the status before any final card.
+wars.newTeamTour('hispano', 'lineups', 'Multi-Tier', 2, 'alfa', 'beta', 'room');
+war = wars.wars.hispano;
+war.tourRound = 1;
+war.matchups = { a: { from: 'a', to: 'b', result: 0 }, c: { from: 'c', to: 'd', result: 0 } };
+sent = [];
+command(commands.war, 'dq, a');
+assert.strictEqual(JSON.parse(fs.readFileSync('config/wars.json')).hispano.matchups.a.result, 3);
+assert.strictEqual(cards().length, 1);
+assert.ok(cards()[0].message.includes('>alfa</b> [0] vs [1]'));
+assert.ok(/color:#c62828;[^>]*><span class="username">a</.test(cards()[0].message));
+assert.ok(/color:#0b5d1e;[^>]*><span class="username">b</.test(cards()[0].message));
+assert.ok(/color:#111;[^>]*><span class="username">c</.test(cards()[0].message));
+assert.ok(/color:#111;[^>]*><span class="username">d</.test(cards()[0].message));
+assert.ok(!sent.some(item => /\/changeuhtml|\/modnote/.test(item.message)));
+wars.endTeamTour('hispano');
+
+// Manual wins retain the final result flow when the last matchup is disqualified.
 wars.newTeamTour('hispano', 'lineups', 'Multi-Tier', 3, 'alfa', 'beta', 'room');
 war = wars.wars.hispano;
 war.tourRound = 1;
@@ -407,13 +447,16 @@ war.matchups = {
 sent = [];
 command(commands.war, 'gw, c');
 assert.strictEqual(cards().length, 1);
-assert.ok(cards()[0].message.includes('alfa [2] vs [0] beta'));
+assert.ok(cards()[0].message.includes('>alfa</b> [2] vs [0]'));
 sent = [];
 command(commands.war, 'dq, e');
-assert.strictEqual(cards().length, 1);
-assert.ok(cards()[0].message.includes('¡Felicidades alfa,'));
-assert.ok(cards()[0].message.includes('[Gen 9] UU') && cards()[0].message.includes('Prestigio:'));
-safe(cards()[0].message);
+assert.strictEqual(cards().length, 2);
+assert.ok(cards()[0].message.includes('>alfa</b> [2] vs [1]'));
+assert.ok(/color:#c62828;[^>]*><span class="username">e</.test(cards()[0].message));
+assert.ok(/color:#0b5d1e;[^>]*><span class="username">f</.test(cards()[0].message));
+assert.ok(cards()[1].message.includes('¡Felicidades alfa,'));
+assert.ok(cards()[1].message.includes('[Gen 9] UU') && cards()[1].message.includes('Prestigio:'));
+cards().forEach(card => safe(card.message));
 
 // Stored names and format fields are untrusted, including in the result section.
 html = render({

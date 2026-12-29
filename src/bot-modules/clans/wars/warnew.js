@@ -118,6 +118,8 @@ function page(App, d, message, error) {
             html += button('← Volver a guerras', 'tab, active') + wars.viewTourStatus(d.war);
             html += button('Mostrar en sala (.war)', 'show, ' + Text.toId(d.war));
             html += button('Cancelar guerra', 'cancel, ' + Text.toId(d.war));
+            html += form('dq, ' + Text.toId(d.war) + ', {user}',
+                '<input name="user" maxlength="20" placeholder="Usuario a descalificar">', 'Descalificar');
             if (w.type === 'lineups' && !w.tourRound) {
                 html += '<p>En la sala de la guerra, asigna capitanes con <code>.war auth, capitán 1, capitán 2</code> si es necesario. ' +
                     'Cada capitán registra su alineación en privado desde Mi clan o con <code>.war reg, jugador 1, jugador 2, ...</code>. ' +
@@ -143,7 +145,7 @@ function page(App, d, message, error) {
                 let w = wars.wars[id];
                 html += '<p>' + esc(w.teamA + ' vs ' + w.teamB + ' · ' + w.type + ' · ' + w.size + ' · ' +
                     w.roomType + ' · ' + (w.authA || '-') + ' / ' + (w.authB || '-')) +
-                    ' ' + button('Ver guerra', 'open, ' + id) + '</p>' +
+                    ' ' + button('Ver guerra', 'open, ' + id) + button('Mostrar en sala (.war)', 'show, ' + id) + '</p>' +
                     // Unwrapped so four full wars still fit within the page size limit
                     wars.viewTourStatus(id, null, true);
             }
@@ -206,10 +208,19 @@ function warnew(App) {
             d.tab = 'active';
             d.war = target;
         } else if (action === 'show') {
+            check(d.tab === 'active', 'Selecciona una guerra.');
+            let war = wars.getTourData(args[0]);
+            check(war, 'La guerra ya no existe.');
+            let room = war.room || warRoom(Text.toId(args[0]));
+            warCommand.call(commandContext(App, this, room, 'round'), App);
+            message = 'Guerra mostrada en la sala.';
+        } else if (action === 'dq') {
             check(d.tab === 'active' && d.war && Text.toId(args[0]) === Text.toId(d.war), 'Selecciona una guerra.');
             check(wars.getTourData(d.war), 'La guerra ya no existe.');
-            warCommand.call(commandContext(App, this, d.war, 'round'), App);
-            message = 'Guerra mostrada en la sala.';
+            let user = (args[1] || '').replace(/^["']+|["']+$/g, '').trim();
+            check(args.length === 2 && /^[a-z0-9 ]{1,18}$/i.test(user), 'Indica un usuario válido.');
+            warCommand.call(commandContext(App, this, d.war, 'dq, ' + user), App);
+            message = 'Usuario descalificado.';
         } else if (action === 'cancel') {
             check(d.tab === 'active' && d.war && Text.toId(args[0]) === Text.toId(d.war), 'Selecciona una guerra.');
             check(wars.getTourData(d.war), 'La guerra ya no existe.');

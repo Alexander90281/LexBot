@@ -121,7 +121,7 @@ module.exports = {
                             let gcname1 = params[4] + 'vs' + params[5];
                             this.send("/subroomgroupchat " + gcname1, this.room);
                             let roomName1 = 'groupchat-' + Text.mainRoom(App) + '-' + Text.toId(gcname1);
-                            wars.newTeamTour(roomName1, 'total', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType));
+                            wars.newTeamTour(roomName1, 'total', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType), undefined, undefined, this.byIdent.name);
                             wars.writeWarData();
                             App.logCommandAction(this);
                             sendTotalCard(App, this, roomName1, format, size, params[4], params[5], true);
@@ -133,8 +133,7 @@ module.exports = {
                             let gcname2 = params[4] + 'vs' + params[5];
                             this.send("/subroomgroupchat " + gcname2, this.room);
                             let roomName2 = 'groupchat-' + Text.mainRoom(App) + '-' + Text.toId(gcname2);
-                            wars.newTeamTour(roomName2, 'lineups', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType), lineupCaptains[0], lineupCaptains[1]);
-                            wars.wars[Text.toId(roomName2)].host = this.byIdent.name;
+                            wars.newTeamTour(roomName2, 'lineups', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType), lineupCaptains[0], lineupCaptains[1], this.byIdent.name);
                             wars.writeWarData();
                             App.logCommandAction(this);
                             sendTotalCard(App, this, roomName2, format, size, params[4], params[5], true, wars.getTourData(roomName2));
@@ -156,15 +155,14 @@ module.exports = {
                             discord.messageRoom('Una Guerra Standard entre ' + params[4] + " y " + params[5] + ' de tier ' + format + ' ha comenzado. https://play.pokemonshowdown.com/hispano <@&750163618217328670>', 'notif');
                             break;
                         case 'total':
-                            wars.newTeamTour(this.room, 'total', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType));
+                            wars.newTeamTour(this.room, 'total', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType), undefined, undefined, this.byIdent.name);
                             wars.writeWarData();
                             App.logCommandAction(this);
                             sendTotalCard(App, this, this.room, format, size, params[4], params[5]);
                             discord.messageRoom('Una Guerra Total entre ' + params[4] + " y " + params[5] + ' de tier ' + format + ' ha comenzado. https://play.pokemonshowdown.com/hispano <@&750163618217328670>', 'notif');
                             break;
                         case 'lineups':
-                            wars.newTeamTour(this.room, 'lineups', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType), lineupCaptains[0], lineupCaptains[1]);
-                            wars.wars[Text.toId(this.room)].host = this.byIdent.name;
+                            wars.newTeamTour(this.room, 'lineups', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType), lineupCaptains[0], lineupCaptains[1], this.byIdent.name);
                             wars.writeWarData();
                             App.logCommandAction(this);
                             sendTotalCard(App, this, this.room, format, size, params[4], params[5], false, wars.getTourData(this.room));
@@ -311,16 +309,16 @@ module.exports = {
                 let tourData4 = wars.getTourData(roomId);
                 if (!tourData4) return this.reply("No hay una guerra en curso en esta sala.");
                 if (!wars.dqTeamTour(roomId, params[1], 'cmd')) return this.reply("No se pudo descalificar al usuario.");
+                wars.writeWarData();
                 let userk = App.userdata.getLastSeen(params[1]);
                 if (userk) userk = userk.name; else userk = Text.toId(params[1]);
                 let display5 = '<b>' + clan.nameColor(userk) + '</b> fue descalificado por <b>' + clan.nameColor(this.byIdent.name) + '</b>.';
                 this.send(htmlBox(display5), this.room);
+                let view3 = wars.viewTourStatus(roomId);
+                this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + view3, this.room);
                 if (wars.isRoundEnded(roomId)) {
                     wars.autoEnd(roomId);
                     wars.writeWarData();
-                } else {
-                    let view3 = wars.viewTourStatus(roomId);
-                    this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + view3, this.room);
                 }
                 break;
             case 'givevictory':
@@ -389,11 +387,12 @@ module.exports = {
             case 'round':
                 if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
                 let waiting = wars.getTourData(roomId);
-                if (waiting && waiting.type === 'lineups' && !waiting.tourRound) {
+                if (waiting && ['total', 'lineups'].includes(waiting.type) && !waiting.tourRound &&
+                    !Object.keys(waiting.matchups || {}).length) {
                     let hostContext = Object.create(this);
                     hostContext.byIdent = { name: waiting.host || this.byIdent.name };
                     sendTotalCard(App, hostContext, roomId, waiting.format, waiting.size, waiting.teamA, waiting.teamB,
-                        waiting.roomType === 'groupchat', waiting);
+                        waiting.roomType === 'groupchat' || roomId.startsWith('groupchat-'), waiting);
                     break;
                 }
                 let display8 = wars.viewTourStatus(roomId);

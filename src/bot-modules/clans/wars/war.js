@@ -195,7 +195,7 @@ exports.setup = function (App) {
         return type;
     };
 
-    exports.newTeamTour = function (room, type, format, size, teamA, teamB, location, authA, authB) {
+    exports.newTeamTour = function (room, type, format, size, teamA, teamB, location, authA, authB, host) {
         let roomId = Text.toId(room);
         wars[roomId] = {
             room: room,
@@ -203,6 +203,7 @@ exports.setup = function (App) {
             teamB: teamB,
             authA: authA,
             authB: authB,
+            host: host,
             matchups: {},
             byes: {},
             teamWithByes: null,

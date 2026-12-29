@@ -141,6 +141,10 @@ assert.ok(permissionChecks.some(check => check.perm === 'war' && check.room === 
 launch('total', 'room', 'gen7ou');
 assert.ok(html().includes('Ya hay una guerra'));
 run('mod', 'tab, active');
+assert.ok(html().includes('Mostrar en sala (.war)'));
+sent = [];
+run('mod', 'show, hispano');
+assert.ok(sent.some(item => item.room === 'hispano' && item.message.includes('¡Ha iniciado una Guerra de Clanes!')));
 run('mod', 'open, hispano');
 for (let i = 1; i <= 3; i++) {
     wars.joinTeamTour('hispano', 'a' + i, 'alfa');
@@ -150,6 +154,7 @@ wars.startTeamTour('hispano');
 w = wars.getTourData('hispano');
 run('mod', 'open, hispano');
 assert.ok(html().includes('Reemplazar'));
+assert.ok(html().includes('placeholder="Usuario a descalificar"') && html().includes('Descalificar'));
 permission = false;
 run('mod', 'replace, hispano, a1, a4');
 assert.ok(html().includes('Acceso denegado'));
@@ -161,6 +166,20 @@ run('mod', 'replace, hispano, a1, b4');
 assert.ok(html().includes('mismo clan'));
 run('mod', 'replace, hispano, a1, a4');
 assert.ok(Object.values(w.matchups).some(match => match.from === 'a4'));
+sent = [];
+let seenLookup = app.userdata.getLastSeen;
+let dqLookups = [];
+app.userdata.getLastSeen = id => { dqLookups.push(id); return seenLookup(id); };
+run('mod', 'dq, hispano, " a4 "');
+app.userdata.getLastSeen = seenLookup;
+assert.strictEqual(dqLookups[0].trim(), 'a4');
+assert.ok(html().includes('Usuario descalificado.'));
+assert.strictEqual(w.matchups[wars.findMatchup('hispano', 'a4')].result, 3);
+assert.ok(sent.some(item => item.room === 'hispano' && item.message.startsWith('/adduhtml ') &&
+    /color:#c62828;[^>]*><span class="username">a4</.test(item.message)));
+assert.ok(!sent.some(item => item.message.includes('.war dq, "')));
+run('mod', 'dq, hispano, a4');
+assert.ok(html().includes('No se pudo descalificar'));
 sent = [];
 run('voiced', 'cancel, hispano');
 assert.ok(wars.getTourData('hispano'));
@@ -210,7 +229,20 @@ assert.strictEqual(w.type, 'lineups');
 assert.strictEqual(w.authA, undefined);
 assert.ok(html().includes('.war auth, capitán 1'));
 run('mod', 'tab, active');
+sent = [];
+run('mod', 'show, groupchathispanoalfavsbeta');
+assert.ok(sent.some(item => item.room === 'groupchat-hispano-alfavsbeta' &&
+    item.message.includes('¡Ha iniciado una Guerra de Clanes!') && !item.message.includes('>Join</button>')));
+wars.wars.groupchathispanoalfavsbeta.tourRound = 1;
+wars.wars.groupchathispanoalfavsbeta.matchups = {
+    a1: { from: 'a1', to: 'b1', result: 0 },
+    a2: { from: 'a2', to: 'b2', result: 0 },
+};
 run('mod', 'open, groupchathispanoalfavsbeta');
+sent = [];
+run('mod', 'dq, groupchathispanoalfavsbeta, \'b1\'');
+assert.strictEqual(wars.getTourData('groupchat-hispano-alfavsbeta').matchups.a1.result, 2);
+assert.ok(sent.some(item => item.room === 'groupchat-hispano-alfavsbeta' && item.message.startsWith('/adduhtml ')));
 permission = false;
 sent = [];
 run('mod', 'cancel, groupchathispanoalfavsbeta');
@@ -259,6 +291,7 @@ for (let id of ['hispano', 'groupchat-hispano-one', 'groupchat-hispano-two', 'gr
 }
 run('mod', 'tab, active');
 assert.strictEqual((html().match(/Ver guerra/g) || []).length, 4);
+assert.strictEqual((html().match(/Mostrar en sala \(\.war\)/g) || []).length, 4);
 for (let id of Object.keys(wars.wars)) wars.endTeamTour(id);
 clans.clans.alfa.name = '<script>\n&';
 run('mod', 'tab, new');
