@@ -224,6 +224,12 @@ assert.ok(html().includes('límite de guerras'));
 for (let i = 0; i < 3; i++) wars.endTeamTour('groupchat-hispano-other' + i);
 run('mod', 'launch, alfa, beta, 3, room, total, gen9randombattle, yes, , ');
 assert.ok(sent.some(item => item.message === '.war new, total, !gen9randombattle, 3, alfa, beta, room'));
+run('mod', 'cancel, hispano');
+sent = [];
+run('mod', 'launch, alfa, beta, 3, room, total, !gen7ou, yes, , ');
+assert.ok(sent.some(item => item.message === '.war new, total, gen7ou, 3, alfa, beta, room'));
+assert.strictEqual(build({ mode: 'total', tier: '!gen7ou', size: 3, clanA: 'a', clanB: 'b', location: 'room' }),
+    '.war new, total, gen7ou, 3, a, b, room');
 app.bot.rooms.hispano.users.mod = '+';
 let before = sent.length;
 assert.strictEqual(run('mod', 'cancel, hispano'), true);
@@ -238,6 +244,15 @@ run('mod', 'open, hispano');
 assert.strictEqual((html().match(/Asignar formato/g) || []).length, 7);
 assert.strictEqual((html().match(/Reemplazar/g) || []).length, 14);
 run('mod', 'cancel, hispano');
+for (let id of ['hispano', 'groupchat-hispano-one', 'groupchat-hispano-two', 'groupchat-hispano-three']) {
+    wars.newTeamTour(id, 'total', '[Gen 9] OU', 7, 'alfa', 'beta', id === 'hispano' ? 'room' : 'groupchat');
+    for (let i = 1; i <= 7; i++) {
+        wars.wars[id.replace(/-/g, '')].matchups['a' + i] = { from: 'PlayerNumber' + i, to: 'OpponentNumber' + i, result: 0 };
+    }
+}
+run('mod', 'tab, active');
+assert.strictEqual((html().match(/Ver guerra/g) || []).length, 4);
+for (let id of Object.keys(wars.wars)) wars.endTeamTour(id);
 clans.clans.alfa.name = '<script>\n&';
 run('mod', 'tab, new');
 assert.ok(!html().includes('<script>'));

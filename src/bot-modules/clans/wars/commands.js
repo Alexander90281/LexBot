@@ -11,7 +11,20 @@ const Text = Tools('text');
 const wars = require('./war.js');
 const clan = require('../clan/clan.js');
 const discord = require('../../discord/main.js');
-const warAnnouncement = require('./war-card.js').announcement;
+const warCard = require('./war-card.js');
+const warAnnouncement = warCard.announcement;
+const stadium = warCard.stadium;
+const htmlBox = html => '/addhtmlbox ' + stadium(html);
+
+function sendTotalCard(App, context, room, format, size, teamA, teamB, groupchat) {
+    try {
+        let card = warAnnouncement(context.byIdent.name, format, size, teamA, teamB,
+            (clan.getProfile(teamA) || {}).logo, (clan.getProfile(teamB) || {}).logo, groupchat);
+        context.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + card, room);
+    } catch (err) {
+        App.reportCrash(err);
+    }
+}
 
 module.exports = {
     guerra: 'war',
@@ -28,7 +41,7 @@ module.exports = {
             case 'buscar':
             case 'search':
                 if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
-                this.send('/addhtmlbox ' + wars.getTours(), this.room);
+                this.send(htmlBox(wars.getTours()), this.room);
                 break;
             case 'nuevo':
             case 'new':
@@ -42,16 +55,14 @@ module.exports = {
                 if (wars.getTourData(roomId) && roomType !== 'groupchat') return this.errorReply("Ya había una guerra en esta sala.");
                 let size = parseInt(params[3]);
                 if (size < 1) return this.errorReply("Mínimo deben ser 1 jugadores por clan.");
-                let allowRandomFormat = false;
+                let allowRandomFormat = params[2].trim().startsWith('!');
+                params[2] = params[2].trim().replace(/^!+/, '');
                 if (App.bot.formats[Text.toId(params[2])] === undefined && Text.toId(params[2]) !== 'multitier') {
                     return this.errorReply("Formato no válido.");
                 } else {
                     if (Text.toId(params[2]) === 'multitier') {
                         format = 'Multi-Tier';
                     } else {
-                        if (params[2].trim().startsWith('!')) {
-                            allowRandomFormat = true;
-                        }
                         format = App.bot.formats[Text.toId(params[2])].name;
                     }
                 }
@@ -80,8 +91,6 @@ module.exports = {
                             wars.newTeamTour(roomName, 'standard', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType));
                             wars.writeWarData();
                             App.logCommandAction(this);
-                            let display1 = this.byIdent.name + " ha iniciado una Guerra Standard entre " + Text.toId(params[4]) + " y " + Text.toId(params[5]) + " de Tier " + format + ".";
-                            this.send("/modnote " + display1, this.room);
                             let display2 = wars.viewTourStatus(roomName);
                             this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + display2, roomName);
                             let announ1 = wars.viewTourStatus(roomName, roomName);
@@ -95,11 +104,7 @@ module.exports = {
                             wars.newTeamTour(roomName1, 'total', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType));
                             wars.writeWarData();
                             App.logCommandAction(this);
-                            let display3 = this.byIdent.name + " ha iniciado una Guerra Total entre " + Text.toId(params[4]) + " y " + Text.toId(params[5]) + " en " + format + ".";
-                            this.send("/modnote " + display3, this.room);
-                            let display4 = warAnnouncement(this.byIdent.name, format, size, params[4], params[5],
-                                clan.getProfile(params[4]).logo, clan.getProfile(params[5]).logo);
-                            this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + display4, roomName1);
+                            sendTotalCard(App, this, roomName1, format, size, params[4], params[5], true);
                             let announ2 = wars.viewTourStatus(roomName1, roomName1);
                             this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + announ2, this.room);
                             discord.messageRoom('Una Guerra Total entre ' + params[4] + " y " + params[5] + ' de tier ' + format + ' ha comenzado. https://play.pokemonshowdown.com/groupchat-hispano-' + Text.toId(params[4]) + 'vs' + Text.toId(params[5]) + ' <@&750163618217328670>', 'notif');
@@ -111,8 +116,6 @@ module.exports = {
                             wars.newTeamTour(roomName2, 'lineups', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType), lineupCaptains[0], lineupCaptains[1]);
                             wars.writeWarData();
                             App.logCommandAction(this);
-                            let display5 = this.byIdent.name + " ha iniciado una Guerra Clásica entre " + Text.toId(params[4]) + " y " + Text.toId(params[5]) + " en " + format + ".";
-                            this.send("/modnote " + display5, this.room);
                             let display6 = wars.viewTourStatus(roomName2);
                             this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + display6, roomName2);
                             let announ3 = wars.viewTourStatus(roomName2, roomName2);
@@ -128,8 +131,6 @@ module.exports = {
                             wars.newTeamTour(this.room, 'standard', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType));
                             wars.writeWarData();
                             App.logCommandAction(this);
-                            let display1 = this.byIdent.name + " ha iniciado una Guerra Standard entre " + Text.toId(params[4]) + " y " + Text.toId(params[5]) + " de Tier " + format + ".";
-                            this.send("/modnote " + display1, this.room);
                             let display2 = wars.viewTourStatus(this.room);
                             this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + display2, this.room);
                             discord.messageRoom('Una Guerra Standard entre ' + params[4] + " y " + params[5] + ' de tier ' + format + ' ha comenzado. https://play.pokemonshowdown.com/hispano <@&750163618217328670>', 'notif');
@@ -138,19 +139,13 @@ module.exports = {
                             wars.newTeamTour(this.room, 'total', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType));
                             wars.writeWarData();
                             App.logCommandAction(this);
-                            let display3 = this.byIdent.name + " ha iniciado una Guerra Total entre " + Text.toId(params[4]) + " y " + Text.toId(params[5]) + " en " + format + ".";
-                            this.send("/modnote " + display3, this.room);
-                            let display4 = warAnnouncement(this.byIdent.name, format, size, params[4], params[5],
-                                clan.getProfile(params[4]).logo, clan.getProfile(params[5]).logo);
-                            this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display4, this.room);
+                            sendTotalCard(App, this, this.room, format, size, params[4], params[5]);
                             discord.messageRoom('Una Guerra Total entre ' + params[4] + " y " + params[5] + ' de tier ' + format + ' ha comenzado. https://play.pokemonshowdown.com/hispano <@&750163618217328670>', 'notif');
                             break;
                         case 'lineups':
                             wars.newTeamTour(this.room, 'lineups', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType), lineupCaptains[0], lineupCaptains[1]);
                             wars.writeWarData();
                             App.logCommandAction(this);
-                            let display5 = this.byIdent.name + " ha iniciado una Guerra Clásica entre " + Text.toId(params[4]) + " y " + Text.toId(params[5]) + " en " + format + ".";
-                            this.send("/modnote " + display5, this.room);
                             let display6 = wars.viewTourStatus(this.room);
                             this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + display6, this.room);
                             discord.messageRoom('Una Guerra Clásica entre ' + params[4] + " y " + params[5] + ' de tier ' + format + ' ha comenzado. https://play.pokemonshowdown.com/hispano <@&750163618217328670>', 'notif');
@@ -166,10 +161,8 @@ module.exports = {
                 if (!this.can('war', this.room)) return this.replyAccessDenied('war');
                 let tourData = wars.getTourData(roomId);
                 if (!tourData) return this.reply("No había ninguna guerra en esta sala.");
-                let display1 = this.byIdent.name + " ha cancelado la guerra entre " + Text.toId(tourData.teamA) + " y " + Text.toId(tourData.teamB) + ".";
-                this.send("/modnote " + display1, this.room);
                 let display2 = '<div class="broadcast-red"><strong>' + this.byIdent.name + ' ha cancelado la Guerra entre ' + tourData.teamA + ' y ' + tourData.teamB + '!</strong><br>Usa el comando <b>' + this.token + 'war request</b> para solicitar otra guerra.</div><br>';
-                this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display2, this.room);
+                this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + stadium(display2), this.room);
                 if (wars.warRoomType(roomId) === 'groupchat') this.send('/deletegroupchat', this.room);
                 wars.endTeamTour(roomId);
                 wars.writeWarData();
@@ -186,10 +179,10 @@ module.exports = {
                 let freePlaces = wars.getFreePlaces(roomId);
                 if (freePlaces > 0) {
                     let display1 = '<b>' + clan.nameColor(this.byIdent.name) + '</b> se ha unido a la guerra. Quedan <b>' + freePlaces + '</b> plazas.';
-                    this.send("/addhtmlbox " + display1, this.room);
+                    this.send(htmlBox(display1), this.room);
                 } else {
                     let display2 = '<b>' + clan.nameColor(this.byIdent.name) + '</b> se ha unido a la guerra. Inicia la guerra!';
-                    this.send("/addhtmlbox " + display2, this.room);
+                    this.send(htmlBox(display2), this.room);
                     wars.startTeamTour(roomId);
                     let view = wars.viewTourStatus(roomId);
                     this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + view, this.room);
@@ -204,7 +197,7 @@ module.exports = {
                 if (err1) return this.reply(err1);
                 let freePlaces1 = wars.getFreePlaces(roomId);
                 let display3 = '<b>' + clan.nameColor(this.byIdent.name) + '</b> ha salido de la guerra. Quedan <b>' + freePlaces1 + '</b> plazas.';
-                this.send("/addhtmlbox " + display3, this.room);
+                this.send(htmlBox(display3), this.room);
                 break;
             case 'auth':
                 if (!this.can('war', this.room)) return this.replyAccessDenied('war');
@@ -240,7 +233,7 @@ module.exports = {
                 if (err3) return this.reply(err3);
                 if (Text.toId(this.byIdent.name) === Text.toId(tourData2.authA)) disp = ' <b>' + clan.nameColor(this.byIdent.name) + '</b> ha registrado la alineación para <b>' + tourData2.teamA + '</b>.';
                 if (Text.toId(this.byIdent.name) === Text.toId(tourData2.authB)) disp = ' <b>' + clan.nameColor(this.byIdent.name) + '</b> ha registrado la alineación para <b>' + tourData2.teamB + '</b>.';
-                this.send("/addhtmlbox " + disp, this.room);
+                this.send(htmlBox(disp), this.room);
                 break;
             case 'empezar':
             case 'begin':
@@ -264,10 +257,10 @@ module.exports = {
                 let freePlaces3 = wars.getFreePlaces(roomId);
                 if (freePlaces3 > 0) {
                     disp1 = '<b>' + clan.nameColor(this.byIdent.name) + '</b> ha cambiado la cantidad de jugadores a <b>' + parseInt(params[1]) + '</b>. Quedan <b>' + freePlaces3 + '</b> plazas.';
-                    this.send("/addhtmlbox " + disp1, this.room);
+                    this.send(htmlBox(disp1), this.room);
                 } else {
                     disp1 = '<b>' + clan.nameColor(this.byIdent.name) + '</b> ha cambiado la cantidad de jugadores a <b>' + parseInt(params[1]) + '</b>. Inicia la guerra!';
-                    this.send("/addhtmlbox" + disp1, this.room);
+                    this.send(htmlBox(disp1), this.room);
                     wars.startTeamTour(roomId);
                     let view2 = wars.viewTourStatus(roomId);
                     this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + view2, this.room);
@@ -283,7 +276,7 @@ module.exports = {
                 let userk = App.userdata.getLastSeen(params[1]);
                 if (userk) userk = userk.name; else userk = Text.toId(params[1]);
                 let display5 = '<b>' + clan.nameColor(userk) + '</b> fue descalificado por <b>' + clan.nameColor(this.byIdent.name) + '</b>.';
-                this.send("/addhtmlbox " + display5, this.room);
+                this.send(htmlBox(display5), this.room);
                 if (wars.isRoundEnded(roomId)) {
                     wars.autoEnd(roomId);
                     wars.writeWarData();
@@ -303,7 +296,7 @@ module.exports = {
                 let userWinner = App.userdata.getLastSeen(params[1]);
                 if (userWinner) userWinner = userWinner.name; else userWinner = Text.toId(params[1]);
                 let display10 = `<b>${clan.nameColor(this.byIdent.name)}</b> le ha consedido la victoria a <b>${clan.nameColor(userWinner)}</b>.`;
-                this.send("/addhtmlbox " + display10, this.room);
+                this.send(htmlBox(display10), this.room);
                 if (wars.isRoundEnded(roomId)) {
                     wars.autoEnd(roomId);
                     wars.writeWarData();
@@ -335,7 +328,7 @@ module.exports = {
                 wars.writeWarData();
                 if (err5) return this.reply(err5);
                 let display6 = '<b>' + clan.nameColor(usera) + '</b> ha sido reemplazado por <b>' + clan.nameColor(userb) + '</b>.';
-                this.send("/addhtmlbox " + display6, this.room);
+                this.send(htmlBox(display6), this.room);
                 let view4 = wars.viewTourStatus(roomId);
                 this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + view4, this.room);
                 break;
@@ -350,7 +343,7 @@ module.exports = {
                 wars.writeWarData();
                 App.logCommandAction(this);
                 let display7 = clan.nameColor(this.byIdent.name, true) + ' ha invalidado la batalla entre <b>' + clan.nameColor(tourData5.matchups[matchupId].from) + '</b> y <b>' + clan.nameColor(tourData5.matchups[matchupId].to) + '</b>.';
-                this.send("/addhtmlbox " + display7, this.room);
+                this.send(htmlBox(display7), this.room);
                 let view5 = wars.viewTourStatus(roomId);
                 this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + view5, this.room);
                 break;
@@ -379,7 +372,7 @@ module.exports = {
                 let group = Text.toId(params[1]);
                 wars.inviteMembers(group, this.room);
                 let display = 'Los miembros de <b>' + params[1] + '</b> han sido invitados a la sala por <b>' + clan.nameColor(this.byIdent.name) + '</b>.';
-                this.send("/addhtmlbox " + display, this.room);
+                this.send(htmlBox(display), this.room);
                 break;
             case 'request':
                 if (params.length < 6) return this.restrictReply("Uso: " + this.token + "war request, Total/Lineups, Tier/Multitier, Jugadores, Clan 1, Clan 2, Capitan 1, Capitan 2 (Capitanes y Multitier solo aplica para lineups. Debes enviar este comando por MP a PHBot para hacer efectiva la solicitud).");
@@ -419,7 +412,7 @@ module.exports = {
                 req += '<li><b>Formato</b>: ' + format1 + '</li><li><b>Jugadores</b>: ' + size1 + '</li><li><b>Clanes</b>: <font color=green><b>' + params[4] + '</b></font> y <font color=green><b>' + params[5] + '</b></font></li>';
                 if (params[1] === 'lineups') req += '<li><b>Capitanes</b>: [<font color=green><b>' + params[4] + '</b></font>] <b><span class="username">' + clan.nameColor(nameA, true) + '</span></b> y [<font color=green><b>' + params[5] + '</b></font>] <b><span class="username">' + clan.nameColor(nameB, true) + '</span></b></li>';
                 req += '</ul></details>';
-                this.send("/addrankhtmlbox %," + req, Text.mainRoom(App));
+                this.send("/addrankhtmlbox %," + stadium(req), Text.mainRoom(App));
                 if (params[1] === 'total') discord.messageRoom('<@&654192387765305345> Solicitante: ' + this.byIdent.name + ', Modo: Total, Formato: ' + format1 + ', Jugadores: ' + size1 + ', Clanes: ' + params[4] + ' y ' + params[5], 'room');
                 if (params[1] === 'lineups') discord.messageRoom('<@&654192387765305345> Solicitante: ' + this.byIdent.name + ', Modo: Clásica, Formato: ' + format1 + ', Jugadores: ' + size1 + ', Clanes: ' + params[4] + ' y ' + params[5] + ', Capitanes: [' + params[4] + '] ' + nameA + ' y [' + params[5] + '] ' + nameB, 'room');
                 this.pmReply("Tu solicitud de guerra ha sido enviada al staff.");

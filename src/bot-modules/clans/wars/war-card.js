@@ -3,18 +3,26 @@
 const Text = Tools('text');
 const esc = value => Text.escapeHTML(value);
 const imageUrl = require('../clan/boxes.js').imageUrl;
+const BACKGROUND = 'https://i.postimg.cc/hPKqX1kV/800px-Estadio-Pokemon-2-SSBU.jpg';
 
-function announcement(host, format, size, teamA, teamB, logoA, logoB) {
+// Showdown strips rgba() and layered backgrounds, so the veil is a hex color on an inner cell
+function stadium(content) {
+    return ('<table align="center" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f4f7fa" ' +
+        'style="max-width:480px;border-collapse:collapse;color:#111;line-height:1.3;' +
+        'background-image:url(' + BACKGROUND + ');background-size:cover;background-position:center;">' +
+        '<tbody><tr><td style="padding:4px;background-color:#f4f7fad9;">' + content +
+        '</td></tr></tbody></table>').replace(/[\r\n]/g, '');
+}
+
+// Showdown rejects "send" buttons in groupchats unless the sender is global staff
+function announcement(host, format, size, teamA, teamB, logoA, logoB, groupchat) {
     let logo = value => {
-        let url = imageUrl(value);
+        let url = value ? imageUrl(value) : '';
         return url ? '<img src="' + url.replace(/&/g, '&amp;').replace(/,/g, '&#44;') +
             '" width="64" height="64" border="0" alt="Clan logo" ' +
             'style="background:transparent; border:0;">' : '';
     };
-    return ('<table align="center" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f4f7fa" ' +
-        'style="max-width:480px;border-collapse:collapse;color:#111;line-height:1.3;' +
-        'background-image:linear-gradient(rgba(255,255,255,0.85),rgba(255,255,255,0.85)),' +
-        'url(https://play.pokemonshowdown.com/fx/bg-spl.png);background-size:cover;background-position:center;">' +
+    return stadium('<table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">' +
         '<tbody><tr><td colspan="3" style="padding:6px;text-align:center;">' +
         '<b>¡Ha iniciado una Guerra de Clanes!</b><br />Host: ' + esc(host) +
         '<br />Formato: ' + esc(format) + '<br />Modo: Total<br />Jugadores: ' + esc(size) + ' vs ' + esc(size) +
@@ -22,8 +30,9 @@ function announcement(host, format, size, teamA, teamB, logoA, logoB) {
         logo(logoA) + '<br /><b>' + esc(teamA) + '</b></td><td width="10%" style="text-align:center;"><b>vs</b></td>' +
         '<td width="45%" style="padding:4px;text-align:center;">' + logo(logoB) + '<br /><b>' + esc(teamB) +
         '</b></td></tr><tr><td colspan="3" style="padding:4px 6px 6px;text-align:center;">' +
-        '<button class="button" name="send" value=".war join">Join</button>' +
-        '</td></tr></tbody></table>').replace(/[\r\n]/g, '');
+        (groupchat ? 'Para participar: <b>.war join</b>' :
+            '<button class="button" name="send" value=".war join">Join</button>') +
+        '</td></tr></tbody></table>');
 }
 
 function scores(war) {
@@ -40,18 +49,18 @@ function player(name, color) {
         '><span class="username">' + esc(name) + '</span></b>';
 }
 
-function render(war, final, linkRoom, displayName) {
+function render(war, final, linkRoom, displayName, plain) {
     let score = final || scores(war);
     let teamA = esc(war.teamA);
     let teamB = esc(war.teamB);
     let mode = war.type === 'lineups' ? 'Clásica' :
         war.type === 'total' ? 'Total' : 'Standard';
-    let html = '<table align="center" width="100%" cellspacing="0" cellpadding="0" ' +
-        'style="max-width:480px;border-collapse:collapse;font-size:11.5px;line-height:1.25;margin:2px auto;">' +
-        '<tbody><tr><td colspan="4" bgcolor="#d9e8f5" style="padding:6px 10px;text-align:center;">' +
+    let html = '<table width="100%" cellspacing="0" cellpadding="0" ' +
+        'style="border-collapse:collapse;font-size:11.5px;line-height:1.25;">' +
+        '<tbody><tr><td colspan="4" style="padding:6px 10px;text-align:center;background-color:#d9e8f5d9;">' +
         '<b>' + teamA + ' [' + esc(score.A) + '] vs [' + esc(score.B) + '] ' + teamB + '</b><br />' +
         esc(mode) + ' · ' + esc(war.format) + '</td></tr>' +
-        '<tr><td colspan="4" bgcolor="#f0f5f8" style="padding:2px 6px;text-align:center;">' +
+        '<tr><td colspan="4" style="padding:2px 6px;text-align:center;background-color:#f0f5f8d9;">' +
         'Verde = Ganó · Rojo = Perdió · Publica tu replay/link y haz clic en tu rival para retarlo</td></tr>';
     if (!war.tourRound) {
         let instructions = war.type === 'lineups' ?
@@ -105,8 +114,10 @@ function render(war, final, linkRoom, displayName) {
         }
         html += '</td></tr>';
     }
-    return (html + '</tbody></table>').replace(/[\r\n]/g, '');
+    html = (html + '</tbody></table>').replace(/[\r\n]/g, '');
+    return plain ? html : stadium(html);
 }
 
 module.exports = render;
 module.exports.announcement = announcement;
+module.exports.stadium = stadium;
