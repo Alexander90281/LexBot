@@ -467,6 +467,31 @@ function renderManagement(App, ui, clanId, perms, requestedPage) {
     return html;
 }
 
+function renderLineups(App, userid) {
+    let html = '';
+    for (let id of Object.keys(wars.wars)) {
+        let war = wars.wars[id];
+        if (war.type !== 'lineups' || war.tourRound ||
+            (Text.toId(war.authA) !== userid && Text.toId(war.authB) !== userid)) continue;
+        let room = war.room || (war.roomType === 'groupchat' ?
+            'groupchat-' + Text.mainRoom(App) + '-' + id.slice(Text.toId('groupchat-' + Text.mainRoom(App) + '-').length) : id);
+        let own = Text.toId(war.authA) === userid ? war.teamAMembers : war.teamBMembers;
+        let fields = Array.from({ length: war.size }, (_, i) => '{p' + (i + 1) + '}');
+        let command = '/msgroom ' + Text.toRoomid(Text.mainRoom(App)) + ', /botmsg ' +
+            Text.toId(App.bot.getBotNick()) + ', ' + commandToken(App) + 'war reg, ' + Text.toRoomid(room) + ', ' + fields.join(', ');
+        html += '<hr /><b>Registrar alineación: ' + esc(war.teamA) + ' vs ' + esc(war.teamB) + '</b><br />' +
+            (Object.keys(own || {}).length ? 'Registrada (oculta). Puedes actualizarla antes de que inicie la guerra.<br />' : '') +
+            'Ingresa los nombres de los usuarios en el orden establecido de las tiers.' +
+            '<form data-submitsend="' + attr(command) + '">';
+        for (let i = 0; i < war.size; i++) {
+            html += 'Jugador ' + (i + 1) + ' (' + esc(war.tierOrder && war.tierOrder[i] || 'Slot ' + (i + 1)) +
+                '): <input name="p' + (i + 1) + '" maxlength="18" /><br />';
+        }
+        html += '<button class="button" type="submit">Registrar alineación</button></form>';
+    }
+    return html;
+}
+
 function renderPage(App, context, result) {
     let ui = makeUi(App);
     let userid = context.byIdent.id;
@@ -504,7 +529,7 @@ function renderPage(App, context, result) {
         if (staff) html += '<br />' + ui.button('← Volver a clanes', 'view', 'clans');
         html += renderManagement(App, ui, managedId, access(App, userid, managedId), result.page);
     } else if (view === 'my') {
-        html += '<hr /><b>Mi clan</b><br />' + boxes.card(ownId);
+        html += '<hr /><b>Mi clan</b><br />' + renderLineups(App, userid) + boxes.card(ownId);
         if (access(App, userid, ownId).lead) html += colorEditor(ui, ownId);
         let count = Object.keys(clanes.clans[ownId].members || {}).length;
         let page = pageIndex(result.page, count);

@@ -15,8 +15,19 @@ const warCard = require('./war-card.js');
 const warAnnouncement = warCard.announcement;
 const stadium = warCard.stadium;
 const htmlBox = html => '/addhtmlbox ' + stadium(html);
+const clansplay = require('../clan/clansplay.js').clansplay;
 
-function sendTotalCard(App, context, room, format, size, teamA, teamB, groupchat) {
+function privateReply(context, message) {
+    return context.isPM ? context.reply(message) : context.sendPM(context.byIdent.id, message);
+}
+
+function openClanPage(App, context) {
+    let pageContext = Object.create(context);
+    pageContext.arg = 'view, my';
+    return clansplay.call(pageContext, App);
+}
+
+function sendTotalCard(App, context, room, format, size, teamA, teamB, groupchat, war) {
     try {
         let card = warAnnouncement(context.byIdent.name, format, size, teamA, teamB,
             (clan.getProfile(teamA) || {}).logo, (clan.getProfile(teamB) || {}).logo, groupchat, {
@@ -25,6 +36,9 @@ function sendTotalCard(App, context, room, format, size, teamA, teamB, groupchat
                 botNick: Text.parseUserIdent(App.bot.getBotNick()).id,
                 warRoom: room,
                 token: context.token,
+                type: war && war.type,
+                authA: war && war.authA,
+                authB: war && war.authB,
             });
         context.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + card, room);
     } catch (err) {
@@ -120,10 +134,10 @@ module.exports = {
                             this.send("/subroomgroupchat " + gcname2, this.room);
                             let roomName2 = 'groupchat-' + Text.mainRoom(App) + '-' + Text.toId(gcname2);
                             wars.newTeamTour(roomName2, 'lineups', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType), lineupCaptains[0], lineupCaptains[1]);
+                            wars.wars[Text.toId(roomName2)].host = this.byIdent.name;
                             wars.writeWarData();
                             App.logCommandAction(this);
-                            let display6 = wars.viewTourStatus(roomName2);
-                            this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + display6, roomName2);
+                            sendTotalCard(App, this, roomName2, format, size, params[4], params[5], true, wars.getTourData(roomName2));
                             let announ3 = wars.viewTourStatus(roomName2, roomName2);
                             this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + announ3, this.room);
                             discord.messageRoom('Una Guerra Clásica entre ' + params[4] + " y " + params[5] + ' de tier ' + format + ' ha comenzado. https://play.pokemonshowdown.com/groupchat-hispano-' + Text.toId(params[4]) + 'vs' + Text.toId(params[5]) + ' <@&750163618217328670>', 'notif');
@@ -150,10 +164,10 @@ module.exports = {
                             break;
                         case 'lineups':
                             wars.newTeamTour(this.room, 'lineups', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType), lineupCaptains[0], lineupCaptains[1]);
+                            wars.wars[Text.toId(this.room)].host = this.byIdent.name;
                             wars.writeWarData();
                             App.logCommandAction(this);
-                            let display6 = wars.viewTourStatus(this.room);
-                            this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + display6, this.room);
+                            sendTotalCard(App, this, this.room, format, size, params[4], params[5], false, wars.getTourData(this.room));
                             discord.messageRoom('Una Guerra Clásica entre ' + params[4] + " y " + params[5] + ' de tier ' + format + ' ha comenzado. https://play.pokemonshowdown.com/hispano <@&750163618217328670>', 'notif');
                             break;
                         default:
@@ -181,6 +195,14 @@ module.exports = {
                 if (params.length > 1) {
                     roomId = Text.toRoomid(params[1]);
                     if (!roomId || !wars.getTourData(roomId)) return this.reply('No había ninguna guerra en la sala indicada.');
+                }
+                let joinWar = wars.getTourData(roomId);
+                if (joinWar && joinWar.type === 'lineups') {
+                    if (Text.toId(this.byIdent.name) !== Text.toId(joinWar.authA) &&
+                        Text.toId(this.byIdent.name) !== Text.toId(joinWar.authB)) {
+                        return privateReply(this, 'Solo los capitanes designados pueden registrar la alineación.');
+                    }
+                    return openClanPage(App, this);
                 }
                 let err = wars.joinTeamTour(roomId, this.byIdent.name, clan.findClanFromMember(this.byIdent.name));
                 wars.writeWarData();
@@ -227,23 +249,29 @@ module.exports = {
                 App.logCommandAction(this);
                 if (err2) return this.reply(err2);
                 let display4 = this.byIdent.name + ' ha cambiado los Capitanes para la guerra.';
-                this.send("/modnote " + display4, this.room);
+                this.send(htmlBox(Text.escapeHTML(display4)), this.room);
                 break;
             case 'lineup':
             case 'alineacion':
             case 'registrar':
             case 'reg':
-                let disp;
+                if (this.isPM && params.length > 1 && wars.getTourData(Text.toRoomid(params[1]))) {
+                    roomId = Text.toRoomid(params.splice(1, 1)[0]);
+                }
                 let tourData2 = wars.getTourData(roomId);
-                if (!tourData2) return this.reply("No hay una guerra en curso en esta sala.");
-                if (Text.toId(this.byIdent.name) !== Text.toId(tourData2.authA) && Text.toId(this.byIdent.name) !== Text.toId(tourData2.authB)) return this.reply("Debes ser Capitan de uno de los dos clanes para hacer esto.");
-                let err3 = wars.regParticipants(roomId, this.byIdent.name, target);
+                if (!tourData2) return privateReply(this, "No hay una guerra en curso en esta sala.");
+                if (Text.toId(this.byIdent.name) !== Text.toId(tourData2.authA) && Text.toId(this.byIdent.name) !== Text.toId(tourData2.authB)) return privateReply(this, "Solo los capitanes designados pueden registrar la alineación.");
+                let err3 = wars.regParticipants(roomId, this.byIdent.name, params.join(','));
+                if (err3) return privateReply(this, err3);
                 wars.writeWarData();
-                App.logCommandAction(this);
-                if (err3) return this.reply(err3);
-                if (Text.toId(this.byIdent.name) === Text.toId(tourData2.authA)) disp = ' <b>' + clan.nameColor(this.byIdent.name) + '</b> ha registrado la alineación para <b>' + tourData2.teamA + '</b>.';
-                if (Text.toId(this.byIdent.name) === Text.toId(tourData2.authB)) disp = ' <b>' + clan.nameColor(this.byIdent.name) + '</b> ha registrado la alineación para <b>' + tourData2.teamB + '</b>.';
-                this.send(htmlBox(disp), this.room);
+                if (wars.getFreePlaces(roomId) === 0) {
+                    if (!wars.startTeamTour(roomId)) return privateReply(this, 'No se pudo iniciar la guerra.');
+                    this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + wars.viewTourStatus(roomId), roomId);
+                    privateReply(this, 'Alineación registrada. La guerra ha comenzado.');
+                } else {
+                    privateReply(this, 'Alineación registrada en secreto. Esperando al otro capitán.');
+                }
+                if (this.isPM) openClanPage(App, this);
                 break;
             case 'empezar':
             case 'begin':
@@ -254,7 +282,7 @@ module.exports = {
                 if (tourData3.tourRound !== 0) return this.reply("La guerra ya había empezado.");
                 let freePlaces2 = wars.getFreePlaces(roomId);
                 if (freePlaces2 > 0) return this.reply("Aún quedan plazas libres.");
-                wars.startTeamTour(roomId);
+                if (!wars.startTeamTour(roomId)) return this.reply("No se pudo iniciar la guerra.");
                 let view1 = wars.viewTourStatus(roomId);
                 this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + view1, this.room);
                 break;
@@ -360,6 +388,14 @@ module.exports = {
             case 'ronda':
             case 'round':
                 if (!this.can('broadcast', this.room)) return this.replyAccessDenied('broadcast');
+                let waiting = wars.getTourData(roomId);
+                if (waiting && waiting.type === 'lineups' && !waiting.tourRound) {
+                    let hostContext = Object.create(this);
+                    hostContext.byIdent = { name: waiting.host || this.byIdent.name };
+                    sendTotalCard(App, hostContext, roomId, waiting.format, waiting.size, waiting.teamA, waiting.teamB,
+                        waiting.roomType === 'groupchat', waiting);
+                    break;
+                }
                 let display8 = wars.viewTourStatus(roomId);
                 this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display8, this.room);
                 break;

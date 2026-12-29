@@ -183,8 +183,14 @@ assert.strictEqual(w.authA, 'a1');
 assert.strictEqual(w.authB, 'b1');
 assert.ok(sent.some(item => item.message === '.war new, lineups, multitier, 3, alfa, beta, room, a1, b1'));
 assert.ok(['a1', 'b1'].every(user => sent.some(item => item.user === user && item.message.includes('.war reg'))));
-assert.ok(html().includes('.war reg, jugador 1'));
+assert.ok(html().includes('Mi clan'));
 assert.strictEqual(wars.regParticipants('hispano', 'a1', 'reg,a1,a2,a3'), null);
+run('mod', 'open, hispano');
+assert.ok(html().includes('Registrada (oculta)') && !html().includes('<span class="username">a2'));
+sent = [];
+run('mod', 'show, hispano');
+assert.ok(sent.some(item => item.room === 'hispano' && item.message.startsWith('/adduhtml ') &&
+    item.message.includes('¡Ha iniciado una Guerra de Clanes!') && !item.message.includes('<span class="username">a2')));
 assert.strictEqual(wars.regParticipants('hispano', 'b1', 'reg,b1,b2,b3'), null);
 wars.startTeamTour('hispano');
 run('mod', 'open, hispano');
@@ -237,6 +243,7 @@ assert.strictEqual(sent.length, before);
 app.bot.rooms.hispano.users.mod = '%';
 run('mod', 'cancel, hispano');
 wars.newTeamTour('hispano', 'lineups', 'Multi-Tier', 7, 'alfa', 'beta', 'room', 'a1', 'b1');
+wars.wars.hispano.tourRound = 1;
 for (let i = 1; i <= 7; i++) {
     wars.wars.hispano.matchups['a' + i] = { from: 'a' + i, to: 'b' + i, result: 0 };
 }
