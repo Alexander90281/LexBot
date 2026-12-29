@@ -50,23 +50,25 @@ function command(fn, arg, room = 'hispano', token = '.') {
 function cards() {
     return sent.filter(entry => entry.message.startsWith('/adduhtml '));
 }
-const stadiumUrl = 'https://i.postimg.cc/hPKqX1kV/800px-Estadio-Pokemon-2-SSBU.jpg';
+const stadiumUrl = 'https://i.postimg.cc/SRQ75GNX/images.png';
 function stadium(html) {
-    assert.ok(html.includes('bgcolor="#f4f7fa"'));
+    assert.ok(html.includes('bgcolor="#f3ead2"'));
     assert.ok(html.includes('background-image:url(' + stadiumUrl + ');background-size:cover;background-position:center;'));
-    assert.ok(html.includes('background-color:#f4f7faa6;'));
-    assert.ok(!/bg-spl|linear-gradient|Personalizada|opacity|display\s*:\s*(?:flex|inline-table)|(?:^|[; "])gap\s*:|rgba\s*\(|object-fit|[\r\n]/i.test(html));
+    assert.ok(html.includes('background-color:#fcf8ea99;') && html.includes('border:1px solid #2b6777;'));
+    assert.ok(!/bg-spl|linear-gradient|Personalizada|opacity|display\s*:\s*(?:flex|grid|inline-table)|(?:^|[; "])gap\s*:|rgba\s*\(|object-fit|[\r\n]/i.test(html));
 }
 function safe(html) {
     stadium(html);
     assert.ok(html.includes('max-width:520px') && html.includes('border-collapse:collapse'));
     assert.ok(!/#d9e8f5|#f0f5f8|overflow\s*:\s*hidden/i.test(html));
-    assert.ok((html.match(/<hr style="border:0;border-top:1px solid #6b7a88;/g) || []).length >= 3);
-    assert.ok(html.includes('<b style="color:#c62828;">Rojo</b> = Perdió &nbsp;|&nbsp; <b style="color:#0b5d1e;">Verde</b> = Ganó'));
+    assert.ok((html.match(/<hr style="border:0;border-top:1px solid #4d7782;/g) || []).length >= 3);
+    assert.ok(html.includes('<b style="color:#a92a22;">&#9679; Perdió</b> &nbsp;&middot;&nbsp; <b style="color:#126b3a;">&#9679; Ganó</b>'));
+    assert.ok(html.includes("font-family:'Trebuchet MS',sans-serif;") && html.includes('font-family:Verdana,sans-serif;'));
+    assert.ok(html.includes('Publica el link de tu batalla en el chat') && html.includes('(Haz clic en tu rival para retarlo)'));
     assert.ok(html.includes('width="44%" align="right" style="vertical-align:middle;"'));
     assert.ok(html.includes('width="12%" align="center" style="vertical-align:middle;"'));
     assert.ok(html.includes('width="44%" align="left" style="vertical-align:middle;"'));
-    assert.ok(html.includes('padding:10px 14px;background-color:#f4f7faa6;'));
+    assert.ok(html.includes('padding:10px 14px;background-color:#fcf8ea99;'));
     let finished = html.includes('height:8px;line-height:8px;font-size:1px;');
     assert.strictEqual(html.split('background-image:url(' + stadiumUrl + ')').length - 1, finished ? 2 : 1);
     if (finished) {
@@ -74,57 +76,44 @@ function safe(html) {
             html.indexOf('<tr><td style="height:8px;line-height:8px;font-size:1px;">&nbsp;</td></tr>'));
         assert.ok(html.lastIndexOf('background-image:url(' + stadiumUrl + ')') >
             html.indexOf('<tr><td style="height:8px;line-height:8px;font-size:1px;">&nbsp;</td></tr>'));
-        assert.strictEqual((html.match(/background-color:#f4f7faa6;/g) || []).length, 2);
+        assert.strictEqual((html.match(/background-color:#fcf8ea99;/g) || []).length, 2);
     }
 }
 function headerScores(html, a, b) {
-    assert.ok(html.includes('<b style="font-size:14px;color:#111;">[' + a + ']</b>'));
-    assert.ok(html.includes('<b style="font-size:14px;color:#111;">[' + b + ']</b>'));
+    assert.ok(html.includes('<b style="color:#132a33;font-size:14px;">[' + a + ']</b>'));
+    assert.ok(html.includes('<b style="color:#132a33;font-size:14px;">[' + b + ']</b>'));
 }
 function announcement(html, groupchat) {
     stadium(html);
     let title = html.indexOf('¡Ha iniciado una Guerra de Clanes!');
-    let matchup = html.indexOf('<td width="46%" align="right" valign="middle" style="padding:4px 6px 4px 4px;vertical-align:middle;">');
-    let center = html.indexOf('<td width="8%" align="center" valign="middle" style="padding:4px 4px;vertical-align:middle;white-space:nowrap;">');
-    let right = html.indexOf('<td width="46%" align="left" valign="middle" style="padding:4px 4px 4px 6px;vertical-align:middle;">');
-    let details = html.indexOf('<ul style="margin:6px 0 8px 22px;padding:0;text-align:left;font-size:13px;line-height:1.45;color:#111;">');
+    let matchup = html.indexOf('<td width="46%" align="right" valign="middle" style="vertical-align:middle;">');
+    let center = html.indexOf('<td width="8%" align="center" valign="middle" style="vertical-align:middle;">');
+    let right = html.indexOf('<td width="46%" align="left" valign="middle" style="vertical-align:middle;">');
+    let details = html.indexOf('<ul style="margin:6px 0 8px 22px;padding:0;text-align:left;font-family:Verdana,sans-serif;font-size:12.5px;line-height:1.5;color:#132a33;">');
     let action = html.indexOf(groupchat ? 'Para participar:' : '>Join</button>');
     assert.ok(title !== -1 && !html.includes('Personalizada'));
     assert.ok(title < matchup && matchup < details && details < action);
     assert.ok(matchup < center && center < right && right < details);
     assert.ok(html.includes('style="border-collapse:collapse;table-layout:fixed;"'));
-    assert.ok(html.includes('font-size:15px;font-weight:bold;color:#111;letter-spacing:0.2px;'));
-    assert.ok((html.match(/<hr style="border:0;border-top:1px solid #8a96a3;margin:6px 10px;" \/>/g) || []).length === 3);
-    assert.ok(html.includes('<li><b>Host:</b> <font color='));
-    assert.ok(html.includes('</font></li><li><b>Formato:</b> [Gen 9] OU</li><li><b>Modo:</b> Total</li>' +
-        '<li><b>Jugadores:</b> 3 vs 3</li>'));
+    assert.ok(html.includes("font-family:'Trebuchet MS',sans-serif;font-size:16px;font-weight:bold;color:#132a33;"));
+    assert.ok((html.match(/<hr style="border:0;border-top:1px solid #4d7782;margin:6px 10px;" \/>/g) || []).length === 3);
+    assert.ok(html.includes('<li><b style="color:#0b4f6c;">Host:</b> <font color='));
+    assert.ok(html.includes('</font></li><li><b style="color:#0b4f6c;">Formato:</b> [Gen 9] OU</li>' +
+        '<li><b style="color:#0b4f6c;">Modo:</b> Total</li><li><b style="color:#0b4f6c;">Jugadores:</b> 3 vs 3</li>'));
     assert.ok(html.includes('https://example.com/alfa.png'));
     assert.ok(html.includes('https://example.com/beta.png'));
-    let alfa = html.indexOf('<b style="font-size:14px;color:#0b5d1e;">alfa</b>');
-    let versus = html.indexOf('<b style="font-size:14px;color:#111;">vs</b>');
-    let beta = html.indexOf('<b style="font-size:14px;color:#0b5d1e;">beta</b>');
+    let alfa = html.indexOf('font-size:15px;font-weight:bold;color:#0b4f6c;">alfa</b>');
+    let versus = html.indexOf('font-size:14px;color:#132a33;">VS</b>');
+    let beta = html.indexOf('font-size:15px;font-weight:bold;color:#0b4f6c;">beta</b>');
     assert.ok(matchup < alfa && alfa < html.indexOf('alfa.png') && html.indexOf('alfa.png') < center);
     assert.ok(center < versus && versus < right);
     assert.ok(right < html.indexOf('beta.png') && html.indexOf('beta.png') < beta && beta < details);
-    assert.ok((html.match(/color:#0b5d1e;/g) || []).length === 2);
-    assert.ok(!/<br\s*\/>\s*<b>/.test(html));
-    assert.strictEqual((html.match(/<table\b/g) || []).length, 3);
-    let images = html.match(/<img\b[^>]*>/g);
-    assert.strictEqual(images.length, 2);
-    images.forEach(image => {
-        assert.ok(image.includes('width="60" height="60" border="0"') &&
-            image.includes('background:transparent;border:0;vertical-align:middle;'));
-        assert.ok(!/object-fit|rgba\s*\(/i.test(image));
-    });
-    assert.ok(images[0].includes('margin-left:6px;') && !images[0].includes('margin-right'));
-    assert.ok(images[1].includes('margin-right:6px;') && !images[1].includes('margin-left'));
+    assert.strictEqual((html.match(/width:56px;height:56px;border-radius:50%;border:2px solid #0b4f6c;background:#fdfaf0 url\(/g) || []).length, 2);
     if (groupchat) {
-        assert.ok(!html.includes('<button') &&
-            html.includes('<td colspan="3" style="padding:4px 6px 6px;text-align:center;">Para participar: <b>.war join</b>'));
+        assert.ok(!html.includes('<button') && html.includes('Para participar: <b>.war join</b>'));
     } else {
         assert.strictEqual((html.match(/<button\b/g) || []).length, 1);
-        assert.ok(html.includes('<td colspan="3" style="padding:4px 6px 6px;text-align:center;"><button name="send" ' +
-            'value="/msgroom hispano, /botmsg lexbot, .war join, hispano" ' +
+        assert.ok(html.includes('<button name="send" value="/msgroom hispano, /botmsg lexbot, .war join, hispano" ' +
             'style="font-size:13px;font-weight:bold;padding:4px 16px;">Join</button>'));
         assert.ok(!html.includes('value=".war join"'));
     }
@@ -139,18 +128,17 @@ wars.wars.hispano.host = 'originalhost';
 let configuredCard = render.announcement('mod', '[Gen 9] OU', 3, 'alfa', 'beta', null, undefined, false,
     { botRoom: 'Hispano', botNick: ' LexBot', warRoom: 'Groupchat-Hispano-Test', token: '!' });
 assert.ok(configuredCard.includes('value="/msgroom hispano, /botmsg lexbot, !war join, groupchat-hispano-test"'));
-assert.ok(!configuredCard.includes('<img'));
-assert.ok(!/margin-(?:left|right):6px/.test(configuredCard));
+assert.ok(!configuredCard.includes('border-radius:50%'));
 configuredCard = render.announcement('mod', '[Gen 9] OU', 3, 'alfa', 'beta', null, null, false,
     { botRoom: 'his"pano', botNick: 'Lex"bot', warRoom: 'his<pano', token: '&' });
 assert.ok(configuredCard.includes('value="/msgroom hispano, /botmsg lexbot, &amp;war join, hispano"'));
 assert.ok(!render.announcement('mod', '', 3, 'a', 'b', null, null).includes('name="send"'));
 let coloredHost = render.announcement('<mod>', '[Gen 9] OU', 3, 'alfa', 'beta', null, null, false,
     { hostHtml: clans.nameColor('<mod>') });
-assert.ok(coloredHost.includes('<li><b>Host:</b> <font color=#') && coloredHost.includes('&lt;mod&gt;</font></li>'));
+assert.ok(coloredHost.includes('<li><b style="color:#0b4f6c;">Host:</b> <font color=#') && coloredHost.includes('&lt;mod&gt;</font></li>'));
 assert.ok(!coloredHost.includes('<mod>') && !/[\r\n]/.test(coloredHost));
 let plainHost = render.announcement('<mod>', '[Gen 9] OU', 3, 'alfa', 'beta', null, null, false);
-assert.ok(plainHost.includes('<li><b>Host:</b> &lt;mod&gt;</li>'));
+assert.ok(plainHost.includes('<li><b style="color:#0b4f6c;">Host:</b> &lt;mod&gt;</li>'));
 assert.doesNotThrow(() => clans.nameColor(null));
 sent = [];
 command(commands.war, 'round');
@@ -245,9 +233,9 @@ sent = [];
 command(commands.war, 'round');
 let waitingCard = cards()[0].message;
 stadium(waitingCard);
-assert.ok(waitingCard.includes('<li><b>Modo:</b> Clásica</li>'));
-assert.ok(waitingCard.includes('<li><b>Capitanes:</b> captaina y captainb</li>'));
-assert.ok(waitingCard.includes('width="60" height="60"') && waitingCard.includes('background:transparent'));
+assert.ok(waitingCard.includes('<li><b style="color:#0b4f6c;">Modo:</b> Clásica</li>'));
+assert.ok(waitingCard.includes('<li><b style="color:#0b4f6c;">Capitanes:</b> captaina y captainb</li>'));
+assert.ok(waitingCard.includes('width:56px;height:56px;border-radius:50%'));
 assert.ok(waitingCard.includes('/msgroom hispano, /botmsg lexbot, .war join, hispano'));
 let groupCard = render.announcement('host', 'Multi-Tier', 2, 'alfa', 'beta', null, null, true,
     { type: 'lineups', authA: 'captaina', authB: 'captainb' });
@@ -292,7 +280,8 @@ let battle = cards()[0].message;
 safe(battle);
 assert.ok(battle.indexOf('secretone') < battle.indexOf('rivalone') && battle.indexOf('rivalone') < battle.indexOf('secrettwo'));
 assert.ok(battle.includes('[Gen 9] OU') && battle.includes('[Gen 9] UU'));
-assert.strictEqual((battle.match(/color:#111;"\s*><span class="username">/g) || []).length, 4);
+assert.strictEqual((battle.match(/color:#132a33;"\s*><span class="username">/g) || []).length, 4);
+assert.strictEqual((battle.match(/width:32px;height:32px;border-radius:50%;border:2px solid #0b4f6c/g) || []).length, 2);
 assert.ok(sent.some(item => item.user === 'captainb' && item.message.includes('comenzado')));
 sent = [];
 command(commands.war, 'round');
@@ -367,7 +356,8 @@ for (let missing of [null, undefined]) {
     sent = [];
     command(commands.war, 'new, total, gen9ou, 3, alfa, beta, room');
     assert.strictEqual(cards().length, 1);
-    assert.ok(!cards()[0].message.includes('<img'));
+    assert.ok(!cards()[0].message.includes('border-radius:50%'));
+    assert.ok(!wars.viewTourStatus('hispano').includes('border-radius:50%'));
     wars.endTeamTour('hispano');
 }
 clans.getProfile = getProfile;
@@ -392,12 +382,12 @@ safe(html);
 headerScores(html, 1, 0);
 assert.ok(html.includes('width="35%" align="right"') && html.includes('width="8%" align="center"') &&
     html.includes('width="35%" align="left"') && html.includes('width="22%" align="left"'));
-assert.ok(/color:#111;[^>]*><span class="username">e</.test(html));
+assert.ok(/color:#132a33;[^>]*><span class="username">e</.test(html));
 assert.ok(html.includes('&lt;a&gt;') && html.includes('b&amp;') && html.includes('[Gen 9] &lt;OU&gt;'));
 assert.ok(!html.includes('<a>\n') && html.includes('Tier sin asignar'));
 assert.ok(html.includes('href="/battle-gen9uu-123"') && html.includes('ha pasado a la siguiente ronda'));
-assert.ok(/color:#0b5d1e;[^>]*><span class="username">&lt;a&gt;/.test(html));
-assert.ok(/color:#c62828;[^>]*><span class="username">b&amp;/.test(html));
+assert.ok(/color:#126b3a;[^>]*><span class="username">&lt;a&gt;/.test(html));
+assert.ok(/color:#a92a22;[^>]*><span class="username">b&amp;/.test(html));
 war.matchups.second.battleLink = 'bad" onclick="x';
 assert.ok(!wars.viewTourStatus('hispano').includes('onclick'));
 war.matchups.second.result = 3;
@@ -407,14 +397,18 @@ wars.autoEnd('hispano');
 assert.strictEqual(cards().length, 1);
 html = cards()[0].message;
 safe(html);
-assert.ok(html.includes('¡Felicidades <span style="color:#0b5d1e;">beta</span>, han ganado la Guerra Multi-Tier vs <span style="color:#c62828;">alfa</span>!'));
-assert.ok(html.includes('font-size:17px;font-weight:bold;letter-spacing:0.4px;color:#c62828;">alfa'));
-assert.ok(html.includes('font-size:17px;font-weight:bold;letter-spacing:0.4px;color:#0b5d1e;">beta'));
-assert.ok(html.includes('font-size:24px;line-height:1.1;color:#c62828;">1</b>'));
-assert.ok(html.includes('font-size:24px;line-height:1.1;color:#0b5d1e;">2</b>'));
+assert.ok(html.includes('¡FELICIDADES, CAMPEONES!'));
+assert.ok(html.includes('<b style="color:#126b3a;">beta</b> ha ganado la Guerra Multi-Tier <span style="white-space:nowrap;">vs <b style="color:#a92a22;">alfa</b></span>'));
+assert.ok(html.includes('font-size:17px;font-weight:bold;color:#a92a22;">alfa'));
+assert.ok(html.includes('font-size:17px;font-weight:bold;color:#126b3a;">beta'));
+assert.ok(html.includes('font-size:26px;line-height:1.1;color:#a92a22;">1</b>'));
+assert.ok(html.includes('font-size:26px;line-height:1.1;color:#126b3a;">2</b>'));
+assert.ok(html.includes('width:34px;height:34px;border-radius:50%;border:2px solid #a92a22;background:#fdfaf0 url(https://example.com/alfa.png)'));
+assert.ok(html.includes('width:34px;height:34px;border-radius:50%;border:2px solid #126b3a;background:#fdfaf0 url(https://example.com/beta.png)'));
 let log = JSON.parse(fs.readFileSync('config/warlog.json'));
-assert.ok(html.includes('Prestigio ganado por <b>beta</b>: <b style="color:#0b5d1e;">+' + log.beta.warData[0].addPoints +
-    '</b> &nbsp;|&nbsp; Prestigio perdido por <b>alfa</b>: <b style="color:#c62828;">' + log.alfa.warData[0].addPoints + '</b>'));
+assert.ok(html.includes('>alfa</div><b style="font-size:15px;color:#a92a22;white-space:nowrap;">' + log.alfa.warData[0].addPoints + '</b>'));
+assert.ok(html.includes('>beta</div><b style="font-size:15px;color:#126b3a;white-space:nowrap;">+' + log.beta.warData[0].addPoints + '</b>'));
+assert.ok(html.includes('>PRESTIGIO</div>') && html.includes('width="50%" style="border-right:1px solid #8ea8ad;text-align:center;"'));
 assert.ok(!html.includes('+-') && !html.includes('--'));
 assert.deepStrictEqual(JSON.parse(fs.readFileSync('config/wars.json')), {});
 
@@ -428,28 +422,33 @@ sent = [];
 wars.autoEnd('hispano');
 assert.strictEqual(cards().length, 1);
 safe(cards()[0].message);
-assert.ok(cards()[0].message.includes('¡Felicidades <span style="color:#0b5d1e;">alfa</span>,'));
-assert.ok(!cards()[0].message.includes('Prestigio:'));
+assert.ok(cards()[0].message.includes('<b style="color:#126b3a;">alfa</b> ha ganado la Guerra'));
+assert.ok(!cards()[0].message.includes('PRESTIGIO'));
 assert.strictEqual(clans.clans.alfa.rating, rating);
 
 html = render.announcement('<host>\n', '<format>', 3, '<A>', 'B &', 'javascript:alert(1)', 'https://example.com/x.png?a=1&b=2');
-assert.ok(html.includes('<li><b>Host:</b> &lt;host&gt;</li>') &&
-    html.includes('<li><b>Formato:</b> &lt;format&gt;</li>'));
+assert.ok(html.includes('<li><b style="color:#0b4f6c;">Host:</b> &lt;host&gt;</li>') &&
+    html.includes('<li><b style="color:#0b4f6c;">Formato:</b> &lt;format&gt;</li>'));
 assert.ok(html.includes('&lt;A&gt;') && html.includes('B &amp;'));
 assert.ok(!html.includes('javascript:') && !/[\r\n]/.test(html));
-assert.strictEqual((html.match(/<img\b/g) || []).length, 1);
+assert.strictEqual((html.match(/border-radius:50%/g) || []).length, 1);
 assert.ok(html.includes('x.png?a=1&amp;b=2'));
-assert.ok(!html.includes('margin-left:6px;') && html.includes('margin-right:6px;'));
+html = render.announcement('host', 'OU', 1, 'a', 'b', 'https://example.com/x(1).png?a=1,b=2', null);
+assert.ok(html.includes('url(https://example.com/x%281%29.png?a=1&#44;b=2)'));
+assert.ok(!render.announcement('host', 'OU', 1, 'a', 'b', 'https://example.com/x.png");color:red', null).includes('border-radius:50%'));
 
 // Ordered tiers, duplicates included, fill the announcement and unassigned slots.
 let tiers = ['Gen7ou', 'Gen7ou', '<Gen9>'];
 html = render.announcement('host', 'Multi-Tier', 3, 'alfa', 'beta', null, null, false, { type: 'lineups', tiers });
-assert.ok(html.includes('<li><b>Tiers:</b> Gen7ou, Gen7ou, &lt;Gen9&gt;</li>'));
+assert.ok(html.includes('<li><b style="color:#0b4f6c;">Tiers:</b> '));
+assert.deepStrictEqual(html.match(/>Gen7ou<\/span>|>&lt;Gen9&gt;<\/span>/g), ['>Gen7ou</span>', '>Gen7ou</span>', '>&lt;Gen9&gt;</span>']);
+assert.strictEqual((html.match(/border-radius:8px;background-color:#e6f3f5cc;border:1px solid #4d7782;color:#0b4f6c/g) || []).length, 3);
 assert.ok(!render.announcement('host', 'OU', 3, 'alfa', 'beta', null, null, false, { type: 'total', tiers })
     .includes('Tiers:'));
 html = render({ teamA: 'alfa', teamB: 'beta', type: 'lineups', format: 'Multi-Tier', tourRound: 1, tiers,
     matchups: { x: { from: 'x', to: 'y' }, z: { from: 'z', to: 'w' }, q: { from: 'q', to: 'r' } } });
 assert.deepStrictEqual(html.match(/Gen7ou|&lt;Gen9&gt;|Tier sin asignar/g), ['Gen7ou', 'Gen7ou', '&lt;Gen9&gt;']);
+assert.strictEqual((html.match(/border-radius:8px;background-color:#e6f3f5cc/g) || []).length, 3);
 
 // Each DQ persists and refreshes the status before any final card.
 wars.newTeamTour('hispano', 'lineups', 'Multi-Tier', 2, 'alfa', 'beta', 'room');
@@ -461,10 +460,10 @@ command(commands.war, 'dq, a');
 assert.strictEqual(JSON.parse(fs.readFileSync('config/wars.json')).hispano.matchups.a.result, 3);
 assert.strictEqual(cards().length, 1);
 headerScores(cards()[0].message, 0, 1);
-assert.ok(/color:#c62828;[^>]*><span class="username">a</.test(cards()[0].message));
-assert.ok(/color:#0b5d1e;[^>]*><span class="username">b</.test(cards()[0].message));
-assert.ok(/color:#111;[^>]*><span class="username">c</.test(cards()[0].message));
-assert.ok(/color:#111;[^>]*><span class="username">d</.test(cards()[0].message));
+assert.ok(/color:#a92a22;[^>]*><span class="username">a</.test(cards()[0].message));
+assert.ok(/color:#126b3a;[^>]*><span class="username">b</.test(cards()[0].message));
+assert.ok(/color:#132a33;[^>]*><span class="username">c</.test(cards()[0].message));
+assert.ok(/color:#132a33;[^>]*><span class="username">d</.test(cards()[0].message));
 assert.ok(!sent.some(item => /\/changeuhtml|\/modnote/.test(item.message)));
 wars.endTeamTour('hispano');
 
@@ -485,10 +484,10 @@ sent = [];
 command(commands.war, 'dq, e');
 assert.strictEqual(cards().length, 2);
 headerScores(cards()[0].message, 2, 1);
-assert.ok(/color:#c62828;[^>]*><span class="username">e</.test(cards()[0].message));
-assert.ok(/color:#0b5d1e;[^>]*><span class="username">f</.test(cards()[0].message));
-assert.ok(cards()[1].message.includes('¡Felicidades <span style="color:#0b5d1e;">alfa</span>,'));
-assert.ok(cards()[1].message.includes('[Gen 9] UU') && cards()[1].message.includes('Prestigio ganado por'));
+assert.ok(/color:#a92a22;[^>]*><span class="username">e</.test(cards()[0].message));
+assert.ok(/color:#126b3a;[^>]*><span class="username">f</.test(cards()[0].message));
+assert.ok(cards()[1].message.includes('<b style="color:#126b3a;">alfa</b> ha ganado la Guerra'));
+assert.ok(cards()[1].message.includes('[Gen 9] UU') && cards()[1].message.includes('PRESTIGIO'));
 cards().forEach(card => safe(card.message));
 
 // Stored names and format fields are untrusted, including in the result section.
@@ -499,23 +498,29 @@ html = render({
 safe(html);
 assert.ok(html.includes('&lt;A&gt;') && html.includes('B &amp; &quot;'));
 assert.ok(html.includes('&lt;tier&gt;') && html.includes('&lt;user&gt;'));
-assert.ok(html.includes('¡Felicidades <span style="color:#0b5d1e;">&lt;A&gt;</span>,') &&
-    html.includes('Prestigio ganado por <b>&lt;A&gt;</b>: <b style="color:#0b5d1e;">+10</b>'));
+assert.ok(html.includes('<b style="color:#126b3a;">&lt;A&gt;</b> ha ganado la Guerra') &&
+    html.includes('>&lt;A&gt;</div><b style="font-size:15px;color:#126b3a;white-space:nowrap;">+10</b>'));
 
 let tieWar = { teamA: 'alfa', teamB: 'beta', type: 'standard', format: 'OU', tourRound: 1,
     matchups: { x: { from: 'a', to: 'b', result: 0 } } };
-html = render(tieWar, { A: 1, B: 1, points: { A: 0, B: -3 } });
+html = render(tieWar, { A: 1, B: 1, points: { A: 0, B: -3 } }, null, null, false,
+    { A: 'https://example.com/a.png', B: 'https://example.com/b.png' });
 safe(html);
-assert.ok(html.includes('font-size:17px;font-weight:bold;letter-spacing:0.4px;color:#111;">alfa'));
-assert.ok(html.includes('font-size:17px;font-weight:bold;letter-spacing:0.4px;color:#111;">beta'));
-assert.strictEqual((html.match(/font-size:24px;line-height:1.1;color:#111;">1<\/b>/g) || []).length, 2);
+assert.ok(html.includes('font-size:17px;font-weight:bold;color:#132a33;">alfa'));
+assert.ok(html.includes('font-size:17px;font-weight:bold;color:#132a33;">beta'));
+assert.strictEqual((html.match(/font-size:26px;line-height:1.1;color:#132a33;">1<\/b>/g) || []).length, 2);
+assert.strictEqual((html.match(/width:34px;height:34px;border-radius:50%;border:2px solid #0b4f6c/g) || []).length, 2);
 assert.ok(html.includes('<b>La guerra ha terminado en empate.</b>'));
-assert.ok(html.includes('Prestigio: <b>alfa</b> <b style="color:#111;">0</b> &nbsp;|&nbsp; <b>beta</b> <b style="color:#c62828;">-3</b>'));
+assert.ok(html.includes('>alfa</div><b style="font-size:15px;color:#132a33;white-space:nowrap;">0</b>'));
+assert.ok(html.includes('>beta</div><b style="font-size:15px;color:#a92a22;white-space:nowrap;">-3</b>'));
 assert.ok(html.includes('width="45%" align="right"') && html.includes('width="10%" align="center"') &&
     html.includes('width="45%" align="left"'));
 html = render(tieWar, { A: 2, B: 1, points: { A: '+77', B: '-97' } }, null, null, true);
 assert.ok(!html.includes('background-image:') && !/[\r\n]/.test(html));
 assert.ok(html.includes('>+77</b>') && html.includes('>-97</b>') && !html.includes('++') && !html.includes('--'));
+html = render(tieWar, { A: 1, B: 2, points: { A: '-73', B: '+78' } });
+assert.ok(html.includes('>alfa</div><b style="font-size:15px;color:#a92a22;white-space:nowrap;">-73</b>'));
+assert.ok(html.includes('>beta</div><b style="font-size:15px;color:#126b3a;white-space:nowrap;">+78</b>'));
 
 // Total-war completion retains its single format in the final message.
 wars.newTeamTour('hispano', 'total', '[Gen 9] OU', 3, 'alfa', 'beta', 'room');
@@ -526,7 +531,7 @@ sent = [];
 wars.autoEnd('hispano');
 assert.strictEqual(cards().length, 1);
 assert.ok(cards()[0].message.includes('Total · [Gen 9] OU'));
-assert.ok(cards()[0].message.includes('¡Felicidades <span style="color:#0b5d1e;">alfa</span>,') &&
-    cards()[0].message.includes('Prestigio ganado por'));
+assert.ok(cards()[0].message.includes('<b style="color:#126b3a;">alfa</b> ha ganado la Guerra') &&
+    cards()[0].message.includes('PRESTIGIO'));
 safe(cards()[0].message);
 console.log('war card tests passed');

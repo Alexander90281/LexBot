@@ -177,7 +177,7 @@ assert.strictEqual(dqLookups[0].trim(), 'a4');
 assert.ok(html().includes('Usuario descalificado.'));
 assert.strictEqual(w.matchups[wars.findMatchup('hispano', 'a4')].result, 3);
 assert.ok(sent.some(item => item.room === 'hispano' && item.message.startsWith('/adduhtml ') &&
-    /color:#c62828;[^>]*><span class="username">a4</.test(item.message)));
+    /color:#a92a22;[^>]*><span class="username">a4</.test(item.message)));
 assert.ok(!sent.some(item => item.message.includes('.war dq, "')));
 run('mod', 'dq, hispano, a4');
 assert.ok(html().includes('No se pudo descalificar'));
@@ -217,8 +217,10 @@ sent = [];
 run('mod', 'tiers,  Gen7ou ; Gen7,ou ;Gen9randombattle');
 w = wars.getTourData('hispano');
 assert.deepStrictEqual(w.tiers, ['Gen7ou', 'Gen7ou', 'Gen9randombattle']);
-assert.ok(sent.find(item => item.message.startsWith('/adduhtml ')).message
-    .includes('<li><b>Tiers:</b> Gen7ou, Gen7ou, Gen9randombattle</li>'));
+let announcement = sent.find(item => item.message.startsWith('/adduhtml ')).message;
+assert.ok(announcement.includes('<li><b style="color:#0b4f6c;">Tiers:</b>'));
+assert.deepStrictEqual(announcement.match(/>Gen7ou<\/span>|>Gen9randombattle<\/span>/g),
+    ['>Gen7ou</span>', '>Gen7ou</span>', '>Gen9randombattle</span>']);
 assert.ok(html().includes('Guerra creada: <code>.war new, lineups, multitier, 3, alfa, beta, room, a1, b1</code>'));
 assert.ok(html().includes('Editar tiers') && html().includes('Guardar tiers'));
 assert.strictEqual(inputCount(), 3);
