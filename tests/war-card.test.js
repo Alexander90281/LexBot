@@ -441,6 +441,16 @@ assert.strictEqual((html.match(/<img\b/g) || []).length, 1);
 assert.ok(html.includes('x.png?a=1&amp;b=2'));
 assert.ok(!html.includes('margin-left:6px;') && html.includes('margin-right:6px;'));
 
+// Ordered tiers, duplicates included, fill the announcement and unassigned slots.
+let tiers = ['Gen7ou', 'Gen7ou', '<Gen9>'];
+html = render.announcement('host', 'Multi-Tier', 3, 'alfa', 'beta', null, null, false, { type: 'lineups', tiers });
+assert.ok(html.includes('<li><b>Tiers:</b> Gen7ou, Gen7ou, &lt;Gen9&gt;</li>'));
+assert.ok(!render.announcement('host', 'OU', 3, 'alfa', 'beta', null, null, false, { type: 'total', tiers })
+    .includes('Tiers:'));
+html = render({ teamA: 'alfa', teamB: 'beta', type: 'lineups', format: 'Multi-Tier', tourRound: 1, tiers,
+    matchups: { x: { from: 'x', to: 'y' }, z: { from: 'z', to: 'w' }, q: { from: 'q', to: 'r' } } });
+assert.deepStrictEqual(html.match(/Gen7ou|&lt;Gen9&gt;|Tier sin asignar/g), ['Gen7ou', 'Gen7ou', '&lt;Gen9&gt;']);
+
 // Each DQ persists and refreshes the status before any final card.
 wars.newTeamTour('hispano', 'lineups', 'Multi-Tier', 2, 'alfa', 'beta', 'room');
 war = wars.wars.hispano;

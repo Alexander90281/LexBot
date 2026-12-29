@@ -58,9 +58,14 @@ exports.setup = function (App) {
         p2 = Text.toId(p2);
         for (let i in wars) {
             if (wars[i].tourRound === 0) continue;
-            if (Text.toId(wars[i].format) !== Text.toId(format) && Text.toId(wars[i].format) !== 'multitier') continue;
             for (let j in wars[i].matchups) {
-                if (wars[i].matchups[j].tier && Text.toId(wars[i].matchups[j].tier) !== Text.toId(format)) continue;
+                // Free-text tiers that are not real formats cannot restrict the battle format
+                let tier = Text.toId(wars[i].matchups[j].tier);
+                if (tier && App.bot && App.bot.formats && App.bot.formats[tier]) {
+                    if (tier !== Text.toId(format)) continue;
+                } else if (Text.toId(wars[i].format) !== Text.toId(format) && Text.toId(wars[i].format) !== 'multitier') {
+                    continue;
+                }
                 if (wars[i].matchups[j].result === 1 && battleLink !== wars[i].matchups[j].battleLink) continue;
                 if (wars[i].matchups[j].result > 1) continue;
                 if (Text.toId(wars[i].matchups[j].from) === p1 && Text.toId(wars[i].matchups[j].to) === p2) return { tourId: i, matchupId: j };
@@ -113,6 +118,7 @@ exports.setup = function (App) {
             room: wars[roomId].room,
             host: wars[roomId].host,
             tierOrder: wars[roomId].tierOrder,
+            tiers: wars[roomId].tiers,
             customTour: wars[roomId].custom,
         };
         return data;
@@ -335,6 +341,21 @@ exports.setup = function (App) {
         return null;
     };
 
+    exports.setWarTiers = function (room, tiers) {
+        let war = wars[Text.toId(room)];
+        if (!war) return null;
+        war.tiers = tiers.map(tier => String(tier).trim()).filter(Boolean);
+        // Later rounds are tiebreakers, which do not follow the lineup slots
+        if (war.type === 'lineups' && war.tourRound === 1) {
+            let matchups = war.matchupOrder ? war.matchupOrder.map(id => war.matchups[id]) : Object.values(war.matchups);
+            matchups.forEach((matchup, i) => {
+                if (matchup && war.tiers[i]) matchup.tier = war.tiers[i];
+            });
+        }
+        exports.writeWarData();
+        return true;
+    };
+
     exports.leaveTeamTour = function (room, user) {
         let roomId = Text.toId(room);
         let userId = Text.toId(user);
@@ -375,7 +396,8 @@ exports.setup = function (App) {
         let matchups = {};
         for (let m = 0; m < memberCount; ++m) {
             matchups[Text.toId(teamAMembers[m])] = { from: teamAMembers[m], to: teamBMembers[m], battleLink: '', result: 0 };
-            if (wars[roomId].tierOrder && wars[roomId].tierOrder[m]) matchups[Text.toId(teamAMembers[m])].tier = wars[roomId].tierOrder[m];
+            let tier = (wars[roomId].tiers || [])[m] || (wars[roomId].tierOrder || [])[m];
+            if (tier) matchups[Text.toId(teamAMembers[m])].tier = tier;
         }
         wars[roomId].matchups = matchups;
         wars[roomId].matchupOrder = teamAMembers.slice(0, memberCount).map(Text.toId);

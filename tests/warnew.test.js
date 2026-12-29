@@ -84,6 +84,7 @@ function html() {
 function launch(mode = 'lineups', location = 'room', tier = '', captains = ', ') {
     run('mod', 'launch, alfa, beta, 3, ' + location + ', ' + mode + ', ' + tier + ', no, ' + captains);
 }
+const inputCount = () => (html().match(/name="t\d"/g) || []).length;
 for (let size = 3; size <= 7; size++) {
     for (let location of ['room', 'groupchat']) {
         let d = { mode: 'total', tier: 'gen9ou', size, clanA: 'alfa', clanB: 'beta', location };
@@ -195,7 +196,32 @@ assert.ok(!sent.some(item => item.message === '.war end'));
 run('mod', 'tab, new');
 sent = [];
 launch('lineups', 'room', '', 'a1, b1');
+assert.strictEqual(wars.getTourData('hispano'), null);
+assert.ok(html().includes('Paso 2: Tiers de la guerra') && html().includes('Confirmar y crear guerra') &&
+    html().includes('← Volver') && html().includes('Capitanes: a1'));
+assert.strictEqual(inputCount(), 3);
+assert.ok(html().includes('warnew tiers, {t1};{t2};{t3}"'));
+run('mod', 'tiers, Gen7ou;;Gen9uu');
+assert.ok(html().includes('Completa las 3 tiers') && html().includes('value="Gen7ou"'));
+assert.strictEqual(wars.getTourData('hispano'), null);
+run('mod', 'tab, new');
+assert.ok(html().includes('Paso 1') && html().includes('value="a1"'));
+run('mod', 'tiers, Gen7ou;Gen7ou;Gen9uu');
+assert.strictEqual(wars.getTourData('hispano'), null);
+for (let size = 4; size <= 7; size++) {
+    run('mod', 'launch, alfa, beta, ' + size + ', room, lineups, , no, , ');
+    assert.strictEqual(inputCount(), size);
+}
+launch('lineups', 'room', '', 'a1, b1');
+sent = [];
+run('mod', 'tiers,  Gen7ou ; Gen7,ou ;Gen9randombattle');
 w = wars.getTourData('hispano');
+assert.deepStrictEqual(w.tiers, ['Gen7ou', 'Gen7ou', 'Gen9randombattle']);
+assert.ok(sent.find(item => item.message.startsWith('/adduhtml ')).message
+    .includes('<li><b>Tiers:</b> Gen7ou, Gen7ou, Gen9randombattle</li>'));
+assert.ok(html().includes('Guerra creada: <code>.war new, lineups, multitier, 3, alfa, beta, room, a1, b1</code>'));
+assert.ok(html().includes('Editar tiers') && html().includes('Guardar tiers'));
+assert.strictEqual(inputCount(), 3);
 assert.strictEqual(w.type, 'lineups');
 assert.strictEqual(w.tourRound, 0);
 assert.strictEqual(w.authA, 'a1');
@@ -212,8 +238,23 @@ assert.ok(sent.some(item => item.room === 'hispano' && item.message.startsWith('
     item.message.includes('¡Ha iniciado una Guerra de Clanes!') && !item.message.includes('<span class="username">a2')));
 assert.strictEqual(wars.regParticipants('hispano', 'b1', 'reg,b1,b2,b3'), null);
 wars.startTeamTour('hispano');
+assert.deepStrictEqual(['a1', 'a2', 'a3'].map(id => wars.wars.hispano.matchups[id].tier),
+    ['Gen7ou', 'Gen7ou', 'Gen9randombattle']);
 run('mod', 'open, hispano');
 assert.ok(html().includes('Asignar formato'));
+sent = [];
+run('mod', 'edittiers, hispano, Gen9ou;Ubers;Ubers');
+assert.ok(html().includes('Tiers guardadas.'));
+assert.deepStrictEqual(['a1', 'a2', 'a3'].map(id => wars.wars.hispano.matchups[id].tier), ['Gen9ou', 'Ubers', 'Ubers']);
+assert.ok(sent.some(item => item.room === 'hispano' && item.message.startsWith('/adduhtml ') &&
+    item.message.includes('Ubers')));
+// Free-text labels do not block battle detection, real formats still do
+assert.ok(wars.findTourFromMatchup('a2', 'b2', 'gen9ou', ''));
+assert.ok(!wars.findTourFromMatchup('a1', 'b1', 'gen9uu', ''));
+permission = false;
+run('mod', 'edittiers, hispano, a;b;c');
+assert.ok(html().includes('Acceso denegado'));
+permission = true;
 run('mod', 'tier, hispano, a1, gen9randombattle');
 assert.ok(html().includes('formatos aleatorios'));
 run('mod', 'tier, hispano, a1, gen9uu');
@@ -224,7 +265,9 @@ run('mod', 'cancel, hispano');
 
 app.bot.rooms['groupchat-hispano-alfavsbeta'] = { users: { mod: '%' } };
 launch('lineups', 'groupchat');
+run('mod', 'tiers, OU;OU;UU');
 w = wars.getTourData('groupchat-hispano-alfavsbeta');
+assert.deepStrictEqual(w.tiers, ['OU', 'OU', 'UU']);
 assert.strictEqual(w.type, 'lineups');
 assert.strictEqual(w.authA, undefined);
 assert.ok(html().includes('.war auth, capitán 1'));
@@ -279,7 +322,9 @@ wars.wars.hispano.tourRound = 1;
 for (let i = 1; i <= 7; i++) {
     wars.wars.hispano.matchups['a' + i] = { from: 'a' + i, to: 'b' + i, result: 0 };
 }
+wars.setWarTiers('hispano', Array(7).fill('Gen9randombattle long tier xx'));
 run('mod', 'open, hispano');
+assert.strictEqual(inputCount(), 7);
 assert.strictEqual((html().match(/Asignar formato/g) || []).length, 7);
 assert.strictEqual((html().match(/Reemplazar/g) || []).length, 14);
 run('mod', 'cancel, hispano');

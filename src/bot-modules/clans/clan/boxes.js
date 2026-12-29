@@ -54,6 +54,21 @@ exports.colors = function (clan) {
         text: customText || contrast(primary, secondary) };
 };
 
+// One row with two cells keeps large rosters within the private page size limit
+function memberTable(names) {
+    if (!names.length) return '';
+    let count = names.length;
+    let size = count <= 10 ? [12, 1.3] : count <= 16 ? [11, 1.25] : count <= 24 ? [10, 1.2] :
+        count <= 36 ? [9, 1.15] : [8.5, 1.1];
+    let half = Math.ceil(count / 2);
+    let right = names.slice(half);
+    if (right.length < half) right.push('&nbsp;');
+    let cell = (padding, list) => '<td width="50%" style="padding:' + padding + ';vertical-align:top;">' +
+        list.join('<br>') + '</td>';
+    return '<table width="100%" cellspacing="0" cellpadding="0" style="font-size:' + size[0] + 'px;line-height:' +
+        size[1] + ';"><tr>' + cell('1px 6px 1px 0', names.slice(0, half)) + cell('1px 0 1px 6px', right) + '</tr></table>';
+}
+
 exports.card = function (target) {
     let clan = clanes.clans[Text.toId(target)] || {};
     let colors = exports.colors(clan);
@@ -67,7 +82,7 @@ exports.card = function (target) {
     let losses = score(clan.losses);
     let wars = clan.wars === undefined || clan.wars === null ? wins + draws + losses : score(clan.wars);
     let safe = value => esc(value).replace(/,/g, '&#44;');
-    let members = Object.keys(clan.members || {}).map(safe).join('<br>');
+    let members = memberTable(Object.keys(clan.members || {}).map(safe));
     let primaryText = colors.customText || readableText(colors.primary);
     let secondaryText = colors.customText || readableText(colors.secondary);
     return ('<table width="100%" cellspacing="0" cellpadding="5" bgcolor="' + colors.primary +

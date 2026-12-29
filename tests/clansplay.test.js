@@ -223,7 +223,7 @@ delete clanes.clans.alf.oficials.sub;
 denied('sub', 'invite, alf, friend');
 assert.ok(!run('sub', 'view, manage').html.includes('Gestionar'));
 clanes.clans.alf.oficials.sub = 2;
-assert.ok(run('chief').html.includes('<center><b>Miembros</b></center>chief'));
+assert.match(run('chief').html, /<center><b>Miembros<\/b><\/center><table [^>]*><tr><td [^>]*>chief</);
 
 // One-shot editor is confined to the clan's captain and Hispano staff.
 let editor = run('boss').html;
@@ -302,7 +302,7 @@ assert.ok(card.includes('Clan - bBeta &quot;x&quot;') && card.includes('Guerras:
 assert.ok(!card.includes('Records:') && card.includes('Victorias: 0') &&
     card.includes('Empates: 0') && card.includes('Derrotas: 0'));
 assert.ok(card.includes('<center><font color="#fff"><b>Clan - bBeta &quot;x&quot;</b></font></center>'));
-assert.ok(card.includes('<center><b>Miembros</b></center>chief'));
+assert.match(card, /<center><b>Miembros<\/b><\/center><table [^>]*><tr><td [^>]*>chief</);
 assert.ok(card.includes('#123') && card.includes('#456789') && card.includes('#fff'));
 assert.ok(!/[\r\n]/.test(card) && !card.includes('<ul>') && !card.includes('<li>'));
 assert.ok(card.startsWith('<table width="100%" cellspacing="0" cellpadding="5" bgcolor="#123" ' +
@@ -342,7 +342,7 @@ clanes.clans.bet = {
 card = boxes.card('bet');
 assert.ok(card.includes('Clan - Amor &lt;por&gt;&#44; Inteleon'));
 assert.ok(card.includes('Guerras: 6<br>Victorias: 3<br>Empates: 2<br>Derrotas: 1'));
-assert.ok(card.includes('nick&lt;one&gt;<br>nick&#44;two'));
+assert.match(card, />nick&lt;one&gt;<\/td><td [^>]*>nick&#44;two</);
 let logoCell = '<td valign="top" style="background:transparent; border:0;">' +
     '<img src="https://example.com/a&#44;b.png?x=1&amp;y=2" width="80" height="80" border="0" alt="Clan logo" ' +
     'style="background:transparent; border:0;">';
@@ -351,7 +351,7 @@ assert.doesNotMatch(logoCell, /bgcolor|white|#fff/i);
 assert.ok(card.includes('<table cellspacing="0" cellpadding="4"><tr>' + logoCell +
     '</td><td valign="top"><font color="#fff">Guerras: 6<br>Victorias: 3<br>Empates: 2<br>Derrotas: 1</font>'));
 assert.ok(card.includes('<center><font color="#fff"><b>Clan - Amor &lt;por&gt;&#44; Inteleon</b></font></center>'));
-assert.ok(card.includes('<font color="#fff"><center><b>Miembros</b></center>nick&lt;one&gt;<br>nick&#44;two</font>'));
+assert.match(card, /<font color="#fff"><center><b>Miembros<\/b><\/center><table .*nick&#44;two<\/td><\/tr><\/table><\/font>/);
 assert.ok(card.includes('colspan="2" bgcolor="#F9EAC1"><font color="#fff">LEMA: <i>"Hola &lt;mundo&gt;&#44; &quot;clan&quot;"</i></font>'));
 clanes.clans.bet.secondaryColor = '#000';
 card = boxes.card('bet');
@@ -467,7 +467,31 @@ let lineupPage = run('boss').html;
 assert.strictEqual((lineupPage.match(/Registrar alineación<\/button>/g) || []).length, 4);
 assert.strictEqual((lineupPage.match(/name="p[1-7]"/g) || []).length, 28);
 assert.ok(lineupPage.includes('.war reg, groupchat-hispano-size0, {p1}'));
+for (let i = 0; i < 4; i++) wars.setWarTiers('groupchat-hispano-size' + i, Array(7).fill('Gen9randombattle'));
+assert.ok(!run('boss').error);
 for (let i = 0; i < 4; i++) wars.endTeamTour('groupchat-hispano-size' + i);
+wars.newTeamTour('hispano', 'lineups', 'Multi-Tier', 3, 'alf', 'other', 'room', 'boss', 'other');
+wars.setWarTiers('hispano', ['Gen7ou', 'Gen7ou', '<Gen9>']);
+let tierPage = run('boss').html;
+assert.ok(tierPage.includes('<b>Las tiers a jugarse son:</b> Gen7ou, Gen7ou, &lt;Gen9&gt; — Registre en ese orden a sus miembros.'));
+assert.ok(tierPage.includes('1. Gen7ou: <input name="p1"') && tierPage.includes('2. Gen7ou: <input name="p2"') &&
+    tierPage.includes('3. &lt;Gen9&gt;: <input name="p3"'));
+wars.endTeamTour('hispano');
+
+// Member table: two columns filled in order, font shrinking as the roster grows
+for (let [count, font] of [[1, '12px'], [10, '12px'], [11, '11px'], [20, '10px'], [30, '9px'], [40, '8.5px']]) {
+    let names = Array.from({ length: count }, (_, i) => 'm' + (i + 1) + 'x');
+    clanes.clans.sized = { members: Object.fromEntries(names.map(name => [name, 1])) };
+    let table = boxes.card('sized');
+    assert.ok(table.includes('<table width="100%" cellspacing="0" cellpadding="0" style="font-size:' + font + ';'), count);
+    let half = Math.ceil(count / 2);
+    let right = names.slice(half).concat(count % 2 ? ['&nbsp;'] : []);
+    assert.ok(table.includes('<tr><td width="50%" style="padding:1px 6px 1px 0;vertical-align:top;">' +
+        names.slice(0, half).join('<br>') + '</td><td width="50%" style="padding:1px 0 1px 6px;vertical-align:top;">' +
+        right.join('<br>') + '</td></tr></table>'), count);
+    assert.ok(!/display\s*:|grid|column-count|gap\s*:|rgba\(|[\r\n]/.test(table));
+}
+delete clanes.clans.sized;
 
 // Unexpected render or send errors are reported to the user
 let crashes = [];

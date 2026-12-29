@@ -39,6 +39,7 @@ function sendTotalCard(App, context, room, format, size, teamA, teamB, groupchat
                 type: war && war.type,
                 authA: war && war.authA,
                 authB: war && war.authB,
+                tiers: war && war.tiers,
             });
         context.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + card, room);
     } catch (err) {
@@ -134,6 +135,7 @@ module.exports = {
                             this.send("/subroomgroupchat " + gcname2, this.room);
                             let roomName2 = 'groupchat-' + Text.mainRoom(App) + '-' + Text.toId(gcname2);
                             wars.newTeamTour(roomName2, 'lineups', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType), lineupCaptains[0], lineupCaptains[1], this.byIdent.name);
+                            if (this.warTiers) wars.setWarTiers(roomName2, this.warTiers);
                             wars.writeWarData();
                             App.logCommandAction(this);
                             sendTotalCard(App, this, roomName2, format, size, params[4], params[5], true, wars.getTourData(roomName2));
@@ -163,6 +165,7 @@ module.exports = {
                             break;
                         case 'lineups':
                             wars.newTeamTour(this.room, 'lineups', format, size, Text.escapeHTML(params[4]), Text.escapeHTML(params[5]), Text.escapeHTML(roomType), lineupCaptains[0], lineupCaptains[1], this.byIdent.name);
+                            if (this.warTiers) wars.setWarTiers(this.room, this.warTiers);
                             wars.writeWarData();
                             App.logCommandAction(this);
                             sendTotalCard(App, this, this.room, format, size, params[4], params[5], false, wars.getTourData(this.room));
