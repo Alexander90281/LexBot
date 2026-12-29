@@ -140,7 +140,9 @@ function page(App, d, message, error) {
                 let w = wars.wars[id];
                 html += '<p>' + esc(w.teamA + ' vs ' + w.teamB + ' · ' + w.type + ' · ' + w.size + ' · ' +
                     w.roomType + ' · ' + (w.authA || '-') + ' / ' + (w.authB || '-')) +
-                    ' ' + button('Ver guerra', 'open, ' + id) + '</p>' + wars.viewTourStatus(id);
+                    ' ' + button('Ver guerra', 'open, ' + id) + '</p>' +
+                    // Unwrapped so four full wars still fit within the page size limit
+                    wars.viewTourStatus(id, null, true);
             }
         }
     } else {
@@ -183,7 +185,9 @@ function warnew(App) {
                 size: Number(args[2]), location: args[3], mode: args[4], tier: Text.toId(args[5]),
                 allowRandom: args[6] === 'yes', captainA: Text.toId(args[7]), captainB: Text.toId(args[8]), success: '' });
             let target = validateLaunch(App, d);
-            let code = buildCommand(d);
+            // The "!" override is only needed for random formats
+            let allowRandom = d.mode === 'total' && /Random|Challenge Cup/.test(App.bot.formats[d.tier].name);
+            let code = buildCommand(Object.assign({}, d, { allowRandom }));
             if (d.mode === 'lineups' && d.captainA) code += ', ' + d.captainA + ', ' + d.captainB;
             let call = commandContext(App, this, ROOM, code.slice('.war '.length));
             warCommand.call(call, App);

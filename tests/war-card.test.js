@@ -33,6 +33,7 @@ const app = {
     },
     userdata: { getLastSeen: id => ({ name: id }) },
     logCommandAction: () => {},
+    reportCrash: err => { throw err; },
 };
 clans.setup(app);
 wars.setup(app);
@@ -49,13 +50,21 @@ function command(fn, arg, room = 'hispano') {
 function cards() {
     return sent.filter(entry => entry.message.startsWith('/adduhtml '));
 }
-function safe(html) {
-    assert.ok(html.includes('<table ') && html.includes('bgcolor='));
-    assert.ok(html.includes('max-width:480px') && html.includes('border-collapse:collapse'));
-    assert.ok(!/<hr\b|display\s*:\s*flex|(?:^|[; "])gap\s*:|rgba\s*\(|object-fit|overflow\s*:\s*hidden|[\r\n]/i.test(html));
-    assert.strictEqual((html.match(/<table\b/g) || []).length, 1);
+const stadiumUrl = 'https://i.postimg.cc/hPKqX1kV/800px-Estadio-Pokemon-2-SSBU.jpg';
+function stadium(html) {
+    assert.ok(html.includes('bgcolor="#f4f7fa"'));
+    assert.ok(html.includes('background-image:url(' + stadiumUrl + ');background-size:cover;background-position:center;'));
+    assert.ok(html.includes('background-color:#f4f7fad9;'));
+    assert.ok(!/bg-spl|linear-gradient|Personalizada|opacity|display\s*:\s*flex|(?:^|[; "])gap\s*:|rgba\s*\(|object-fit|[\r\n]/i.test(html));
 }
-function announcement(html) {
+function safe(html) {
+    stadium(html);
+    assert.ok(html.includes('max-width:480px') && html.includes('border-collapse:collapse'));
+    assert.ok(!/<hr\b|overflow\s*:\s*hidden/i.test(html));
+    assert.strictEqual((html.match(/<table\b/g) || []).length, 2);
+}
+function announcement(html, groupchat) {
+    stadium(html);
     assert.ok(html.includes('¡Ha iniciado una Guerra de Clanes!') && !html.includes('Personalizada'));
     assert.ok(html.includes('Host: mod<br />Formato: [Gen 9] OU<br />Modo: Total<br />Jugadores: 3 vs 3'));
     assert.ok(html.includes('https://example.com/alfa.png'));
@@ -70,10 +79,12 @@ function announcement(html) {
         assert.ok(image.includes('background:transparent; border:0;'));
         assert.ok(!/object-fit|rgba\s*\(/i.test(image));
     });
-    assert.strictEqual((html.match(/<button\b/g) || []).length, 1);
-    assert.ok(html.includes('<button class="button" name="send" value=".war join">Join</button>'));
-    assert.ok(html.includes('background-image:linear-gradient(') && html.includes('/fx/bg-spl.png'));
-    assert.ok(!/[\r\n]/.test(html));
+    if (groupchat) {
+        assert.ok(!html.includes('<button') && html.includes('Para participar: <b>.war join</b>'));
+    } else {
+        assert.strictEqual((html.match(/<button\b/g) || []).length, 1);
+        assert.ok(html.includes('text-align:center;"><button class="button" name="send" value=".war join">Join</button>'));
+    }
 }
 
 command(commands.war, 'new, total, gen9ou, 3, alfa, beta, room');
@@ -90,8 +101,56 @@ command(commands.war, 'new, total, gen9ou, 3, alfa, beta, groupchat');
 assert.strictEqual(cards().length, 2);
 assert.ok(cards().find(item => item.room === 'hispano').message.includes('href="/groupchat-hispano-alfavsbeta"'));
 safe(cards().find(item => item.room === 'hispano').message);
-announcement(cards().find(item => item.room === 'groupchat-hispano-alfavsbeta').message);
+announcement(cards().find(item => item.room === 'groupchat-hispano-alfavsbeta').message, true);
 wars.endTeamTour('groupchat-hispano-alfavsbeta');
+
+// No public modnotes on creation or cancellation; every war box uses the stadium background
+for (let [handler, teams] of [[commands.war, 'alfa, beta'], [customCommands.cwars, 'one, two']]) {
+    for (let mode of handler === commands.war ? ['standard', 'total', 'lineups'] : ['standard', 'total']) {
+        for (let location of ['room', 'groupchat']) {
+            let target = location === 'room' ? 'hispano' : 'groupchat-hispano-' + teams.replace(', ', 'vs');
+            sent = [];
+            command(handler, 'new, ' + mode + ', !gen9ou, 3, ' + teams + ', ' + location);
+            assert.strictEqual(wars.getTourData(target).format, '[Gen 9] OU');
+            command(handler, 'end', target);
+            assert.ok(!sent.some(item => item.message.startsWith('/modnote')));
+            cards().forEach(item => stadium(item.message));
+        }
+    }
+}
+sent = [];
+command(commands.war, 'new, total, gen9ou, 3, alfa, beta, room');
+command(commands.war, 'size, 4');
+clans.clans.alfa.members.mod = 1;
+command(commands.war, 'join');
+command(commands.war, 'leave');
+delete clans.clans.alfa.members.mod;
+for (let i = 0; i < 2; i++) {
+    wars.wars.hispano.teamAMembers['a' + i] = 1;
+    wars.wars.hispano.teamBMembers['b' + i] = 1;
+}
+wars.wars.hispano.teamAMembers.a2 = 1;
+wars.wars.hispano.teamBMembers.b2 = 1;
+sent = [];
+command(commands.war, 'size, 3');
+assert.ok(sent[0].message.startsWith('/addhtmlbox <table '));
+sent.filter(item => item.message.startsWith('/addhtmlbox')).forEach(item => stadium(item.message));
+wars.endTeamTour('hispano');
+
+// A missing clan profile must not prevent the announcement
+let getProfile = clans.getProfile;
+let calls = 0;
+for (let missing of [null, undefined]) {
+    // The first two calls are the existence check
+    calls = 0;
+    clans.getProfile = id => ++calls > 2 ? missing : getProfile(id);
+    sent = [];
+    command(commands.war, 'new, total, gen9ou, 3, alfa, beta, room');
+    assert.strictEqual(cards().length, 1);
+    assert.ok(!cards()[0].message.includes('<img'));
+    wars.endTeamTour('hispano');
+}
+clans.getProfile = getProfile;
 sent = [];
 command(customCommands.cwars, 'new, total, gen9ou, 3, one, two, room');
 assert.strictEqual(cards().length, 1);

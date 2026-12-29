@@ -325,7 +325,7 @@ exports.setup = function (App) {
         if (wars[roomId].tourRound !== 0) {
             if (!exports.dqTeamTour(room, user, 'cmd')) return 'Ya habías sido descalificado o pasado a la siguiente ronda';
             let disp = '<b>' + user + '</b> se ha autodescalificado de la guerra.';
-            App.bot.sendTo(room, '/addhtmlbox ' + disp);
+            App.bot.sendTo(room, '/addhtmlbox ' + renderWarCard.stadium(disp));
             if (exports.isRoundEnded(roomId)) {
                 exports.autoEnd(roomId);
             }
@@ -580,9 +580,9 @@ exports.setup = function (App) {
         return true;
     };
 
-    exports.viewTourStatus = function (room, linkRoom) {
+    exports.viewTourStatus = function (room, linkRoom, plain) {
         let roomId = Text.toId(room);
         if (!wars[roomId]) return 'No había ninguna guerra en esta sala.';
-        return renderWarCard(wars[roomId], null, linkRoom, displayName);
+        return renderWarCard(wars[roomId], null, linkRoom, displayName, plain);
     };
 };
