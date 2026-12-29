@@ -19,7 +19,12 @@ const htmlBox = html => '/addhtmlbox ' + stadium(html);
 function sendTotalCard(App, context, room, format, size, teamA, teamB, groupchat) {
     try {
         let card = warAnnouncement(context.byIdent.name, format, size, teamA, teamB,
-            (clan.getProfile(teamA) || {}).logo, (clan.getProfile(teamB) || {}).logo, groupchat);
+            (clan.getProfile(teamA) || {}).logo, (clan.getProfile(teamB) || {}).logo, groupchat, {
+                botRoom: Text.mainRoom(App),
+                botNick: Text.parseUserIdent(App.bot.getBotNick()).id,
+                warRoom: room,
+                token: context.token,
+            });
         context.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + card, room);
     } catch (err) {
         App.reportCrash(err);
@@ -172,6 +177,10 @@ module.exports = {
             case 'unirse':
             case 'join':
                 if ((this.byIdent.name).includes('>') || (this.byIdent.name).includes('<')) return this.reply('No te puedes unir a la guerra porque tu nombre contiene <>.');
+                if (params.length > 1) {
+                    roomId = Text.toRoomid(params[1]);
+                    if (!roomId || !wars.getTourData(roomId)) return this.reply('No había ninguna guerra en la sala indicada.');
+                }
                 let err = wars.joinTeamTour(roomId, this.byIdent.name, clan.findClanFromMember(this.byIdent.name));
                 wars.writeWarData();
                 App.logCommandAction(this);
@@ -179,13 +188,13 @@ module.exports = {
                 let freePlaces = wars.getFreePlaces(roomId);
                 if (freePlaces > 0) {
                     let display1 = '<b>' + clan.nameColor(this.byIdent.name) + '</b> se ha unido a la guerra. Quedan <b>' + freePlaces + '</b> plazas.';
-                    this.send(htmlBox(display1), this.room);
+                    this.send(htmlBox(display1), roomId);
                 } else {
                     let display2 = '<b>' + clan.nameColor(this.byIdent.name) + '</b> se ha unido a la guerra. Inicia la guerra!';
-                    this.send(htmlBox(display2), this.room);
+                    this.send(htmlBox(display2), roomId);
                     wars.startTeamTour(roomId);
                     let view = wars.viewTourStatus(roomId);
-                    this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + view, this.room);
+                    this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + view, roomId);
                 }
                 break;
             case 'l':

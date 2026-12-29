@@ -377,6 +377,9 @@ class CommandParser {
 	 * @param {String} by - User name
 	 */
 	parse(msg, room, by, isShortcut) {
+		if (room === null && msg.startsWith('/botmsg ')) {
+			msg = msg.substr(8);
+		}
 		if (!room && msg.substr(0, 8) === '/invite ') {
 			return this.parse((this.app.config.parser.tokens[0] || '') + 'joinroom ' + msg.substr(8), room, by, isShortcut);
 		}

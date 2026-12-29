@@ -37,9 +37,9 @@ const app = {
 };
 clans.setup(app);
 wars.setup(app);
-function command(fn, arg, room = 'hispano') {
+function command(fn, arg, room = 'hispano', token = '.') {
     fn.call({
-        arg, room, token: '.', byIdent: { id: 'mod', name: 'mod' },
+        arg, room, token, byIdent: { id: 'mod', name: 'mod' },
         can: () => true,
         send: (message, target) => sent.push({ room: target, message }),
         reply: message => { throw new Error(message); },
@@ -83,18 +83,31 @@ function announcement(html, groupchat) {
         assert.ok(!html.includes('<button') && html.includes('Para participar: <b>.war join</b>'));
     } else {
         assert.strictEqual((html.match(/<button\b/g) || []).length, 1);
-        assert.ok(html.includes('text-align:center;"><button class="button" name="send" value=".war join">Join</button>'));
+        assert.ok(html.includes('text-align:center;"><button name="send" value="/msgroom hispano, /botmsg lexbot, .war join, hispano">Join</button>'));
+        assert.ok(!html.includes('value=".war join"'));
     }
 }
 
 command(commands.war, 'new, total, gen9ou, 3, alfa, beta, room');
 assert.strictEqual(cards().length, 1);
 announcement(cards()[0].message);
+let configuredCard = render.announcement('mod', '[Gen 9] OU', 3, 'alfa', 'beta', null, undefined, false,
+    { botRoom: 'Hispano', botNick: ' LexBot', warRoom: 'Groupchat-Hispano-Test', token: '!' });
+assert.ok(configuredCard.includes('value="/msgroom hispano, /botmsg lexbot, !war join, groupchat-hispano-test"'));
+assert.ok(!configuredCard.includes('<img'));
+configuredCard = render.announcement('mod', '[Gen 9] OU', 3, 'alfa', 'beta', null, null, false,
+    { botRoom: 'his"pano', botNick: 'Lex"bot', warRoom: 'his<pano', token: '&' });
+assert.ok(configuredCard.includes('value="/msgroom hispano, /botmsg lexbot, &amp;war join, hispano"'));
+assert.ok(!render.announcement('mod', '', 3, 'a', 'b', null, null).includes('name="send"'));
 sent = [];
 command(commands.war, 'round');
 assert.strictEqual(cards()[0].message.split(',').slice(1).join(','), wars.viewTourStatus('hispano'));
 safe(cards()[0].message);
 wars.endTeamTour('hispano');
+sent = [];
+command(commands.war, 'new, total, gen9ou, 3, alfa, beta, room', 'other-room', '!');
+assert.ok(cards()[0].message.includes('value="/msgroom hispano, /botmsg lexbot, !war join, other-room"'));
+wars.endTeamTour('other-room');
 
 sent = [];
 command(commands.war, 'new, total, gen9ou, 3, alfa, beta, groupchat');
@@ -103,6 +116,58 @@ assert.ok(cards().find(item => item.room === 'hispano').message.includes('href="
 safe(cards().find(item => item.room === 'hispano').message);
 announcement(cards().find(item => item.room === 'groupchat-hispano-alfavsbeta').message, true);
 wars.endTeamTour('groupchat-hispano-alfavsbeta');
+
+// Exercise the actual parser with the /botmsg prefix received from Showdown.
+const CommandParser = require(path.join(root, 'src/command-parser.js')).CommandParser;
+app.config.parser = { tokens: ['.'] };
+app.config.language = { default: 'en', rooms: {} };
+app.dam = { getDataBase: () => ({ data: {} }) };
+app.log = message => { throw new Error(message); };
+app.bot.rooms = {};
+app.bot.pm = (user, message) => sent.push({ user, message });
+const parser = new CommandParser(tmp, app);
+parser.addCommands(commands);
+clans.clans.alfa.members.mod = 1;
+wars.newTeamTour('hispano', 'total', '[Gen 9] OU', 1, 'alfa', 'beta', 'room');
+sent = [];
+parser.parse('/botmsg .war join, hispano', null, ' mod');
+assert.ok(wars.getTourData('hispano').teamAMembers.mod);
+assert.strictEqual(sent.length, 1);
+assert.strictEqual(sent[0].room, 'hispano');
+assert.ok(sent[0].message.startsWith('/addhtmlbox '));
+clans.clans.beta.members.other = 1;
+sent = [];
+parser.parse('.war join, hispano', null, ' other');
+assert.strictEqual(wars.getTourData('hispano').tourRound, 1);
+assert.strictEqual(sent.length, 2);
+assert.ok(sent.every(item => item.room === 'hispano'));
+assert.ok(sent[0].message.startsWith('/addhtmlbox ') && sent[1].message.startsWith('/adduhtml '));
+wars.endTeamTour('hispano');
+wars.newTeamTour('groupchat-hispano-test', 'total', '[Gen 9] OU', 1, 'alfa', 'beta', 'groupchat');
+sent = [];
+parser.parse('/botmsg .war join, groupchat-hispano-test', null, ' mod');
+assert.ok(wars.getTourData('groupchat-hispano-test').teamAMembers.mod);
+assert.strictEqual(sent.length, 1);
+assert.strictEqual(sent[0].room, 'groupchat-hispano-test');
+assert.ok(sent[0].message.startsWith('/addhtmlbox '));
+sent = [];
+parser.parse('/botmsg .war join, groupchat-hispano-test', null, ' mod');
+assert.ok(sent[0].user === 'mod' && sent[0].message.includes('inscrito'));
+sent = [];
+parser.parse('/botmsg .war join, missing-room', null, ' mod');
+assert.ok(sent[0].user === 'mod' && sent[0].message.includes('sala indicada'));
+sent = [];
+parser.parse('.war join', null, ' mod');
+assert.ok(sent[0].user === 'mod' && sent[0].message.includes('No había ninguna guerra'));
+sent = [];
+parser.parse('/botmsg .war join, groupchat-hispano-test', null, ' other');
+assert.strictEqual(wars.getTourData('groupchat-hispano-test').tourRound, 1);
+assert.strictEqual(sent.length, 2);
+assert.ok(sent.every(item => item.room === 'groupchat-hispano-test'));
+assert.ok(sent[0].message.startsWith('/addhtmlbox ') && sent[1].message.startsWith('/adduhtml '));
+wars.endTeamTour('groupchat-hispano-test');
+delete clans.clans.alfa.members.mod;
+delete clans.clans.beta.members.other;
 
 // No public modnotes on creation or cancellation; every war box uses the stadium background
 for (let [handler, teams] of [[commands.war, 'alfa, beta'], [customCommands.cwars, 'one, two']]) {
