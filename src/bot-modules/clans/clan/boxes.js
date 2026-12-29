@@ -39,12 +39,8 @@ function contrast(primary, secondary) {
     return light > 0.179 ? '#000000' : '#ffffff';
 }
 
-function readableText(background, customText) {
+function readableText(background) {
     let light = luminance(background);
-    if (customText) {
-        let textLight = luminance(customText);
-        if ((Math.max(light, textLight) + 0.05) / (Math.min(light, textLight) + 0.05) >= 4.5) return customText;
-    }
     return light > 0.179 ? '#000000' : '#ffffff';
 }
 
@@ -70,10 +66,11 @@ exports.card = function (target) {
     let wars = clan.wars === undefined || clan.wars === null ? wins + draws + losses : score(clan.wars);
     let safe = value => esc(value).replace(/,/g, '&#44;');
     let members = Object.keys(clan.members || {}).map(safe).join('<br>');
-    let primaryText = readableText(colors.primary, colors.customText);
-    let secondaryText = readableText(colors.secondary, colors.customText);
-    return ('<table width="100%" cellspacing="0" cellpadding="5"><tr>' +
-        '<td width="58%" valign="top" bgcolor="' + colors.primary + '"><center><font color="' +
+    let primaryText = colors.customText || readableText(colors.primary);
+    let secondaryText = colors.customText || readableText(colors.secondary);
+    return ('<table width="100%" cellspacing="0" cellpadding="5" bgcolor="' + colors.primary +
+        '" style="background: linear-gradient(90deg, ' + colors.primary + ', ' + colors.secondary + ')"><tr>' +
+        '<td width="58%" valign="top" bgcolor="' + colors.primary + '" style="background: transparent"><center><font color="' +
         primaryText + '"><b>Clan - ' + safe(clan.compname || clan.name || Text.toId(target)) +
         '</b></font></center><table cellspacing="0" cellpadding="4"><tr><td valign="top">' +
         (logo ? '<img src="' + logo.replace(/&/g, '&amp;').replace(/,/g, '&#44;') +
@@ -81,9 +78,9 @@ exports.card = function (target) {
         '</td><td valign="top"><font color="' + primaryText + '">Guerras: ' + wars +
         '<br>Victorias: ' + wins + '<br>Empates: ' + draws + '<br>Derrotas: ' + losses +
         '</font></td></tr></table></td><td width="42%" valign="top" bgcolor="' + colors.primary +
-        '"><font color="' + primaryText + '"><center><b>Miembros</b></center>' + members +
+        '" style="background: transparent"><font color="' + primaryText + '"><center><b>Miembros</b></center>' + members +
         '</font></td></tr><tr><td colspan="2" bgcolor="' + colors.secondary + '"><font color="' +
-        secondaryText + '">LEMA: ' + safe(clan.lema) + '</font></td></tr></table>').replace(/[\r\n]/g, '');
+        secondaryText + '">LEMA: <i>"' + safe(clan.lema) + '"</i></font></td></tr></table>').replace(/[\r\n]/g, '');
 };
 
 exports.infoBox = function (target) {
