@@ -343,8 +343,12 @@ card = boxes.card('bet');
 assert.ok(card.includes('Clan - Amor &lt;por&gt;&#44; Inteleon'));
 assert.ok(card.includes('Guerras: 6<br>Victorias: 3<br>Empates: 2<br>Derrotas: 1'));
 assert.ok(card.includes('nick&lt;one&gt;<br>nick&#44;two'));
-assert.ok(card.includes('<table cellspacing="0" cellpadding="4"><tr><td valign="top">' +
-    '<img src="https://example.com/a&#44;b.png?x=1&amp;y=2" width="80" height="80" border="0" alt="Clan logo">' +
+let logoCell = '<td valign="top" style="background:transparent; border:0;">' +
+    '<img src="https://example.com/a&#44;b.png?x=1&amp;y=2" width="80" height="80" border="0" alt="Clan logo" ' +
+    'style="background:transparent; border:0;">';
+// The logo container must not emit any white fill or border of its own
+assert.doesNotMatch(logoCell, /bgcolor|white|#fff/i);
+assert.ok(card.includes('<table cellspacing="0" cellpadding="4"><tr>' + logoCell +
     '</td><td valign="top"><font color="#fff">Guerras: 6<br>Victorias: 3<br>Empates: 2<br>Derrotas: 1</font>'));
 assert.ok(card.includes('<center><font color="#fff"><b>Clan - Amor &lt;por&gt;&#44; Inteleon</b></font></center>'));
 assert.ok(card.includes('<font color="#fff"><center><b>Miembros</b></center>nick&lt;one&gt;<br>nick&#44;two</font>'));
