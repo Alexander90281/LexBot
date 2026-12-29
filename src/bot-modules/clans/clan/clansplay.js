@@ -482,10 +482,13 @@ function renderLineups(App, userid) {
         html += '<hr /><b>Registrar alineación: ' + esc(war.teamA) + ' vs ' + esc(war.teamB) + '</b><br />' +
             (Object.keys(own || {}).length ? 'Registrada (oculta). Puedes actualizarla antes de que inicie la guerra.<br />' : '') +
             'Ingresa los nombres de los usuarios en el orden establecido de las tiers.' +
+            (war.tiers && war.tiers.length ? '<br /><b>Las tiers a jugarse son:</b> ' + esc(war.tiers.join(', ')) +
+                ' — Registre en ese orden a sus miembros.' : '') +
             '<form data-submitsend="' + attr(command) + '">';
         for (let i = 0; i < war.size; i++) {
-            html += 'Jugador ' + (i + 1) + ' (' + esc(war.tierOrder && war.tierOrder[i] || 'Slot ' + (i + 1)) +
-                '): <input name="p' + (i + 1) + '" maxlength="18" /><br />';
+            let label = war.tiers && war.tiers[i] ? (i + 1) + '. ' + esc(war.tiers[i]) :
+                'Jugador ' + (i + 1) + ' (' + esc(war.tierOrder && war.tierOrder[i] || 'Slot ' + (i + 1)) + ')';
+            html += label + ': <input name="p' + (i + 1) + '" maxlength="18" /><br />';
         }
         html += '<button class="button" type="submit">Registrar alineación</button></form>';
     }

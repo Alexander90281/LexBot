@@ -51,6 +51,7 @@ function announcement(host, format, size, teamA, teamB, logoA, logoB, groupchat,
         '<li><b>Host:</b> ' + hostHtml + '</li><li><b>Formato:</b> ' + esc(format) +
         '</li><li><b>Modo:</b> ' + (lineups ? 'Clásica' : 'Total') + '</li><li><b>Jugadores:</b> ' + esc(size) + ' vs ' + esc(size) +
         '</li>' + (lineups ? '<li><b>Capitanes:</b> ' + esc(options.authA || '-') + ' y ' + esc(options.authB || '-') + '</li>' : '') +
+        (lineups && options.tiers && options.tiers.length ? '<li><b>Tiers:</b> ' + esc(options.tiers.join(', ')) + '</li>' : '') +
         '</ul></td></tr><tr><td colspan="3" style="padding:4px 6px 6px;text-align:center;">' +
         (groupchat || !botRoom || !botNick || !warRoom ?
             (lineups ? 'Capitanes: abre .clansplay → Mi clan para registrar tu alineación en privado.' : 'Para participar: <b>.war join</b>') : button) +
@@ -117,7 +118,10 @@ function render(war, final, linkRoom, displayName, plain) {
     let colspan = lineup ? 4 : 3;
     html += plain ? '<table width="100%"><tbody>' :
         '<table width="100%" cellspacing="0" cellpadding="0" style="padding:6px 0 2px;border-collapse:collapse;table-layout:fixed;"><tbody>';
-    for (let matchup of orderedMatchups(war)) {
+    let ordered = orderedMatchups(war);
+    for (let index = 0; index < ordered.length; index++) {
+        let matchup = ordered[index];
+        let slotTier = !(war.tourRound > 1) && war.tiers && war.tiers[index];
         let left = player(displayName ? displayName(matchup.from) : matchup.from, matchup.result === 2 ? '#0b5d1e' : matchup.result === 3 ? '#c62828' : '#111');
         let right = player(displayName ? displayName(matchup.to) : matchup.to, matchup.result === 3 ? '#0b5d1e' : matchup.result === 2 ? '#c62828' : '#111');
         let versus = 'vs';
@@ -133,7 +137,7 @@ function render(war, final, linkRoom, displayName, plain) {
             '</td><td' + width(lineup ? 8 : 10) + ' align="center"' + padding + '>' + versus +
             '</td><td' + width(lineup ? 35 : 45) + ' align="left"' + padding + '>' + right + '</td>' +
             (lineup ? '<td' + width(22) + ' align="left"' + padding + '>' +
-                esc(matchup.tier || matchup.format || (Text.toId(war.format) === 'multitier' ? 'Tier sin asignar' : war.format)) + '</td>' : '') +
+                esc(matchup.tier || matchup.format || slotTier || (Text.toId(war.format) === 'multitier' ? 'Tier sin asignar' : war.format)) + '</td>' : '') +
             '</tr>';
     }
     for (let bye of Object.keys(war.type === 'lineups' && !war.tourRound ? {} : war.byes || {})) {
