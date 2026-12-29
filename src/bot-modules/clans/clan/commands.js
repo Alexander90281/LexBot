@@ -32,19 +32,22 @@ module.exports = {
             clansTableTitle = "Ranking de Clanes por Miembros";
         }
         let clansTable = '<br><center><strong>' + clansTableTitle + '</strong></center><br><table class="clanstable" style=" border-radius: 5px 5px 0 0;" width="100%" border="1" cellspacing="2" cellpadding="1" target="_blank"><tr style="background-color: rgba(238, 58, 58, .95) ; color: #fff;"><td style="border-radius: 5px 0 0 0;"><center><strong><font style="font-size: 9pt">Clan</font></strong></center></td><td><center><strong><font style="font-size: 9pt">Nombre</font></strong></center></td><td><center><strong><font style="font-size: 9pt">Miembros</font></strong></center></td><td><center><strong><font style="font-size: 9pt">Guerras</font></strong></center></td><td><center><strong><font style="font-size: 9pt">Prestigio</font></strong></center></td></tr>';
-        let clansList = clanes.getClansList(Text.toId(target));
+        let clansList = Text.toId(target) === 'rank' ?
+            clanes.getRankedClanIds() : Object.keys(clanes.getClansList(Text.toId(target)));
         let auxRating = {};
         let nMembers = 0;
         let membersClan = {};
-        for (let m in clansList) {
+        for (let m of clansList) {
             auxRating = clanes.getElementalData(m);
+            if (!auxRating) continue;
             membersClan = clanes.getMembers(m);
             if (!membersClan) {
                 nMembers = 0;
             } else {
                 nMembers = membersClan.length;
             }
-            clansTable += '<tr style="background-color: rgba(242,247,250,.98)"><td><center><font style="font-size: 9pt"><b><font color=red>' + Text.escapeHTML(clanes.getClanName(m)) + '</font></b></font></center></td><td><center><font color=black><font style="font-size: 9pt">' + Text.escapeHTML(auxRating.compname) + '</font></font></center></td><td><center><font color=black><font style="font-size: 9pt">' + nMembers + '</font></font></center></td><td><font style="font-size: 9pt"><center><font color=black>' + (auxRating.wins + auxRating.losses + auxRating.draws) + '</font></center></font></td><td><center><font color=green><b><font style="font-size: 9pt">' + auxRating.rating + '</font></b></font></center></td></tr>';
+            let wars = (Number(auxRating.wins) || 0) + (Number(auxRating.losses) || 0) + (Number(auxRating.draws) || 0);
+            clansTable += '<tr style="background-color: rgba(242,247,250,.98)"><td><center><font style="font-size: 9pt"><b><font color=red>' + Text.escapeHTML(clanes.getClanName(m) || m) + '</font></b></font></center></td><td><center><font color=black><font style="font-size: 9pt">' + Text.escapeHTML(auxRating.compname || m) + '</font></font></center></td><td><center><font color=black><font style="font-size: 9pt">' + nMembers + '</font></font></center></td><td><font style="font-size: 9pt"><center><font color=black>' + wars + '</font></center></font></td><td><center><font color=green><b><font style="font-size: 9pt">' + Text.escapeHTML(auxRating.rating || 0) + '</font></b></font></center></td></tr>';
         }
         clansTable += '</table><br><br>';
         this.send('/sendhtmlpage ' + this.byIdent.id + ', Clans Ranking, ' + clansTable, Text.mainRoom(App));

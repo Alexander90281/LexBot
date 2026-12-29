@@ -403,6 +403,43 @@ denied('boss', 'publish, bet');
 denied('newbie', 'publish, alf');
 assert.ok(run('mod', 'publishrank').sent[0].data.includes('Ranking de Clanes'));
 
+// Prestige ranking uses numeric ratings, wins as a tie-breaker, and then clan IDs.
+const rankingFixtures = {
+    '2': { name: 'Two', compname: 'Two', rating: '2000', wins: 1 },
+    '10': { name: 'Ten', compname: 'Ten', rating: 3000, wins: 0 },
+    rankbeta: { name: 'RankBeta', compname: 'RankBeta', rating: '2000', wins: 4 },
+    rankalpha: { name: 'RankAlpha', compname: 'RankAlpha', rating: 2000, wins: 4 },
+    rankmissing: { name: 'RankMissing', compname: 'RankMissing' },
+};
+Object.assign(clanes.clans, rankingFixtures);
+const expectedRanking = ['Ten', 'RankAlpha', 'RankBeta', 'Two', 'bet', 'alf', 'RankMissing'];
+function assertRanking(html) {
+    let rows = [...html.matchAll(/<tr style="background-color: rgba\(242,247,250,\.98\)"><td>[\s\S]*?<font color=red>([^<]+)<\/font>/g)]
+        .map(match => match[1]);
+    assert.deepStrictEqual(rows, expectedRanking);
+    assert.ok(!html.includes('NaN') && !html.includes('undefined'));
+}
+assertRanking(boxes.rankingBox('rank', 'Ranking de Clanes por Prestigio'));
+let rankPage;
+commands.clans.call({
+    isPM: true, arg: 'prestigio', byIdent: { id: 'outsider' },
+    send: (data, room) => { rankPage = { data: data, room: room }; },
+}, App);
+assert.ok(rankPage.data.startsWith('/sendhtmlpage outsider, Clans Ranking, '));
+assert.strictEqual(rankPage.room, 'hispano');
+assertRanking(rankPage.data);
+let chatRank;
+commands.clanslb.call({
+    arg: 'points', room: 'hispano', byIdent: { id: 'ranktester' },
+    can: () => true, send: (data, room) => { chatRank = { data: data, room: room }; },
+}, App);
+assert.ok(chatRank.data.startsWith('/addhtmlbox ') && chatRank.room === 'hispano');
+assertRanking(chatRank.data);
+let rankBox = run('mod', 'publishrank').sent[0];
+assert.ok(rankBox.data.startsWith('/addhtmlbox ') && rankBox.room === 'hispano');
+assertRanking(rankBox.data);
+for (let id of Object.keys(rankingFixtures)) delete clanes.clans[id];
+
 // Deleting needs confirmation
 assert.ok(run('mod', 'delete, bet').html.includes('.clansplay delete, bet, confirm'));
 assert.ok(clanes.clans.bet);
