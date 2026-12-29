@@ -48,9 +48,20 @@ function command(fn, arg, room = 'hispano', token = '.') {
     }, app);
 }
 function cards() {
-    return sent.filter(entry => entry.message.startsWith('/adduhtml '));
+    return sent.filter(entry => entry.message.startsWith('/adduhtml lexbot,'));
 }
 const stadiumUrl = 'https://i.postimg.cc/SRQ75GNX/images.png';
+function notice(message) {
+    assert.ok(message.startsWith('/adduhtml lexbotnotice,<table width="100%" cellspacing="0" cellpadding="0" bgcolor="#f3ead2" '));
+    assert.ok(message.includes('style="border-collapse:collapse;background:#f3ead2 url(' + stadiumUrl + ') center/cover;">'));
+    assert.ok(message.includes('padding:2px 8px;border-left:3px solid #2b6777;background-color:#fcf8ea99;' +
+        'font-family:Verdana,sans-serif;font-size:10.5px;line-height:1.2;font-weight:normal;color:#132a33;'));
+    assert.ok(!/<\/?(?:b|strong)\b|(?:^|[; "])border:|\/raw|rgba\(|display\s*:\s*(?:flex|grid)|(?:^|[; "])gap\s*:|object-fit|opacity|[\r\n]/i.test(message));
+}
+let coloredName = clans.nameColor('mod', true);
+notice('/adduhtml lexbotnotice,' + render.notice('<strong>' + coloredName + '</strong>\r\njoined'));
+assert.ok(render.notice(coloredName).includes(coloredName.replace(/<\/?b>/g, '')));
+assert.ok(clans.nameColor('mod', true).startsWith('<b>'));
 function stadium(html) {
     assert.ok(html.includes('bgcolor="#f3ead2"'));
     assert.ok(html.includes('background-image:url(' + stadiumUrl + ');background-size:cover;background-position:center;'));
@@ -187,14 +198,16 @@ parser.parse('/botmsg .war join, hispano', null, ' mod');
 assert.ok(wars.getTourData('hispano').teamAMembers.mod);
 assert.strictEqual(sent.length, 1);
 assert.strictEqual(sent[0].room, 'hispano');
-assert.ok(sent[0].message.startsWith('/addhtmlbox '));
+notice(sent[0].message);
+assert.ok(sent[0].message.includes('se ha unido') && sent[0].message.includes('<font color='));
 clans.clans.beta.members.other = 1;
 sent = [];
 parser.parse('.war join, hispano', null, ' other');
 assert.strictEqual(wars.getTourData('hispano').tourRound, 1);
 assert.strictEqual(sent.length, 2);
 assert.ok(sent.every(item => item.room === 'hispano'));
-assert.ok(sent[0].message.startsWith('/addhtmlbox ') && sent[1].message.startsWith('/adduhtml '));
+notice(sent[0].message);
+assert.ok(sent[0].message.includes('Inicia la guerra!') && sent[1].message.startsWith('/adduhtml lexbot,'));
 sent = [];
 command(commands.war, 'round');
 safe(cards()[0].message);
@@ -206,7 +219,7 @@ parser.parse('/botmsg .war join, groupchat-hispano-test', null, ' mod');
 assert.ok(wars.getTourData('groupchat-hispano-test').teamAMembers.mod);
 assert.strictEqual(sent.length, 1);
 assert.strictEqual(sent[0].room, 'groupchat-hispano-test');
-assert.ok(sent[0].message.startsWith('/addhtmlbox '));
+notice(sent[0].message);
 sent = [];
 parser.parse('/botmsg .war join, groupchat-hispano-test', null, ' mod');
 assert.ok(sent[0].user === 'mod' && sent[0].message.includes('inscrito'));
@@ -221,7 +234,8 @@ parser.parse('/botmsg .war join, groupchat-hispano-test', null, ' other');
 assert.strictEqual(wars.getTourData('groupchat-hispano-test').tourRound, 1);
 assert.strictEqual(sent.length, 2);
 assert.ok(sent.every(item => item.room === 'groupchat-hispano-test'));
-assert.ok(sent[0].message.startsWith('/addhtmlbox ') && sent[1].message.startsWith('/adduhtml '));
+notice(sent[0].message);
+assert.ok(sent[0].message.includes('Inicia la guerra!') && sent[1].message.startsWith('/adduhtml lexbot,'));
 wars.endTeamTour('groupchat-hispano-test');
 
 // Lineup joins and submissions use the real PM /botmsg parser without exposing a partial team.
@@ -333,6 +347,9 @@ command(commands.war, 'size, 4');
 clans.clans.alfa.members.mod = 1;
 command(commands.war, 'join');
 command(commands.war, 'leave');
+notice(sent[sent.length - 2].message);
+notice(sent[sent.length - 1].message);
+assert.ok(sent[sent.length - 1].message.includes('ha salido de la guerra'));
 delete clans.clans.alfa.members.mod;
 for (let i = 0; i < 2; i++) {
     wars.wars.hispano.teamAMembers['a' + i] = 1;
@@ -342,9 +359,15 @@ wars.wars.hispano.teamAMembers.a2 = 1;
 wars.wars.hispano.teamBMembers.b2 = 1;
 sent = [];
 command(commands.war, 'size, 3');
-assert.ok(sent[0].message.startsWith('/addhtmlbox <table '));
+notice(sent[0].message);
+assert.ok(sent[1].message.startsWith('/adduhtml lexbot,'));
 sent.filter(item => item.message.startsWith('/addhtmlbox')).forEach(item => stadium(item.message));
 wars.endTeamTour('hispano');
+sent = [];
+command(commands.war, 'search');
+assert.strictEqual(sent.length, 1);
+assert.ok(sent[0].message.startsWith('/addhtmlbox '));
+stadium(sent[0].message);
 
 // A missing clan profile must not prevent the announcement
 let getProfile = clans.getProfile;
@@ -457,6 +480,8 @@ war.tourRound = 1;
 war.matchups = { a: { from: 'a', to: 'b', result: 0 }, c: { from: 'c', to: 'd', result: 0 } };
 sent = [];
 command(commands.war, 'dq, a');
+notice(sent[0].message);
+assert.ok(sent[0].message.includes('fue descalificado por') && sent[1].message.startsWith('/adduhtml lexbot,'));
 assert.strictEqual(JSON.parse(fs.readFileSync('config/wars.json')).hispano.matchups.a.result, 3);
 assert.strictEqual(cards().length, 1);
 headerScores(cards()[0].message, 0, 1);
@@ -478,10 +503,13 @@ war.matchups = {
 };
 sent = [];
 command(commands.war, 'gw, c');
+notice(sent[0].message);
 assert.strictEqual(cards().length, 1);
 headerScores(cards()[0].message, 2, 0);
 sent = [];
 command(commands.war, 'dq, e');
+notice(sent[0].message);
+assert.ok(sent[1].message.startsWith('/adduhtml lexbot,') && sent[2].message.startsWith('/adduhtml lexbot,'));
 assert.strictEqual(cards().length, 2);
 headerScores(cards()[0].message, 2, 1);
 assert.ok(/color:#a92a22;[^>]*><span class="username">e</.test(cards()[0].message));
@@ -489,6 +517,19 @@ assert.ok(/color:#126b3a;[^>]*><span class="username">f</.test(cards()[0].messag
 assert.ok(cards()[1].message.includes('<b style="color:#126b3a;">alfa</b> ha ganado la Guerra'));
 assert.ok(cards()[1].message.includes('[Gen 9] UU') && cards()[1].message.includes('PRESTIGIO'));
 cards().forEach(card => safe(card.message));
+
+// Leaving a live war broadcasts a separate notice and refreshes the battle card.
+wars.newTeamTour('hispano', 'lineups', 'Multi-Tier', 2, 'alfa', 'beta', 'room');
+war = wars.wars.hispano;
+war.tourRound = 1;
+war.teamAMembers.a = 1;
+war.matchups = { a: { from: 'a', to: 'b', result: 0 }, c: { from: 'c', to: 'd', result: 0 } };
+sent = [];
+assert.strictEqual(wars.leaveTeamTour('hispano', 'a'), 'Has salido de la guerra.');
+notice(sent[0].message);
+assert.ok(sent[0].message.includes('autodescalificado') && sent[1].message.startsWith('/adduhtml lexbot,'));
+headerScores(sent[1].message, 0, 1);
+wars.endTeamTour('hispano');
 
 // Stored names and format fields are untrusted, including in the result section.
 html = render({

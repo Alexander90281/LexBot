@@ -19,6 +19,7 @@ const CAPTAIN = 3;
 const SUB_CAPTAIN = 2;
 const MAX_POINTS = 10000000;
 const PAGE_SIZE = 8;
+const MY_MEMBERS_PAGE_SIZE = 24;
 
 const ROLE_NAMES = { 3: 'Capitán', 2: 'Subcapitán', 1: 'Miembro', 0: 'Miembro' };
 
@@ -411,23 +412,26 @@ function colorEditor(ui, clanId) {
         ui.button('Limpiar', 'clearcolors', clanId);
 }
 
-function pageIndex(page, count) {
-    return Math.max(0, Math.min(Number.isSafeInteger(page) ? page : 0, Math.max(0, Math.ceil(count / PAGE_SIZE) - 1)));
+function pageIndex(page, count, pageSize = PAGE_SIZE) {
+    return Math.max(0, Math.min(Number.isSafeInteger(page) ? page : 0, Math.max(0, Math.ceil(count / pageSize) - 1)));
 }
 
-function pageLinks(ui, page, count, ...view) {
-    let pages = Math.ceil(count / PAGE_SIZE);
+function pageLinks(ui, page, count, pageSize, ...view) {
+    let pages = Math.ceil(count / pageSize);
     if (pages <= 1) return '';
     return '<br />' + (page > 0 ? ui.button('Anterior', 'view', ...view, page - 1) : '') +
         'Página ' + (page + 1) + ' de ' + pages + ' ' +
         (page + 1 < pages ? ui.button('Siguiente', 'view', ...view, page + 1) : '') + '<br />';
 }
 
-function renderMembers(App, ui, clanId, perms, page) {
+function renderMembers(App, ui, clanId, perms, page, columns = false) {
     let clan = clanes.clans[clanId];
-    let members = Object.keys(clan.members || {}).sort((a, b) => roleIn(clanId, b) - roleIn(clanId, a) || a.localeCompare(b));
+    let members = Object.keys(clan.members || {}).sort((a, b) =>
+        (columns ? 0 : roleIn(clanId, b) - roleIn(clanId, a)) || a.localeCompare(b));
     if (!members.length) return '<i>Sin miembros.</i><br />';
-    return members.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map(userid => {
+    let pageSize = columns ? MY_MEMBERS_PAGE_SIZE : PAGE_SIZE;
+    let pageMembers = members.slice(page * pageSize, (page + 1) * pageSize);
+    let memberHtml = userid => {
         let role = roleIn(clanId, userid);
         let html = esc(userName(App, userid)) + ' <small>(' + ROLE_NAMES[role] + ')</small> ';
         if (perms) {
@@ -436,8 +440,21 @@ function renderMembers(App, ui, clanId, perms, page) {
             if (perms.staff && role !== CAPTAIN) html += ui.button('Capitán', 'captain', clanId, userid);
             if (perms.staff || role < perms.role) html += ui.button('Expulsar', 'kick', clanId, userid);
         }
-        return html + '<br />';
-    }).join('');
+        return html;
+    };
+    if (!columns) return pageMembers.map(userid => memberHtml(userid) + '<br />').join('');
+    let rows = Math.ceil(pageMembers.length / 3);
+    let table = '<table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;font-size:12px;">';
+    for (let row = 0; row < rows; row++) {
+        table += '<tr>';
+        for (let col = 0; col < 3; col++) {
+            let userid = pageMembers[col * rows + row];
+            table += '<td width="33%" valign="top" style="padding:2px 8px 2px 0;vertical-align:top;">' +
+                (userid ? memberHtml(userid) : '&nbsp;') + '</td>';
+        }
+        table += '</tr>';
+    }
+    return table + '</table>';
 }
 
 function renderManagement(App, ui, clanId, perms, requestedPage) {
@@ -455,7 +472,7 @@ function renderManagement(App, ui, clanId, perms, requestedPage) {
     if (invitations.length) html += '<small>Invitados: ' + range(invitations).map(esc).join(', ') + '</small><br />';
     html += ui.form(['invite', clanId, '{user}'], [['user', 'Invitar usuario', 18]], 'Invitar');
     html += '<b>Miembros</b><br />' + renderMembers(App, ui, clanId, perms, page);
-    html += pageLinks(ui, page, count, 'clan', clanId);
+    html += pageLinks(ui, page, count, PAGE_SIZE, 'clan', clanId);
     if (perms.staff) {
         html += ui.form(['add', clanId, '{user}'], [['user', 'Añadir miembro', 18]], 'Añadir');
         html += ui.form(['captain', clanId, '{user}'], [['user', 'Asignar capitán', 18]], 'Asignar');
@@ -535,9 +552,9 @@ function renderPage(App, context, result) {
         html += '<hr /><b>Mi clan</b><br />' + renderLineups(App, userid) + boxes.card(ownId);
         if (access(App, userid, ownId).lead) html += colorEditor(ui, ownId);
         let count = Object.keys(clanes.clans[ownId].members || {}).length;
-        let page = pageIndex(result.page, count);
-        html += '<b>Miembros</b><br />' + renderMembers(App, ui, ownId, null, page) +
-            pageLinks(ui, page, count, 'my') + ui.button('Abandonar clan', 'leave');
+        let page = pageIndex(result.page, count, MY_MEMBERS_PAGE_SIZE);
+        html += '<div style="margin-top:8px;"><b>Miembros</b></div>' + renderMembers(App, ui, ownId, null, page, true) +
+            pageLinks(ui, page, count, MY_MEMBERS_PAGE_SIZE, 'my') + ui.button('Abandonar clan', 'leave');
     } else if (view === 'create') {
         html += '<hr /><b>Crear clan</b>' + ui.createForm();
     } else {
@@ -571,7 +588,7 @@ function renderDirectory(App, ui, userid, staff, requestedPage) {
         if (staff) html += ui.button('Gestionar', 'view', 'clan', id) + ui.button('Publicar ficha', 'publish', id);
         html += '<br />';
     });
-    return html + pageLinks(ui, page, clanIds.length, 'clans');
+    return html + pageLinks(ui, page, clanIds.length, PAGE_SIZE, 'clans');
 }
 
 module.exports = {
