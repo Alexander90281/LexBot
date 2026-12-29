@@ -11,6 +11,7 @@ const Text = Tools('text');
 const wars = require('./war.js');
 const clan = require('../clan/clan.js');
 const discord = require('../../discord/main.js');
+const warAnnouncement = require('./war-card.js').announcement;
 
 module.exports = {
     guerra: 'war',
@@ -96,7 +97,8 @@ module.exports = {
                             App.logCommandAction(this);
                             let display3 = this.byIdent.name + " ha iniciado una Guerra Total entre " + Text.toId(params[4]) + " y " + Text.toId(params[5]) + " en " + format + ".";
                             this.send("/modnote " + display3, this.room);
-                            let display4 = wars.viewTourStatus(roomName1);
+                            let display4 = warAnnouncement(this.byIdent.name, format, size, params[4], params[5],
+                                clan.getProfile(params[4]).logo, clan.getProfile(params[5]).logo);
                             this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + display4, roomName1);
                             let announ2 = wars.viewTourStatus(roomName1, roomName1);
                             this.send("/adduhtml " + Text.parseUserIdent(App.bot.getBotNick()).id + "," + announ2, this.room);
@@ -138,7 +140,8 @@ module.exports = {
                             App.logCommandAction(this);
                             let display3 = this.byIdent.name + " ha iniciado una Guerra Total entre " + Text.toId(params[4]) + " y " + Text.toId(params[5]) + " en " + format + ".";
                             this.send("/modnote " + display3, this.room);
-                            let display4 = wars.viewTourStatus(this.room);
+                            let display4 = warAnnouncement(this.byIdent.name, format, size, params[4], params[5],
+                                clan.getProfile(params[4]).logo, clan.getProfile(params[5]).logo);
                             this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + display4, this.room);
                             discord.messageRoom('Una Guerra Total entre ' + params[4] + " y " + params[5] + ' de tier ' + format + ' ha comenzado. https://play.pokemonshowdown.com/hispano <@&750163618217328670>', 'notif');
                             break;

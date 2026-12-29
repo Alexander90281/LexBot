@@ -2,6 +2,29 @@
 
 const Text = Tools('text');
 const esc = value => Text.escapeHTML(value);
+const imageUrl = require('../clan/boxes.js').imageUrl;
+
+function announcement(host, format, size, teamA, teamB, logoA, logoB) {
+    let logo = value => {
+        let url = imageUrl(value);
+        return url ? '<img src="' + url.replace(/&/g, '&amp;').replace(/,/g, '&#44;') +
+            '" width="64" height="64" border="0" alt="Clan logo" ' +
+            'style="background:transparent; border:0;">' : '';
+    };
+    return ('<table align="center" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f4f7fa" ' +
+        'style="max-width:480px;border-collapse:collapse;color:#111;line-height:1.3;' +
+        'background-image:linear-gradient(rgba(255,255,255,0.85),rgba(255,255,255,0.85)),' +
+        'url(https://play.pokemonshowdown.com/fx/bg-spl.png);background-size:cover;background-position:center;">' +
+        '<tbody><tr><td colspan="3" style="padding:6px;text-align:center;">' +
+        '<b>¡Ha iniciado una Guerra de Clanes!</b><br />Host: ' + esc(host) +
+        '<br />Formato: ' + esc(format) + '<br />Modo: Total<br />Jugadores: ' + esc(size) + ' vs ' + esc(size) +
+        '</td></tr><tr><td width="45%" style="padding:4px;text-align:center;">' +
+        logo(logoA) + '<br /><b>' + esc(teamA) + '</b></td><td width="10%" style="text-align:center;"><b>vs</b></td>' +
+        '<td width="45%" style="padding:4px;text-align:center;">' + logo(logoB) + '<br /><b>' + esc(teamB) +
+        '</b></td></tr><tr><td colspan="3" style="padding:4px 6px 6px;text-align:center;">' +
+        '<button class="button" name="send" value=".war join">Join</button>' +
+        '</td></tr></tbody></table>').replace(/[\r\n]/g, '');
+}
 
 function scores(war) {
     let result = { A: 0, B: 0 };
@@ -86,3 +109,4 @@ function render(war, final, linkRoom, displayName) {
 }
 
 module.exports = render;
+module.exports.announcement = announcement;

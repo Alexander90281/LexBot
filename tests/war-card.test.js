@@ -12,6 +12,7 @@ process.chdir(tmp);
 fs.mkdirSync('config');
 const makeClan = name => ({
     name, compname: name, members: {}, leaders: {}, oficials: {}, rating: 1000, wins: 0, losses: 0, draws: 0,
+    logo: 'https://example.com/' + name + '.png',
 });
 fs.writeFileSync('config/clans.json', JSON.stringify({ alfa: makeClan('alfa'), beta: makeClan('beta') }));
 
@@ -54,11 +55,30 @@ function safe(html) {
     assert.ok(!/<hr\b|display\s*:\s*flex|(?:^|[; "])gap\s*:|rgba\s*\(|object-fit|overflow\s*:\s*hidden|[\r\n]/i.test(html));
     assert.strictEqual((html.match(/<table\b/g) || []).length, 1);
 }
+function announcement(html) {
+    assert.ok(html.includes('¡Ha iniciado una Guerra de Clanes!') && !html.includes('Personalizada'));
+    assert.ok(html.includes('Host: mod<br />Formato: [Gen 9] OU<br />Modo: Total<br />Jugadores: 3 vs 3'));
+    assert.ok(html.includes('https://example.com/alfa.png'));
+    assert.ok(html.includes('https://example.com/beta.png'));
+    assert.ok(html.indexOf('alfa.png') < html.indexOf('<b>alfa</b>'));
+    assert.ok(html.indexOf('<b>alfa</b>') < html.indexOf('<b>vs</b>'));
+    assert.ok(html.indexOf('<b>vs</b>') < html.indexOf('beta.png'));
+    assert.ok(html.indexOf('beta.png') < html.indexOf('<b>beta</b>'));
+    let images = html.match(/<img\b[^>]*>/g);
+    assert.strictEqual(images.length, 2);
+    images.forEach(image => {
+        assert.ok(image.includes('background:transparent; border:0;'));
+        assert.ok(!/object-fit|rgba\s*\(/i.test(image));
+    });
+    assert.strictEqual((html.match(/<button\b/g) || []).length, 1);
+    assert.ok(html.includes('<button class="button" name="send" value=".war join">Join</button>'));
+    assert.ok(html.includes('background-image:linear-gradient(') && html.includes('/fx/bg-spl.png'));
+    assert.ok(!/[\r\n]/.test(html));
+}
 
 command(commands.war, 'new, total, gen9ou, 3, alfa, beta, room');
 assert.strictEqual(cards().length, 1);
-assert.ok(cards()[0].message.includes('Total · [Gen 9] OU'));
-safe(cards()[0].message);
+announcement(cards()[0].message);
 sent = [];
 command(commands.war, 'round');
 assert.strictEqual(cards()[0].message.split(',').slice(1).join(','), wars.viewTourStatus('hispano'));
@@ -69,7 +89,8 @@ sent = [];
 command(commands.war, 'new, total, gen9ou, 3, alfa, beta, groupchat');
 assert.strictEqual(cards().length, 2);
 assert.ok(cards().find(item => item.room === 'hispano').message.includes('href="/groupchat-hispano-alfavsbeta"'));
-cards().forEach(item => safe(item.message));
+safe(cards().find(item => item.room === 'hispano').message);
+announcement(cards().find(item => item.room === 'groupchat-hispano-alfavsbeta').message);
 wars.endTeamTour('groupchat-hispano-alfavsbeta');
 sent = [];
 command(customCommands.cwars, 'new, total, gen9ou, 3, one, two, room');
@@ -124,6 +145,13 @@ safe(cards()[0].message);
 assert.ok(cards()[0].message.includes('¡Felicidades alfa,'));
 assert.ok(!cards()[0].message.includes('Prestigio:'));
 assert.strictEqual(clans.clans.alfa.rating, rating);
+
+html = render.announcement('<host>\n', '<format>', 3, '<A>', 'B &', 'javascript:alert(1)', 'https://example.com/x.png?a=1&b=2');
+assert.ok(html.includes('Host: &lt;host&gt;') && html.includes('Formato: &lt;format&gt;'));
+assert.ok(html.includes('&lt;A&gt;') && html.includes('B &amp;'));
+assert.ok(!html.includes('javascript:') && !/[\r\n]/.test(html));
+assert.strictEqual((html.match(/<img\b/g) || []).length, 1);
+assert.ok(html.includes('x.png?a=1&amp;b=2'));
 
 // Manual wins broadcast only the final card on completion, not a second status card.
 wars.newTeamTour('hispano', 'lineups', 'Multi-Tier', 3, 'alfa', 'beta', 'room');
