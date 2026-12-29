@@ -55,7 +55,7 @@ function stadium(html) {
     assert.ok(html.includes('bgcolor="#f4f7fa"'));
     assert.ok(html.includes('background-image:url(' + stadiumUrl + ');background-size:cover;background-position:center;'));
     assert.ok(html.includes('background-color:#f4f7faa6;'));
-    assert.ok(!/bg-spl|linear-gradient|Personalizada|opacity|display\s*:\s*flex|(?:^|[; "])gap\s*:|rgba\s*\(|object-fit|[\r\n]/i.test(html));
+    assert.ok(!/bg-spl|linear-gradient|Personalizada|opacity|display\s*:\s*(?:flex|inline-table)|(?:^|[; "])gap\s*:|rgba\s*\(|object-fit|[\r\n]/i.test(html));
 }
 function safe(html) {
     stadium(html);
@@ -68,11 +68,15 @@ function safe(html) {
 function announcement(html, groupchat) {
     stadium(html);
     let title = html.indexOf('¡Ha iniciado una Guerra de Clanes!');
-    let matchup = html.indexOf('width="45%" align="center"');
+    let matchup = html.indexOf('<td width="46%" align="right" valign="middle" style="padding:4px 6px 4px 4px;vertical-align:middle;">');
+    let center = html.indexOf('<td width="8%" align="center" valign="middle" style="padding:4px 4px;vertical-align:middle;white-space:nowrap;">');
+    let right = html.indexOf('<td width="46%" align="left" valign="middle" style="padding:4px 4px 4px 6px;vertical-align:middle;">');
     let details = html.indexOf('<ul style="margin:6px 0 8px 22px;padding:0;text-align:left;font-size:13px;line-height:1.45;color:#111;">');
     let action = html.indexOf(groupchat ? 'Para participar:' : '>Join</button>');
     assert.ok(title !== -1 && !html.includes('Personalizada'));
     assert.ok(title < matchup && matchup < details && details < action);
+    assert.ok(matchup < center && center < right && right < details);
+    assert.ok(html.includes('style="border-collapse:collapse;table-layout:fixed;"'));
     assert.ok(html.includes('font-size:15px;font-weight:bold;color:#111;letter-spacing:0.2px;'));
     assert.ok((html.match(/<hr style="border:0;border-top:1px solid #8a96a3;margin:6px 10px;" \/>/g) || []).length === 3);
     assert.ok(html.includes('<li><b>Host:</b> <font color='));
@@ -80,19 +84,24 @@ function announcement(html, groupchat) {
         '<li><b>Jugadores:</b> 3 vs 3</li>'));
     assert.ok(html.includes('https://example.com/alfa.png'));
     assert.ok(html.includes('https://example.com/beta.png'));
-    assert.ok(html.indexOf('alfa.png') < html.indexOf('<b style="font-size:14px;color:#0b5d1e;">alfa</b>'));
-    assert.ok(html.indexOf('<b style="font-size:14px;color:#0b5d1e;">alfa</b>') < html.indexOf('<b style="font-size:14px;color:#111;">vs</b>'));
-    assert.ok(html.indexOf('<b style="font-size:14px;color:#111;">vs</b>') < html.indexOf('beta.png'));
-    assert.ok(html.indexOf('beta.png') < html.indexOf('<b style="font-size:14px;color:#0b5d1e;">beta</b>'));
+    let alfa = html.indexOf('<b style="font-size:14px;color:#0b5d1e;">alfa</b>');
+    let versus = html.indexOf('<b style="font-size:14px;color:#111;">vs</b>');
+    let beta = html.indexOf('<b style="font-size:14px;color:#0b5d1e;">beta</b>');
+    assert.ok(matchup < alfa && alfa < html.indexOf('alfa.png') && html.indexOf('alfa.png') < center);
+    assert.ok(center < versus && versus < right);
+    assert.ok(right < html.indexOf('beta.png') && html.indexOf('beta.png') < beta && beta < details);
     assert.ok((html.match(/color:#0b5d1e;/g) || []).length === 2);
     assert.ok(!/<br\s*\/>\s*<b>/.test(html));
-    assert.strictEqual((html.match(/<table\b/g) || []).length, 4);
+    assert.strictEqual((html.match(/<table\b/g) || []).length, 3);
     let images = html.match(/<img\b[^>]*>/g);
     assert.strictEqual(images.length, 2);
     images.forEach(image => {
-        assert.ok(image.includes('width="46" height="46"') && image.includes('background:transparent;border:0;'));
+        assert.ok(image.includes('width="60" height="60" border="0"') &&
+            image.includes('background:transparent;border:0;vertical-align:middle;'));
         assert.ok(!/object-fit|rgba\s*\(/i.test(image));
     });
+    assert.ok(images[0].includes('margin-left:6px;') && !images[0].includes('margin-right'));
+    assert.ok(images[1].includes('margin-right:6px;') && !images[1].includes('margin-left'));
     if (groupchat) {
         assert.ok(!html.includes('<button') &&
             html.includes('<td colspan="3" style="padding:4px 6px 6px;text-align:center;">Para participar: <b>.war join</b>'));
@@ -112,6 +121,7 @@ let configuredCard = render.announcement('mod', '[Gen 9] OU', 3, 'alfa', 'beta',
     { botRoom: 'Hispano', botNick: ' LexBot', warRoom: 'Groupchat-Hispano-Test', token: '!' });
 assert.ok(configuredCard.includes('value="/msgroom hispano, /botmsg lexbot, !war join, groupchat-hispano-test"'));
 assert.ok(!configuredCard.includes('<img'));
+assert.ok(!/margin-(?:left|right):6px/.test(configuredCard));
 configuredCard = render.announcement('mod', '[Gen 9] OU', 3, 'alfa', 'beta', null, null, false,
     { botRoom: 'his"pano', botNick: 'Lex"bot', warRoom: 'his<pano', token: '&' });
 assert.ok(configuredCard.includes('value="/msgroom hispano, /botmsg lexbot, &amp;war join, hispano"'));
@@ -301,6 +311,7 @@ assert.ok(html.includes('&lt;A&gt;') && html.includes('B &amp;'));
 assert.ok(!html.includes('javascript:') && !/[\r\n]/.test(html));
 assert.strictEqual((html.match(/<img\b/g) || []).length, 1);
 assert.ok(html.includes('x.png?a=1&amp;b=2'));
+assert.ok(!html.includes('margin-left:6px;') && html.includes('margin-right:6px;'));
 
 // Manual wins broadcast only the final card on completion, not a second status card.
 wars.newTeamTour('hispano', 'lineups', 'Multi-Tier', 3, 'alfa', 'beta', 'room');

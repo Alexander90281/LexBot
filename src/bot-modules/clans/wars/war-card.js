@@ -15,17 +15,13 @@ function stadium(content) {
 }
 
 function announcement(host, format, size, teamA, teamB, logoA, logoB, groupchat, options = {}) {
-    let logo = value => {
+    let logo = (value, margin) => {
         let url = value ? imageUrl(value) : '';
         return url ? '<img src="' + url.replace(/&/g, '&amp;').replace(/,/g, '&#44;') +
-            '" width="46" height="46" border="0" alt="Clan logo" ' +
-            'style="background:transparent;border:0;">' : '';
+            '" width="60" height="60" border="0" alt="Clan logo" ' +
+            'style="background:transparent;border:0;vertical-align:middle;' + margin + '">' : '';
     };
-    let team = (name, clanLogo) => '<table align="center" cellspacing="0" cellpadding="0" ' +
-        'style="border-collapse:collapse;"><tbody><tr>' +
-        (clanLogo ? '<td style="padding:0 4px 0 0;vertical-align:middle;">' + clanLogo + '</td>' : '') +
-        '<td style="padding:0;vertical-align:middle;"><b style="font-size:14px;color:#0b5d1e;">' +
-        esc(name) + '</b></td></tr></tbody></table>';
+    let team = name => '<b style="font-size:14px;color:#0b5d1e;">' + esc(name) + '</b>';
     let botRoom = Text.toRoomid(options.botRoom);
     let botNick = Text.toId(options.botNick);
     let warRoom = Text.toRoomid(options.warRoom);
@@ -41,11 +37,15 @@ function announcement(host, format, size, teamA, teamB, logoA, logoB, groupchat,
         '<tr><td colspan="3" style="padding:2px 6px;text-align:center;">' +
         '<b style="font-size:15px;font-weight:bold;color:#111;letter-spacing:0.2px;">¡Ha iniciado una Guerra de Clanes!</b>' +
         '</td></tr><tr><td colspan="3" style="padding:0;"><hr style="border:0;border-top:1px solid #8a96a3;margin:6px 10px;" /></td></tr>' +
-        '<tr><td width="45%" align="center" style="padding:4px;vertical-align:middle;">' + team(teamA, logo(logoA)) +
-        '</td><td width="10%" align="center" style="padding:4px;vertical-align:middle;">' +
+        '<tr><td colspan="3" style="padding:0;"><table width="100%" cellspacing="0" cellpadding="0" ' +
+        'style="border-collapse:collapse;table-layout:fixed;"><tbody><tr>' +
+        '<td width="46%" align="right" valign="middle" style="padding:4px 6px 4px 4px;vertical-align:middle;">' +
+        team(teamA) + logo(logoA, 'margin-left:6px;') +
+        '</td><td width="8%" align="center" valign="middle" style="padding:4px 4px;vertical-align:middle;white-space:nowrap;">' +
         '<b style="font-size:14px;color:#111;">vs</b></td>' +
-        '<td width="45%" align="center" style="padding:4px;vertical-align:middle;">' + team(teamB, logo(logoB)) +
-        '</td></tr><tr><td colspan="3" style="padding:0;"><hr style="border:0;border-top:1px solid #8a96a3;margin:6px 10px;" /></td></tr>' +
+        '<td width="46%" align="left" valign="middle" style="padding:4px 4px 4px 6px;vertical-align:middle;">' +
+        logo(logoB, 'margin-right:6px;') + team(teamB) +
+        '</td></tr></tbody></table></td></tr><tr><td colspan="3" style="padding:0;"><hr style="border:0;border-top:1px solid #8a96a3;margin:6px 10px;" /></td></tr>' +
         '<tr><td colspan="3" style="padding:0 6px;"><ul style="margin:6px 0 8px 22px;padding:0;text-align:left;font-size:13px;line-height:1.45;color:#111;">' +
         '<li><b>Host:</b> ' + hostHtml + '</li><li><b>Formato:</b> ' + esc(format) +
         '</li><li><b>Modo:</b> Total</li><li><b>Jugadores:</b> ' + esc(size) + ' vs ' + esc(size) +
