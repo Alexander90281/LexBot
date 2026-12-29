@@ -201,7 +201,7 @@ delete clanes.clans.alf.oficials.sub;
 denied('sub', 'invite, alf, friend');
 assert.ok(!run('sub', 'view, manage').html.includes('Gestionar'));
 clanes.clans.alf.oficials.sub = 2;
-assert.ok(run('chief').html.includes('1 miembro') && !run('chief').html.includes('1 miembros'));
+assert.ok(run('chief').html.includes('<b>Miembros</b><br>chief'));
 
 // One-shot editor is confined to the clan's captain and Hispano staff.
 let editor = run('boss').html;
@@ -239,8 +239,8 @@ for (let invalid of ['red', '#12', '#1234', '#12345678', 'url(x)', '#fff; color:
 }
 denied('boss', 'colors, alf, #fff, #000');
 let savedColors = run('boss', 'colors, alf, #123, #ABCDEF, #456');
-assert.ok(!savedColors.error && savedColors.html.includes('background-image:linear-gradient(90deg, #123, #ABCDEF)'));
-assert.ok(savedColors.html.includes('<font color="#456">') && savedColors.html.includes('value="#456"'));
+assert.ok(!savedColors.error && savedColors.html.includes('bgcolor="#123"') && savedColors.html.includes('bgcolor="#ABCDEF"'));
+assert.ok(savedColors.html.includes('value="#456"'));
 assert.strictEqual(stored().alf.primaryColor, '#123');
 assert.strictEqual(stored().alf.secondaryColor, '#ABCDEF');
 assert.strictEqual(stored().alf.textColor, '#456');
@@ -276,13 +276,16 @@ clanes.clans.bet.textColor = '#fff';
 clanes.clans.bet.lema = '<hello>\r\n"';
 clanes.clans.bet.rating = 1777;
 let card = boxes.card('bet');
-assert.ok(card.includes('1777 Pr. · 1 miembro') && card.includes('Guerras: 0 · Medallas: 0'));
-assert.ok(card.includes('Récord: 0V / 0E / 0D') && card.includes('&lt;hello&gt;'));
+assert.ok(card.includes('Clan - bBeta &quot;x&quot;') && card.includes('Guerras: 0'));
+assert.ok(card.includes('Records: 0V / 0E / 0D') && card.includes('Victorias: 0') &&
+    card.includes('Empates: 0') && card.includes('Derrotas: 0'));
+assert.ok(card.includes('<b>Miembros</b><br>chief'));
 assert.ok(card.includes('#123') && card.includes('#456789') && card.includes('#fff'));
 assert.ok(!/[\r\n]/.test(card) && !card.includes('<ul>') && !card.includes('<li>'));
-assert.ok(card.startsWith('<table cellspacing="0" cellpadding="0" width="100%" style="max-width:480px;border-collapse:collapse;">'));
-assert.ok(card.includes('<tr bgcolor="#123" style="background-color:#123;background-image:linear-gradient(90deg, #123, #456789);border:none;">'));
-assert.ok(!/display\s*:\s*flex|(?:^|[; "])gap\s*:|object-fit|overflow\s*:\s*hidden|rgba\s*\(/i.test(card));
+assert.ok(card.startsWith('<table width="100%" cellspacing="0" cellpadding="5"><tr>'));
+assert.ok(card.includes('<td width="58%" valign="top" bgcolor="#123">'));
+assert.ok(card.includes('<td width="42%" valign="top" bgcolor="#456789">'));
+assert.ok(!/display\s*:\s*flex|grid|(?:^|[; "])gap\s*:|object-fit|rgba\s*\(|,|[\r\n]/i.test(card));
 let ownPage = run('chief').html;
 assert.ok(ownPage.includes(card) && !ownPage.includes('<details>'));
 let chatCard = boxes.infoBox('bet');
@@ -302,6 +305,41 @@ for (let name of ['clan', 'claninfo']) {
     let output = runCommand(name);
     assert.ok(output.includes(chatCard) && !/[\r\n]/.test(output));
 }
+
+// Both columns choose readable colors independently and escape stored content.
+let originalBet = clanes.clans.bet;
+clanes.clans.bet = {
+    compname: 'Amor <por>, Inteleon', members: { 'nick<one>': 1, 'nick,two': 1 },
+    primaryColor: '#C8EDED', secondaryColor: '#F9EAC1', textColor: '#fff',
+    wins: 3, draws: 2, losses: 1, logo: 'https://example.com/a,b.png?x=1&y=2',
+};
+card = boxes.card('bet');
+assert.ok(card.includes('Clan - Amor &lt;por&gt;&#44; Inteleon'));
+assert.ok(card.includes('Guerras: 6<br>Records: 3V / 2E / 1D<br>Victorias: 3<br>Empates: 2<br>Derrotas: 1'));
+assert.ok(card.includes('nick&lt;one&gt;<br>nick&#44;two'));
+assert.ok(card.includes('src="https://example.com/a&#44;b.png?x=1&amp;y=2" width="54" height="54" border="0"'));
+assert.ok(card.includes('bgcolor="#C8EDED"><font color="#000000">'));
+assert.ok(card.includes('bgcolor="#F9EAC1"><font color="#000000">'));
+clanes.clans.bet.secondaryColor = '#000';
+card = boxes.card('bet');
+assert.ok(card.includes('bgcolor="#000"><font color="#fff">'));
+clanes.clans.bet.textColor = '#666';
+card = boxes.card('bet');
+assert.ok(card.includes('bgcolor="#000"><font color="#ffffff">'));
+clanes.clans.bet.wars = 9;
+assert.ok(boxes.card('bet').includes('Guerras: 9'));
+clanes.clans.bet = Object.assign({}, originalBet);
+delete clanes.clans.bet.wins;
+delete clanes.clans.bet.draws;
+delete clanes.clans.bet.losses;
+delete clanes.clans.bet.logo;
+assert.ok(run('chief').html.includes('Guerras: 0<br>Records: 0V / 0E / 0D'));
+clanes.clans.bet = { name: 'bet' };
+card = boxes.card('bet');
+assert.ok(card.includes('Guerras: 0<br>Records: 0V / 0E / 0D'));
+assert.ok(card.includes('<b>Miembros</b><br></font>') && !card.includes('<img'));
+assert.ok(!card.includes('NaN') && !card.includes('undefined'));
+clanes.clans.bet = originalBet;
 
 // Rendering escapes stored values and validates image URLs.
 clanes.clans.alf.lema = '<img src=x>\n"';
