@@ -244,6 +244,15 @@ assert.ok(savedColors.html.includes('<font color="#456">') && savedColors.html.i
 assert.strictEqual(stored().alf.primaryColor, '#123');
 assert.strictEqual(stored().alf.secondaryColor, '#ABCDEF');
 assert.strictEqual(stored().alf.textColor, '#456');
+
+// The default view with custom colors and a logo passes /sendhtmlpage checks (asserted by run)
+let myPage = run('boss').html;
+assert.ok(myPage.includes('<b>Mi clan</b>') && myPage.includes('value="#ABCDEF"'));
+assert.ok(myPage.includes('<img src="https://i.imgur.com/m6wMUiW.png"'));
+clanes.clans.alf.logo = 'HTTP://example.com/a.png?x=1&y=2';
+assert.ok(run('boss').html.includes('<img src="https://example.com/a.png?x=1&amp;y=2"'));
+clanes.clans.alf.logo = alf.logo;
+
 ok('boss', 'colors, alf, #000, #000, ');
 assert.ok(!('textColor' in stored().alf));
 assert.ok(run('boss').html.includes('<font color="#ffffff">'));

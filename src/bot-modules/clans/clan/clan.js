@@ -30,7 +30,7 @@ for (let id in clans) {
 
 function clearRequests(userId) {
     for (let id in clans) {
-        if (clans[id]?.requests) delete clans[id].requests[userId];
+        if (clans[id] && clans[id].requests) delete clans[id].requests[userId];
     }
 }
 
@@ -272,7 +272,7 @@ exports.setup = function (App) {
     exports.findClanFromMember = function (user) {
         let userId = Text.toId(user);
         for (let c in clans) {
-            if (clans[c]?.members?.[userId]) {
+            if (clans[c] && clans[c].members && clans[c].members[userId]) {
                 return clans[c].name;
             }
         }

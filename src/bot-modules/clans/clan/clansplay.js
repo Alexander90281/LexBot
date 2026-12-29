@@ -42,12 +42,12 @@ function isStaff(App, userid) {
 }
 
 function findClanId(userid) {
-    return Object.keys(clanes.clans).find(id => has(clanes.clans[id]?.members, userid)) || null;
+    return Object.keys(clanes.clans).find(id => has((clanes.clans[id] || {}).members, userid)) || null;
 }
 
 function roleIn(clanId, userid) {
     let clan = clanes.clans[clanId];
-    if (!has(clan?.members, userid)) return -1;
+    if (!clan || !has(clan.members, userid)) return -1;
     if (has(clan.leaders, userid)) return CAPTAIN;
     if (has(clan.oficials, userid)) return clan.oficials[userid] === 2 ? SUB_CAPTAIN : 1;
     return 0;
@@ -78,7 +78,8 @@ function userName(App, userid) {
 }
 
 function clanLabel(clanId) {
-    return clanes.clans[clanId]?.compname || clanes.clans[clanId]?.name || clanId;
+    let clan = clanes.clans[clanId] || {};
+    return clan.compname || clan.name || clanId;
 }
 
 function checkNotInWar(clanId, userid) {
@@ -151,7 +152,7 @@ const actions = {
         let userid = context.byIdent.id;
         let clanId = getClan(args[0]);
         check(!findClanId(userid), 'Ya perteneces a un clan.');
-        let pending = Object.keys(clanes.clans).find(id => has(clanes.clans[id]?.requests, userid));
+        let pending = Object.keys(clanes.clans).find(id => has((clanes.clans[id] || {}).requests, userid));
         check(!pending, pending && 'Ya tienes una solicitud pendiente en ' + clanLabel(pending) + '. Cancélala primero.');
         clanes.clans[clanId].requests[userid] = 1;
         save(App, context);

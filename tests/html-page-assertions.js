@@ -24,6 +24,12 @@ module.exports = function (message, pageId) {
         }
     }
     assert.deepStrictEqual(stack, []);
+    // Same raw-string image checks as Showdown's checkHTML (entities are not decoded)
+    for (let img of html.match(/<img\b[^>]*>/gi) || []) {
+        assert.match(img, /width ?= ?(?:[0-9]+|"[0-9]+")/i);
+        assert.match(img, /height ?= ?(?:[0-9]+|"[0-9]+")/i);
+        assert.match(img, / src ?= ?["']?(?:https:\/\/|\/\/|data:)/, 'Showdown rejects ' + img);
+    }
     for (let form of html.match(/<form\b[^>]*>[\s\S]*?<\/form>/gi) || []) {
         assert.match(form, /^<form data-submitsend="\/msg [a-z0-9]+, \.[^"]+">/);
         for (let button of form.match(/<button\b[^>]*>/gi) || []) {
