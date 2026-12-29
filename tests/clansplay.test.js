@@ -201,7 +201,7 @@ delete clanes.clans.alf.oficials.sub;
 denied('sub', 'invite, alf, friend');
 assert.ok(!run('sub', 'view, manage').html.includes('Gestionar'));
 clanes.clans.alf.oficials.sub = 2;
-assert.ok(run('chief').html.includes('<b>Miembros</b><br>chief'));
+assert.ok(run('chief').html.includes('<center><b>Miembros</b></center>chief'));
 
 // One-shot editor is confined to the clan's captain and Hispano staff.
 let editor = run('boss').html;
@@ -277,14 +277,16 @@ clanes.clans.bet.lema = '<hello>\r\n"';
 clanes.clans.bet.rating = 1777;
 let card = boxes.card('bet');
 assert.ok(card.includes('Clan - bBeta &quot;x&quot;') && card.includes('Guerras: 0'));
-assert.ok(card.includes('Records: 0V / 0E / 0D') && card.includes('Victorias: 0') &&
+assert.ok(!card.includes('Records:') && card.includes('Victorias: 0') &&
     card.includes('Empates: 0') && card.includes('Derrotas: 0'));
-assert.ok(card.includes('<b>Miembros</b><br>chief'));
+assert.ok(card.includes('<center><font color="#fff"><b>Clan - bBeta &quot;x&quot;</b></font></center>'));
+assert.ok(card.includes('<center><b>Miembros</b></center>chief'));
 assert.ok(card.includes('#123') && card.includes('#456789') && card.includes('#fff'));
 assert.ok(!/[\r\n]/.test(card) && !card.includes('<ul>') && !card.includes('<li>'));
 assert.ok(card.startsWith('<table width="100%" cellspacing="0" cellpadding="5"><tr>'));
 assert.ok(card.includes('<td width="58%" valign="top" bgcolor="#123">'));
-assert.ok(card.includes('<td width="42%" valign="top" bgcolor="#456789">'));
+assert.ok(card.includes('<td width="42%" valign="top" bgcolor="#123">'));
+assert.ok(card.includes('<tr><td colspan="2" bgcolor="#456789"><font color="#fff">LEMA: &lt;hello&gt;&quot;</font></td></tr></table>'));
 assert.ok(!/display\s*:\s*flex|grid|(?:^|[; "])gap\s*:|object-fit|rgba\s*\(|,|[\r\n]/i.test(card));
 let ownPage = run('chief').html;
 assert.ok(ownPage.includes(card) && !ownPage.includes('<details>'));
@@ -306,20 +308,24 @@ for (let name of ['clan', 'claninfo']) {
     assert.ok(output.includes(chatCard) && !/[\r\n]/.test(output));
 }
 
-// Both columns choose readable colors independently and escape stored content.
+// The upper columns and footer choose readable colors independently and escape stored content.
 let originalBet = clanes.clans.bet;
 clanes.clans.bet = {
     compname: 'Amor <por>, Inteleon', members: { 'nick<one>': 1, 'nick,two': 1 },
     primaryColor: '#C8EDED', secondaryColor: '#F9EAC1', textColor: '#fff',
     wins: 3, draws: 2, losses: 1, logo: 'https://example.com/a,b.png?x=1&y=2',
+    lema: 'Hola <mundo>, "clan"',
 };
 card = boxes.card('bet');
 assert.ok(card.includes('Clan - Amor &lt;por&gt;&#44; Inteleon'));
-assert.ok(card.includes('Guerras: 6<br>Records: 3V / 2E / 1D<br>Victorias: 3<br>Empates: 2<br>Derrotas: 1'));
+assert.ok(card.includes('Guerras: 6<br>Victorias: 3<br>Empates: 2<br>Derrotas: 1'));
 assert.ok(card.includes('nick&lt;one&gt;<br>nick&#44;two'));
-assert.ok(card.includes('src="https://example.com/a&#44;b.png?x=1&amp;y=2" width="54" height="54" border="0"'));
-assert.ok(card.includes('bgcolor="#C8EDED"><font color="#000000">'));
-assert.ok(card.includes('bgcolor="#F9EAC1"><font color="#000000">'));
+assert.ok(card.includes('<table cellspacing="0" cellpadding="4"><tr><td valign="top">' +
+    '<img src="https://example.com/a&#44;b.png?x=1&amp;y=2" width="80" height="80" border="0" alt="Clan logo">' +
+    '</td><td valign="top"><font color="#000000">Guerras: 6'));
+assert.ok(card.includes('bgcolor="#C8EDED"><center><font color="#000000">'));
+assert.ok(card.includes('bgcolor="#C8EDED"><font color="#000000"><center><b>Miembros</b></center>'));
+assert.ok(card.includes('colspan="2" bgcolor="#F9EAC1"><font color="#000000">LEMA: Hola &lt;mundo&gt;&#44; &quot;clan&quot;'));
 clanes.clans.bet.secondaryColor = '#000';
 card = boxes.card('bet');
 assert.ok(card.includes('bgcolor="#000"><font color="#fff">'));
@@ -333,11 +339,12 @@ delete clanes.clans.bet.wins;
 delete clanes.clans.bet.draws;
 delete clanes.clans.bet.losses;
 delete clanes.clans.bet.logo;
-assert.ok(run('chief').html.includes('Guerras: 0<br>Records: 0V / 0E / 0D'));
+assert.ok(run('chief').html.includes('Guerras: 0<br>Victorias: 0<br>Empates: 0<br>Derrotas: 0'));
 clanes.clans.bet = { name: 'bet' };
 card = boxes.card('bet');
-assert.ok(card.includes('Guerras: 0<br>Records: 0V / 0E / 0D'));
-assert.ok(card.includes('<b>Miembros</b><br></font>') && !card.includes('<img'));
+assert.ok(card.includes('Guerras: 0<br>Victorias: 0<br>Empates: 0<br>Derrotas: 0'));
+assert.ok(card.includes('<b>Miembros</b></center></font>') && !card.includes('<img'));
+assert.ok(card.includes('LEMA: </font>'));
 assert.ok(!card.includes('NaN') && !card.includes('undefined'));
 clanes.clans.bet = originalBet;
 

@@ -70,17 +70,20 @@ exports.card = function (target) {
     let wars = clan.wars === undefined || clan.wars === null ? wins + draws + losses : score(clan.wars);
     let safe = value => esc(value).replace(/,/g, '&#44;');
     let members = Object.keys(clan.members || {}).map(safe).join('<br>');
+    let primaryText = readableText(colors.primary, colors.customText);
+    let secondaryText = readableText(colors.secondary, colors.customText);
     return ('<table width="100%" cellspacing="0" cellpadding="5"><tr>' +
-        '<td width="58%" valign="top" bgcolor="' + colors.primary + '"><font color="' +
-        readableText(colors.primary, colors.customText) + '"><b>Clan - ' +
-        safe(clan.compname || clan.name || Text.toId(target)) + '</b><br>' +
+        '<td width="58%" valign="top" bgcolor="' + colors.primary + '"><center><font color="' +
+        primaryText + '"><b>Clan - ' + safe(clan.compname || clan.name || Text.toId(target)) +
+        '</b></font></center><table cellspacing="0" cellpadding="4"><tr><td valign="top">' +
         (logo ? '<img src="' + logo.replace(/&/g, '&amp;').replace(/,/g, '&#44;') +
-            '" width="54" height="54" border="0" alt="Clan logo"><br>' : '') +
-        'Guerras: ' + wars + '<br>Records: ' + wins + 'V / ' + draws + 'E / ' + losses + 'D' +
+            '" width="80" height="80" border="0" alt="Clan logo">' : '') +
+        '</td><td valign="top"><font color="' + primaryText + '">Guerras: ' + wars +
         '<br>Victorias: ' + wins + '<br>Empates: ' + draws + '<br>Derrotas: ' + losses +
-        '</font></td><td width="42%" valign="top" bgcolor="' + colors.secondary + '"><font color="' +
-        readableText(colors.secondary, colors.customText) + '"><b>Miembros</b><br>' + members +
-        '</font></td></tr></table>').replace(/[\r\n]/g, '');
+        '</font></td></tr></table></td><td width="42%" valign="top" bgcolor="' + colors.primary +
+        '"><font color="' + primaryText + '"><center><b>Miembros</b></center>' + members +
+        '</font></td></tr><tr><td colspan="2" bgcolor="' + colors.secondary + '"><font color="' +
+        secondaryText + '">LEMA: ' + safe(clan.lema) + '</font></td></tr></table>').replace(/[\r\n]/g, '');
 };
 
 exports.infoBox = function (target) {
