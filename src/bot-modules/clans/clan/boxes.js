@@ -39,6 +39,15 @@ function contrast(primary, secondary) {
     return light > 0.179 ? '#000000' : '#ffffff';
 }
 
+function readableText(background, customText) {
+    let light = luminance(background);
+    if (customText) {
+        let textLight = luminance(customText);
+        if ((Math.max(light, textLight) + 0.05) / (Math.min(light, textLight) + 0.05) >= 4.5) return customText;
+    }
+    return light > 0.179 ? '#000000' : '#ffffff';
+}
+
 exports.colors = function (clan) {
     let primary = normalizeHex(clan.primaryColor, normalizeHex(clan.cardColor, DEFAULT_PRIMARY));
     let secondary = normalizeHex(clan.secondaryColor, DEFAULT_SECONDARY);
@@ -48,28 +57,30 @@ exports.colors = function (clan) {
 };
 
 exports.card = function (target) {
-    let clan = clanes.clans[Text.toId(target)];
+    let clan = clanes.clans[Text.toId(target)] || {};
     let colors = exports.colors(clan);
     let logo = imageUrl(clan.logo);
-    let count = Object.keys(clan.members || {}).length;
-    let wars = Number(clan.wins) + Number(clan.draws) + Number(clan.losses);
-    return ('<table cellspacing="0" cellpadding="0" width="100%" style="max-width:480px;border-collapse:collapse;">' +
-        '<tr bgcolor="' + colors.primary + '" style="background-color:' + colors.primary + ';">' +
-        '<td colspan="2" style="padding:3px 8px;border:none;"><font color="' + colors.text + '"><b>' +
-        esc(clan.compname || clan.name || Text.toId(target)) + ' [' + esc(clan.name || Text.toId(target)) +
-        ']</b></font></td></tr>' +
-        '<tr bgcolor="' + colors.primary + '" style="background-color:' + colors.primary +
-        ';background-image:linear-gradient(90deg, ' + colors.primary + ', ' + colors.secondary + ');border:none;">' +
-        '<td width="64" align="center" valign="middle" style="padding:6px 4px 6px 8px;border:none;">' +
-        (logo ? '<img src="' + logo.replace(/&/g, '&amp;') + '" width="54" height="54" alt="Clan logo" style="display:block;border:none;">' : '') +
-        '</td><td style="padding:4px 8px;border:none;font-size:11.5px;line-height:1.25;"><font color="' +
-        colors.text + '">' + esc(clan.rating) + ' Pr. · ' + count +
-        (count === 1 ? ' miembro' : ' miembros') + '<br>Guerras: ' + esc(wars) + ' · Medallas: ' +
-        Object.keys(clan.medals || {}).length + '<br>Récord: ' + esc(clan.wins) + 'V / ' +
-        esc(clan.draws) + 'E / ' + esc(clan.losses) + 'D</font></td></tr>' +
-        '<tr bgcolor="' + colors.secondary + '" style="background-color:' + colors.secondary + ';">' +
-        '<td colspan="2" style="padding:3px 8px;border:none;"><font color="' + colors.text + '"><i>&quot;' +
-        esc(clan.lema) + '&quot;</i></font></td></tr></table>').replace(/[\r\n]/g, '');
+    let score = value => {
+        let number = Number(value);
+        return Number.isFinite(number) && number >= 0 ? number : 0;
+    };
+    let wins = score(clan.wins);
+    let draws = score(clan.draws);
+    let losses = score(clan.losses);
+    let wars = clan.wars === undefined || clan.wars === null ? wins + draws + losses : score(clan.wars);
+    let safe = value => esc(value).replace(/,/g, '&#44;');
+    let members = Object.keys(clan.members || {}).map(safe).join('<br>');
+    return ('<table width="100%" cellspacing="0" cellpadding="5"><tr>' +
+        '<td width="58%" valign="top" bgcolor="' + colors.primary + '"><font color="' +
+        readableText(colors.primary, colors.customText) + '"><b>Clan - ' +
+        safe(clan.compname || clan.name || Text.toId(target)) + '</b><br>' +
+        (logo ? '<img src="' + logo.replace(/&/g, '&amp;').replace(/,/g, '&#44;') +
+            '" width="54" height="54" border="0" alt="Clan logo"><br>' : '') +
+        'Guerras: ' + wars + '<br>Records: ' + wins + 'V / ' + draws + 'E / ' + losses + 'D' +
+        '<br>Victorias: ' + wins + '<br>Empates: ' + draws + '<br>Derrotas: ' + losses +
+        '</font></td><td width="42%" valign="top" bgcolor="' + colors.secondary + '"><font color="' +
+        readableText(colors.secondary, colors.customText) + '"><b>Miembros</b><br>' + members +
+        '</font></td></tr></table>').replace(/[\r\n]/g, '');
 };
 
 exports.infoBox = function (target) {
