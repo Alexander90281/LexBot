@@ -17,7 +17,9 @@ function imageUrl(value) {
     if (url.length > 200 || !/^https?:\/\/[^\s"'<>\\]+$/i.test(url)) return '';
     try {
         let parsed = new URL(url);
-        return parsed.hostname && (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? url : '';
+        if (!parsed.hostname) return '';
+        // Showdown rejects the whole page unless image URLs start with a literal https://
+        return url.replace(/^https?:\/\//i, 'https://');
     } catch (err) {
         if (!(err instanceof TypeError)) throw err;
         return '';
@@ -54,11 +56,12 @@ exports.card = function (target) {
     return ('<table cellspacing="0" cellpadding="0" width="100%" style="max-width:480px;border-collapse:collapse;">' +
         '<tr bgcolor="' + colors.primary + '" style="background-color:' + colors.primary + ';">' +
         '<td colspan="2" style="padding:3px 8px;border:none;"><font color="' + colors.text + '"><b>' +
-        esc(clan.compname || clan.name) + ' [' + esc(clan.name) + ']</b></font></td></tr>' +
+        esc(clan.compname || clan.name || Text.toId(target)) + ' [' + esc(clan.name || Text.toId(target)) +
+        ']</b></font></td></tr>' +
         '<tr bgcolor="' + colors.primary + '" style="background-color:' + colors.primary +
         ';background-image:linear-gradient(90deg, ' + colors.primary + ', ' + colors.secondary + ');border:none;">' +
         '<td width="64" align="center" valign="middle" style="padding:6px 4px 6px 8px;border:none;">' +
-        (logo ? '<img src="' + esc(logo) + '" width="54" height="54" alt="Clan logo" style="display:block;border:none;">' : '') +
+        (logo ? '<img src="' + logo.replace(/&/g, '&amp;') + '" width="54" height="54" alt="Clan logo" style="display:block;border:none;">' : '') +
         '</td><td style="padding:4px 8px;border:none;font-size:11.5px;line-height:1.25;"><font color="' +
         colors.text + '">' + esc(clan.rating) + ' Pr. · ' + count +
         (count === 1 ? ' miembro' : ' miembros') + '<br>Guerras: ' + esc(wars) + ' · Medallas: ' +
