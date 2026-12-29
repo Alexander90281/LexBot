@@ -14,14 +14,21 @@ function stadium(content) {
         '</td></tr></tbody></table>').replace(/[\r\n]/g, '');
 }
 
-// Showdown rejects "send" buttons in groupchats unless the sender is global staff
-function announcement(host, format, size, teamA, teamB, logoA, logoB, groupchat) {
+function announcement(host, format, size, teamA, teamB, logoA, logoB, groupchat, options = {}) {
     let logo = value => {
         let url = value ? imageUrl(value) : '';
         return url ? '<img src="' + url.replace(/&/g, '&amp;').replace(/,/g, '&#44;') +
             '" width="64" height="64" border="0" alt="Clan logo" ' +
             'style="background:transparent; border:0;">' : '';
     };
+    let botRoom = Text.toRoomid(options.botRoom);
+    let botNick = Text.toId(options.botNick);
+    let warRoom = Text.toRoomid(options.warRoom);
+    let token = options.token || '.';
+    if (!/^[^\s,|]+$/.test(token)) throw new Error('Invalid war command token');
+    let command = '/msgroom ' + botRoom + ', /botmsg ' + botNick + ', ' + token + 'war join, ' + warRoom;
+    let button = '<button name="send" value="' + command.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;') + '">Join</button>';
     return stadium('<table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;">' +
         '<tbody><tr><td colspan="3" style="padding:6px;text-align:center;">' +
         '<b>¡Ha iniciado una Guerra de Clanes!</b><br />Host: ' + esc(host) +
@@ -30,8 +37,7 @@ function announcement(host, format, size, teamA, teamB, logoA, logoB, groupchat)
         logo(logoA) + '<br /><b>' + esc(teamA) + '</b></td><td width="10%" style="text-align:center;"><b>vs</b></td>' +
         '<td width="45%" style="padding:4px;text-align:center;">' + logo(logoB) + '<br /><b>' + esc(teamB) +
         '</b></td></tr><tr><td colspan="3" style="padding:4px 6px 6px;text-align:center;">' +
-        (groupchat ? 'Para participar: <b>.war join</b>' :
-            '<button class="button" name="send" value=".war join">Join</button>') +
+        (groupchat || !botRoom || !botNick || !warRoom ? 'Para participar: <b>.war join</b>' : button) +
         '</td></tr></tbody></table>');
 }
 
