@@ -20,7 +20,7 @@ const alf = {
     invitations: {}, wins: 1, losses: 2, draws: 0, rating: 1100, logo: 'https://i.imgur.com/m6wMUiW.png',
     lema: 'Hola', medals: {}, searchingWar: null,
 };
-FileSystem.writeFileSync('config/clans.json', JSON.stringify({ alf: alf }));
+FileSystem.writeFileSync('config/clans.json', JSON.stringify({ alf: alf, ghost: null }));
 
 const clanes = require(Path.join(root, 'src/bot-modules/clans/clan/clan.js'));
 const wars = require(Path.join(root, 'src/bot-modules/clans/wars/war.js'));
@@ -69,6 +69,9 @@ const denied = (user, arg) => {
     assert.strictEqual(JSON.stringify(clanes.clans), before);
 };
 const stored = () => JSON.parse(FileSystem.readFileSync('config/clans.json').toString());
+
+// A null record on disk does not break loading
+assert.strictEqual(clanes.clans.ghost, null);
 
 // Legacy records are loaded untouched, plus an empty requests object
 assert.deepStrictEqual(clanes.clans.alf, Object.assign({ requests: {} }, alf));
@@ -318,5 +321,34 @@ assert.ok(run('mod', 'delete, bet').html.includes('.clansplay delete, bet, confi
 assert.ok(clanes.clans.bet);
 ok('mod', 'delete, bet, confirm');
 assert.ok(!stored().bet);
+
+// Malformed records do not blank the window
+clanes.clans.broken = { members: { lost: 1 } };
+clanes.clans.empty = {};
+for (let [user, arg] of [['outsider', ''], ['lost', ''], ['mod', ''], ['mod', 'view, broken'], ['mod', 'view, empty']]) {
+    let page = run(user, arg);
+    assert.ok(!page.error, user + ' ' + arg);
+    assert.ok(page.html.includes('broken') || page.html.includes('empty'));
+}
+assert.ok(run('outsider').html.includes('Alfa'));
+assert.ok(run('mod', 'view, ghost').html.includes('Alfa'));
+denied('mod', 'publish, ghost');
+ok('mod', 'add, alf, recruit');
+
+// Unexpected render or send errors are reported to the user
+let crashes = [];
+App.reportCrash = err => crashes.push(err.message);
+function runFailing(context) {
+    let replies = [];
+    assert.doesNotThrow(() => clansplay.call(Object.assign({
+        arg: '', byIdent: { id: 'boss', name: 'boss' }, send: () => { }, errorReply: message => replies.push(message),
+    }, context), App));
+    assert.strictEqual(replies.length, 1);
+}
+App.userdata.getLastSeen = () => { throw new Error('render failed'); };
+runFailing({});
+App.userdata.getLastSeen = id => ({ name: id });
+runFailing({ send: () => { throw new Error('send failed'); } });
+assert.deepStrictEqual(crashes, ['render failed', 'send failed']);
 
 console.log('clansplay tests passed');

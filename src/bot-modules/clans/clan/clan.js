@@ -25,12 +25,12 @@ let clans = JSON.parse(FileSystem.readFileSync(clanDataFile).toString());
 let warLog = JSON.parse(FileSystem.readFileSync(warLogDataFile).toString());
 
 for (let id in clans) {
-    if (!clans[id].requests) clans[id].requests = {};
+    if (clans[id] && !clans[id].requests) clans[id].requests = {};
 }
 
 function clearRequests(userId) {
     for (let id in clans) {
-        if (clans[id].requests) delete clans[id].requests[userId];
+        if (clans[id]?.requests) delete clans[id].requests[userId];
     }
 }
 
@@ -272,7 +272,7 @@ exports.setup = function (App) {
     exports.findClanFromMember = function (user) {
         let userId = Text.toId(user);
         for (let c in clans) {
-            if (clans[c].members[userId]) {
+            if (clans[c]?.members?.[userId]) {
                 return clans[c].name;
             }
         }
