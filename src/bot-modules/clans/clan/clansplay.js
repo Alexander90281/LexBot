@@ -28,7 +28,16 @@ const esc = value => Text.escapeHTML(value);
 const attr = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/[\r\n]/g, '');
 const cleanText = value => String(value || '').replace(/[\x00-\x1f\x7f<>|]/g, '').replace(/\s+/g, ' ').trim();
-const isImageUrl = url => url.length <= 200 && /^https?:\/\/[^\s"'<>\\]+$/i.test(url);
+
+function isImageUrl(url) {
+    if (url.length > 200 || !/^https?:\/\/[^\s\x00-\x1f\x7f"'<>\\]+$/i.test(url)) return false;
+    try {
+        return !!new URL(url).hostname;
+    } catch (err) {
+        if (!(err instanceof TypeError)) throw err;
+        return false;
+    }
+}
 
 class ActionError extends Error {}
 
@@ -302,6 +311,16 @@ const actions = {
         return { msg: 'Puntuación actualizada.', view: clanId };
     },
 
+    logo: function (App, context, args) {
+        requireStaff(App, context);
+        let clanId = getClan(args[0]);
+        let logo = args.slice(1).join(',').trim();
+        check(isImageUrl(logo), 'El logo debe ser una URL http(s) válida (máx. 200).');
+        clanes.setLogo(clanId, logo);
+        save(App, context);
+        return { msg: 'Logo actualizado.', view: 'manage', clanId: clanId };
+    },
+
     create: function (App, context, args) {
         requireStaff(App, context);
         let name = String(args[0] || '').trim();
@@ -441,6 +460,7 @@ function renderManagement(App, ui, clanId, perms, requestedPage) {
         html += ui.form(['add', clanId, '{user}'], [['user', 'Añadir miembro', 18]], 'Añadir');
         html += ui.form(['captain', clanId, '{user}'], [['user', 'Asignar capitán', 18]], 'Asignar');
         html += ui.form(['points', clanId, '{points}'], [['points', 'Puntuación', 8]], 'Guardar');
+        html += ui.form(['logo', clanId, '{logo}'], [['logo', 'Logo (URL)', 200]], 'Guardar logo');
         html += ui.button('Eliminar clan', 'delete', clanId);
     }
     html += ui.button('Publicar ficha', 'publish', clanId);

@@ -111,6 +111,24 @@ ok('admin', 'points, bet, 1500');
 denied('admin', 'points, bet, -1');
 assert.strictEqual(stored().bet.rating, 1500);
 
+// Only staff can update a clan logo, and the URL is persisted.
+for (let user of ['boss', 'sub', 'driver', 'botrank', 'outsider']) {
+    denied(user, 'logo, alf, https://example.com/logo.png');
+}
+let logoUpdate = run('mod', 'logo, alf,  https://example.com/logo,a.png?x=1&y=2  ');
+assert.ok(!logoUpdate.error && logoUpdate.html.includes('Logo actualizado.') && logoUpdate.html.includes('Gestión de Alfa'));
+assert.strictEqual(clanes.clans.alf.logo, 'https://example.com/logo,a.png?x=1&y=2');
+assert.strictEqual(stored().alf.logo, clanes.clans.alf.logo);
+ok('owner', 'logo, alf, http://example.com/logo.png');
+assert.strictEqual(stored().alf.logo, 'http://example.com/logo.png');
+for (let invalid of ['', '   ', 'javascript:alert(1)', 'data:image/png;base64,abc', 'ftp://example.com/logo.png',
+    'https://?no-host', 'https://example.com:invalid/logo.png', 'https://example.com/a b',
+    'https://example.com/a\x01b', 'https://example.com/' + 'a'.repeat(181)]) {
+    denied('mod', 'logo, alf, ' + invalid);
+    assert.strictEqual(stored().alf.logo, 'http://example.com/logo.png');
+}
+ok('mod', 'logo, alf, ' + alf.logo);
+
 // Clan leadership is limited to its own clan
 for (let arg of ['invite, bet, someone', 'kick, bet, chief', 'view, bet']) denied('boss', arg);
 denied('sub', 'promote, alf, pleb');
@@ -176,6 +194,7 @@ for (let user of ['boss', 'sub']) {
     assert.ok(home.includes('Alfa') && !home.includes('bBeta') && !home.includes('Crear clan'));
     let manage = run(user, 'view, manage').html;
     assert.ok(manage.includes('Gestión de Alfa') && manage.includes('Solicitudes'));
+    assert.ok(!manage.includes('.clansplay logo,') && !manage.includes('name="logo"'));
     assert.ok(!manage.includes('bBeta') && !manage.includes('Crear clan'));
     for (let view of ['clans', 'create', 'bet']) {
         let forced = run(user, 'view, ' + view).html;
@@ -190,6 +209,9 @@ assert.ok(creation.includes('<table>') && creation.includes('data-submitsend="/m
 assert.ok(!creation.includes('Alfa') && !creation.includes('bBeta') && !creation.includes('Solicitudes'));
 let management = run('mod', 'view, alf').html;
 assert.ok(management.includes('Gestión de Alfa') && management.includes('← Volver a clanes'));
+assert.ok(management.includes('data-submitsend="/msg lexbot, .clansplay logo, alf, {logo}"'));
+assert.ok(management.includes('Logo (URL): <input name="logo" maxlength="200" />'));
+assert.ok(management.includes('>Guardar logo</button>'));
 assert.ok(!management.includes('bBeta') && !management.includes('data-submitsend="/msg lexbot, .clansplay create'));
 assert.ok(run('mod', 'view, clan, alf').html.includes('Gestión de Alfa'));
 assert.ok(creation.includes('<button class="button" disabled><b>Crear clan</b></button>'));
