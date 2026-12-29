@@ -28,6 +28,10 @@ exports.setup = function (App) {
         return seen && seen.name || user;
     }
 
+    function warLogos(war) {
+        return { A: (clans.getProfile(war.teamA) || {}).logo, B: (clans.getProfile(war.teamB) || {}).logo };
+    }
+
     exports.writeWarData = function () {
         FileSystem.writeFileSync(warDataFile, JSON.stringify(wars));
     };
@@ -509,7 +513,7 @@ exports.setup = function (App) {
         let addpoints = custom ? null : clans.setWarResult(wars[roomId].teamA, wars[roomId].teamB,
             scoreA, scoreB, wars[roomId].type, wars[roomId].size);
         if (!custom && !addpoints) throw new Error('No se puede registrar el resultado: falta un clan.');
-        let disp = renderWarCard(wars[roomId], { A: scoreA, B: scoreB, points: addpoints }, null, displayName);
+        let disp = renderWarCard(wars[roomId], { A: scoreA, B: scoreB, points: addpoints }, null, displayName, false, warLogos(wars[roomId]));
         App.bot.sendTo(room, '/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + disp);
         if (!custom) {
             clans.logWarData(wars[roomId].teamA, wars[roomId].teamB, scoreA, scoreB, wars[roomId].type, wars[roomId].format, addpoints.A, wars[roomId].tourRound);
@@ -630,6 +634,6 @@ exports.setup = function (App) {
     exports.viewTourStatus = function (room, linkRoom, plain) {
         let roomId = Text.toId(room);
         if (!wars[roomId]) return 'No había ninguna guerra en esta sala.';
-        return renderWarCard(wars[roomId], null, linkRoom, displayName, plain);
+        return renderWarCard(wars[roomId], null, linkRoom, displayName, plain, warLogos(wars[roomId]));
     };
 };
