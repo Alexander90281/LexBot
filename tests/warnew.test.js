@@ -33,7 +33,7 @@ const app = {
     config: { parser: { tokens: ['.'] }, modules: { discord: { mainroom: 'hispano' } } },
     bot: {
         rooms: { hispano: { users: { mod: '%', voiced: '+', regular: ' ' } } },
-        formats: { gen9ou: { name: '[Gen 9] OU' }, gen9uu: { name: '[Gen 9] UU' },
+        formats: { gen7ou: { name: '[Gen 7] OU' }, gen9ou: { name: '[Gen 9] OU' }, gen9uu: { name: '[Gen 9] UU' },
             gen9randombattle: { name: '[Gen 9] Random Battle' } },
         getBotNick: () => ' Lexbot',
         sendTo: (room, message) => sent.push({ room, message }),
@@ -43,11 +43,16 @@ const app = {
 };
 clans.setup(app);
 wars.setup(app);
+let permission = true;
+let permissionChecks = [];
 function run(user, arg, room = null, group = ' ') {
     let denied = false;
     command.call({
         arg, room, token: '.', byIdent: { id: user, name: user, group },
-        can: () => true,
+        can: function (perm, target) {
+            permissionChecks.push({ perm, room: target, group: this.byIdent.group });
+            return permission;
+        },
         send: (message, dest) => {
             if (message.startsWith('/sendhtmlpage ')) {
                 assertPage(message, 'warnew');
@@ -66,6 +71,7 @@ function run(user, arg, room = null, group = ' ') {
             }
             sent.push({ room: dest, message });
         },
+        sendPM: (userId, message) => sent.push({ user: userId, message }),
         replyAccessDenied: () => { denied = true; },
         reply: message => { throw new Error(message); },
         errorReply: message => { throw new Error(message); },
@@ -75,13 +81,8 @@ function run(user, arg, room = null, group = ' ') {
 function html() {
     return sent.filter(item => item.message.startsWith('/sendhtmlpage ')).slice(-1)[0].message;
 }
-function setup(mode = 'lineups', location = 'room') {
-    run('mod', 'next, alfa, beta, 3, ' + location + ', ' + mode, 'hispano');
-    run('mod', 'savecap, a1, b1' + (mode === 'total' ? ', gen9ou, no' : ''));
-    for (let i = 0; i < 3; i++) {
-        run('mod', 'saverow, ' + i + ', a' + (i + 1) + ', b' + (i + 1) +
-            (mode === 'lineups' ? ', ' + (i === 1 ? 'gen9uu' : 'gen9ou') : ''));
-    }
+function launch(mode = 'lineups', location = 'room', tier = '', captains = ', ') {
+    run('mod', 'launch, alfa, beta, 3, ' + location + ', ' + mode + ', ' + tier + ', no, ' + captains);
 }
 for (let size = 3; size <= 7; size++) {
     for (let location of ['room', 'groupchat']) {
@@ -103,81 +104,142 @@ assert.strictEqual(run('mod', '', 'hispano'), false);
 assert.strictEqual(run('mod', '', 'anotherroom', '@'), true);
 assert.strictEqual(run('globalmod', '', null, '@'), false);
 assert.strictEqual(run('globalmod', '', null, '+'), true);
-run('mod', 'next, alfa, alfa, 3, room, total');
+assert.ok(html().includes('Tier / Formato (Total)'));
+assert.ok(html().includes('name="tier"'));
+assert.ok(html().includes('Crear y enviar guerra'));
+run('mod', 'launch, alfa, alfa, 3, room, total, gen7ou, no, , ');
 assert.ok(html().includes('clanes distintos'));
-run('mod', 'next, alfa, beta, 8, room, total');
+run('mod', 'launch, alfa, beta, 8, room, total, gen7ou, no, , ');
 assert.ok(html().includes('entre 3 y 7'));
-setup();
-assert.ok(html().includes('.war new, lineups, multitier, 3, alfa, beta, room'));
-run('mod', 'savecap, a3, b1');
-run('mod', 'create');
-assert.ok(html().includes('capitán o subcapitán'));
-run('mod', 'savecap, a1, b1');
-run('mod', 'saverow, 1, a1, b2, gen9uu');
-run('mod', 'create');
-assert.ok(html().includes('jugadores distintos'));
-setup();
+launch('total', 'room', 'invalid');
+assert.ok(html().includes('formato válido'));
+launch('total', 'room', 'gen9randombattle');
+assert.ok(html().includes('formatos aleatorios'));
+run('mod', 'launch, alfa, beta, 3, room, lineups, , no, a1, ');
+assert.ok(html().includes('ambos capitanes'));
+run('mod', 'launch, alfa, beta, 3, room, lineups, , no, b1, a1');
+assert.ok(html().includes('pertenezca a cada clan'));
+
+permission = false;
 sent = [];
-run('mod', 'send');
-assert.ok(sent.some(item => item.room === 'hispano' && item.message === '.war new, lineups, multitier, 3, alfa, beta, room'));
+launch('total', 'room', 'gen7ou');
+assert.ok(html().includes('Acceso denegado'));
+assert.ok(!wars.getTourData('hispano'));
+assert.ok(!sent.some(item => item.message.startsWith('.war new')));
+permission = true;
 sent = [];
-run('voiced', 'send');
-assert.ok(!sent.some(item => item.message.startsWith('.war new')));
-let originalNew = wars.newTeamTour;
-let created;
-wars.newTeamTour = function (...args) {
-    created = args;
-    return originalNew.apply(this, args);
-};
-run('mod', 'create');
-assert.deepStrictEqual(created.slice(0, 7), ['hispano', 'lineups', 'Multi-Tier', 3, 'alfa', 'beta', 'room']);
-assert.ok(!sent.some(item => item.message.startsWith('.war new')));
-wars.newTeamTour = originalNew;
+launch('total', 'room', 'gen7ou');
+assert.ok(sent.some(item => item.room === 'hispano' && item.message === '.war new, total, gen7ou, 3, alfa, beta, room'));
 let w = wars.getTourData('hispano');
-assert.strictEqual(w.tourRound, 1);
-assert.strictEqual(w.authA, 'a1');
-assert.deepStrictEqual(Object.values(w.matchups).map(m => [m.from, m.to, m.tier]),
-    [['a1', 'b1', '[Gen 9] OU'], ['a2', 'b2', '[Gen 9] UU'], ['a3', 'b3', '[Gen 9] OU']]);
-assert.ok(wars.findTourFromMatchup('a2', 'b2', '[Gen 9] UU', ''));
-assert.strictEqual(wars.findTourFromMatchup('a2', 'b2', '[Gen 9] OU', ''), null);
-assert.ok(html().includes('Guerra creada: <code>.war new, lineups, multitier, 3, alfa, beta, room</code>'));
+assert.strictEqual(w.type, 'total');
+assert.strictEqual(w.format, '[Gen 7] OU');
+assert.strictEqual(w.tourRound, 0);
+assert.ok(html().includes('Guerra creada: <code>.war new, total, gen7ou, 3, alfa, beta, room</code>'));
+assert.ok(html().includes('Cancelar guerra'));
+assert.ok(html().includes('warnew cancel, hispano'));
+assert.ok(permissionChecks.some(check => check.perm === 'war' && check.room === 'hispano' && check.group === '%'));
+launch('total', 'room', 'gen7ou');
+assert.ok(html().includes('Ya hay una guerra'));
 run('mod', 'tab, active');
 run('mod', 'open, hispano');
+for (let i = 1; i <= 3; i++) {
+    wars.joinTeamTour('hispano', 'a' + i, 'alfa');
+    wars.joinTeamTour('hispano', 'b' + i, 'beta');
+}
+wars.startTeamTour('hispano');
+w = wars.getTourData('hispano');
+run('mod', 'open, hispano');
+assert.ok(html().includes('Reemplazar'));
+permission = false;
+run('mod', 'replace, hispano, a1, a4');
+assert.ok(html().includes('Acceso denegado'));
+run('mod', 'cancel, hispano');
+assert.ok(html().includes('Acceso denegado'));
+assert.ok(wars.getTourData('hispano'));
+permission = true;
 run('mod', 'replace, hispano, a1, b4');
 assert.ok(html().includes('mismo clan'));
 run('mod', 'replace, hispano, a1, a4');
-assert.strictEqual(w.matchups.a1.from, 'a4');
+assert.ok(Object.values(w.matchups).some(match => match.from === 'a4'));
+sent = [];
+run('voiced', 'cancel, hispano');
+assert.ok(wars.getTourData('hispano'));
+assert.ok(!sent.some(item => item.message === '.war end'));
+run('mod', 'cancel, hispano');
+assert.ok(sent.some(item => item.room === 'hispano' && item.message === '.war end'));
+assert.strictEqual(wars.getTourData('hispano'), null);
+assert.ok(html().includes('Guerra cancelada'));
+sent = [];
+run('mod', 'cancel, hispano');
+assert.ok(!sent.some(item => item.message === '.war end'));
+
 run('mod', 'tab, new');
-run('mod', 'next, alfa, beta, 3, room, total');
-assert.ok(html().includes('Ya hay una guerra'));
-wars.endTeamTour('hispano');
-setup('total', 'groupchat');
-let originalRandom = Math.random;
-Math.random = () => 0;
-run('mod', 'shuffle');
-Math.random = originalRandom;
-run('mod', 'create');
+sent = [];
+launch('lineups', 'room', '', 'a1, b1');
+w = wars.getTourData('hispano');
+assert.strictEqual(w.type, 'lineups');
+assert.strictEqual(w.tourRound, 0);
+assert.strictEqual(w.authA, 'a1');
+assert.strictEqual(w.authB, 'b1');
+assert.ok(sent.some(item => item.message === '.war new, lineups, multitier, 3, alfa, beta, room, a1, b1'));
+assert.ok(['a1', 'b1'].every(user => sent.some(item => item.user === user && item.message.includes('.war reg'))));
+assert.ok(html().includes('.war reg, jugador 1'));
+assert.strictEqual(wars.regParticipants('hispano', 'a1', 'reg,a1,a2,a3'), null);
+assert.strictEqual(wars.regParticipants('hispano', 'b1', 'reg,b1,b2,b3'), null);
+wars.startTeamTour('hispano');
+run('mod', 'open, hispano');
+assert.ok(html().includes('Asignar formato'));
+run('mod', 'tier, hispano, a1, gen9randombattle');
+assert.ok(html().includes('formatos aleatorios'));
+run('mod', 'tier, hispano, a1, gen9uu');
+let matchId = wars.findMatchup('hispano', 'a1');
+assert.strictEqual(wars.getTourData('hispano').matchups[matchId].tier, '[Gen 9] UU');
+assert.ok(wars.findTourFromMatchup('a1', wars.getTourData('hispano').matchups[matchId].to, '[Gen 9] UU', ''));
+run('mod', 'cancel, hispano');
+
+app.bot.rooms['groupchat-hispano-alfavsbeta'] = { users: { mod: '%' } };
+launch('lineups', 'groupchat');
 w = wars.getTourData('groupchat-hispano-alfavsbeta');
-assert.strictEqual(w.type, 'total');
-assert.strictEqual(new Set(Object.values(w.matchups).map(m => m.to)).size, 3);
-assert.deepStrictEqual(['a1', 'a2', 'a3'].map(id => w.matchups[id].to), ['b2', 'b3', 'b1']);
-assert.ok(html().includes('.war new, total, gen9ou, 3, alfa, beta, groupchat'));
-wars.endTeamTour('groupchat-hispano-alfavsbeta');
+assert.strictEqual(w.type, 'lineups');
+assert.strictEqual(w.authA, undefined);
+assert.ok(html().includes('.war auth, capitán 1'));
+run('mod', 'tab, active');
+run('mod', 'open, groupchathispanoalfavsbeta');
+permission = false;
+sent = [];
+run('mod', 'cancel, groupchathispanoalfavsbeta');
+assert.ok(wars.getTourData('groupchat-hispano-alfavsbeta'));
+assert.ok(!sent.some(item => item.message === '.war end'));
+permission = true;
+sent = [];
+run('mod', 'cancel, groupchathispanoalfavsbeta');
+assert.ok(sent.some(item => item.room === 'groupchat-hispano-alfavsbeta' && item.message === '.war end'));
+assert.ok(sent.some(item => item.room === 'groupchat-hispano-alfavsbeta' && item.message === '/deletegroupchat'));
+assert.strictEqual(wars.getTourData('groupchat-hispano-alfavsbeta'), null);
+assert.ok(permissionChecks.some(check => check.room === 'groupchat-hispano-alfavsbeta' && check.group === '%'));
+
 for (let i = 0; i < 3; i++) wars.newTeamTour('groupchat-hispano-other' + i, 'total', 'OU', 3, 'alfa', 'beta', 'groupchat');
-run('mod', 'next, alfa, beta, 3, groupchat, total');
+launch('total', 'groupchat', 'gen9ou');
 assert.ok(html().includes('límite de guerras'));
 for (let i = 0; i < 3; i++) wars.endTeamTour('groupchat-hispano-other' + i);
-setup('total');
-run('mod', 'savecap, a2, b1, gen9randombattle, yes');
-run('mod', 'send');
+run('mod', 'launch, alfa, beta, 3, room, total, gen9randombattle, yes, , ');
 assert.ok(sent.some(item => item.message === '.war new, total, !gen9randombattle, 3, alfa, beta, room'));
 app.bot.rooms.hispano.users.mod = '+';
 let before = sent.length;
-assert.strictEqual(run('mod', 'send'), true);
+assert.strictEqual(run('mod', 'cancel, hispano'), true);
 assert.strictEqual(sent.length, before);
 app.bot.rooms.hispano.users.mod = '%';
+run('mod', 'cancel, hispano');
+wars.newTeamTour('hispano', 'lineups', 'Multi-Tier', 7, 'alfa', 'beta', 'room', 'a1', 'b1');
+for (let i = 1; i <= 7; i++) {
+    wars.wars.hispano.matchups['a' + i] = { from: 'a' + i, to: 'b' + i, result: 0 };
+}
+run('mod', 'open, hispano');
+assert.strictEqual((html().match(/Asignar formato/g) || []).length, 7);
+assert.strictEqual((html().match(/Reemplazar/g) || []).length, 14);
+run('mod', 'cancel, hispano');
 clans.clans.alfa.name = '<script>\n&';
-run('mod', 'back');
+run('mod', 'tab, new');
 assert.ok(!html().includes('<script>'));
 clans.clans.alfa.name = 'alfa';
 for (let i = 0; i < 1000; i++) {
@@ -185,9 +247,7 @@ for (let i = 0; i < 1000; i++) {
     clans.clans.alfa.members['member' + i] = 1;
     clans.clans.beta.members['player' + i] = 1;
 }
-run('mod', 'next, alfa, beta, 7, room, lineups');
-assert.ok(html().includes('Paso 2') && html().includes('name="tier"'));
+run('mod', 'tab, new');
+assert.ok(html().includes('Paso 1') && html().includes('name="tier"'));
 assert.ok(!html().includes('Format 999') && !html().includes('member999'));
-run('mod', 'saverow, 6, member999, player999, format999');
-assert.ok(html().includes('value="member999"') && html().includes('value="format999"'));
 console.log('warnew tests passed');

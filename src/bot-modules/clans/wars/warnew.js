@@ -13,10 +13,10 @@ const attr = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/"/g, '&quot;').replace(/[\r\n]/g, '');
 const own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 
-class InputError extends Error {}
+class ActionError extends Error {}
 
 function check(condition, message) {
-    if (!condition) throw new InputError(message);
+    if (!condition) throw new ActionError(message);
 }
 
 function staff(App, context) {
@@ -28,7 +28,7 @@ function staff(App, context) {
 }
 
 function draftFor(id) {
-    if (!drafts[id]) drafts[id] = { step: 1, tab: 'new', mode: 'total', size: 3, location: 'room', rows: [] };
+    if (!drafts[id]) drafts[id] = { tab: 'new', mode: 'total', size: 3, location: 'room' };
     return drafts[id];
 }
 
@@ -36,7 +36,20 @@ function clanName(id) {
     return clans.clans[id] && clans.clans[id].name;
 }
 
-function validateStep1(d) {
+function warRoom(id) {
+    let prefix = Text.toId('groupchat-' + ROOM + '-');
+    return id.startsWith(prefix) ? 'groupchat-' + ROOM + '-' + id.slice(prefix.length) : id;
+}
+
+function format(App, id, allowRandom) {
+    let entry = App.bot.formats[id];
+    check(entry && entry.name, 'Selecciona un formato válido.');
+    check(allowRandom || (!entry.name.includes('Random') && !entry.name.includes('Challenge Cup')),
+        'Activa la opción de formatos aleatorios para usar este formato.');
+    return entry.name;
+}
+
+function validateLaunch(App, d) {
     check(own(clans.clans, d.clanA) && own(clans.clans, d.clanB), 'Selecciona dos clanes existentes.');
     check(d.clanA !== d.clanB, 'Selecciona dos clanes distintos.');
     check([d.clanA, d.clanB].every(id => Text.toId(Text.escapeHTML(clanName(id))) === id),
@@ -50,99 +63,33 @@ function validateStep1(d) {
     let count = Object.keys(wars.wars).filter(id => wars.wars[id].roomType === d.location).length;
     check(count < (d.location === 'room' ? 1 : 3), 'Se alcanzó el límite de guerras para este destino.');
     check(Number(wars.warNum()) < 4, 'Se alcanzó el límite de guerras.');
-}
-
-function format(App, id, allowRandom) {
-    let entry = App.bot.formats[Text.toId(id)];
-    check(entry && entry.name, 'Selecciona un formato válido.');
-    check(allowRandom || (!entry.name.includes('Random') && !entry.name.includes('Challenge Cup')),
-        'Activa la opción de formatos aleatorios para usar este formato.');
-    return entry.name;
-}
-
-function validateLaunch(App, d) {
-    validateStep1(d);
-    for (let side of ['A', 'B']) {
-        let captain = d['captain' + side];
-        let clanId = d['clan' + side];
-        check(captain && clans.getMembers(clanId).includes(captain) && clans.authMember(clanId, captain) >= 2,
-            'Selecciona un capitán o subcapitán válido para cada clan.');
-        let seenCaptain = App.userdata.getLastSeen(captain);
-        check(seenCaptain && Text.toId(seenCaptain.name) === captain, 'El capitán ' + captain + ' no está disponible.');
-        let players = d.rows.map(row => row[side]);
-        check(players.length === d.size && new Set(players).size === d.size &&
-            players.every(player => player && clans.getMembers(clanId).includes(player)),
-        'Selecciona jugadores distintos que pertenezcan a cada clan.');
-        for (let player of players) {
-            let seen = App.userdata.getLastSeen(player);
-            check(seen && Text.toId(seen.name) === player && !/[<>]/.test(seen.name) &&
-                Text.toId(clans.findClanFromMember(seen.name)) === clanId, 'El jugador ' + player + ' no está disponible en su clan.');
-        }
-    }
-    check(!d.rows.some(row => d.rows.some(other => row.A === other.B)), 'Un jugador no puede pertenecer a ambos equipos.');
-    if (d.mode === 'total') format(App, d.tier, d.allowRandom);
-    else d.rows.forEach(row => format(App, row.tier, false));
-}
-
-function shuffle(items) {
-    let result = items.slice();
-    for (let i = result.length - 1; i > 0; i--) {
-        let j = Math.floor(Math.random() * (i + 1));
-        let value = result[i];
-        result[i] = result[j];
-        result[j] = value;
-    }
-    return result;
-}
-
-function execute(App, context, d) {
-    validateLaunch(App, d);
-    if (d.mode === 'total' && !d.shuffled) shuffleRows(d);
-    let code = buildCommand(d);
-    let target = d.location === 'room' ? ROOM : 'groupchat-' + ROOM + '-' +
-        Text.toId(clanName(d.clanA) + 'vs' + clanName(d.clanB));
-    let call = Object.create(context);
-    call.room = ROOM;
-    call.arg = code.slice('.war '.length);
-    call.cmd = 'war';
-    let room = App.bot.rooms[ROOM];
-    let rank = room && room.users && room.users[context.byIdent.id];
-    call.byIdent = Object.assign({}, context.byIdent, { group: ['%', '@', '#', '~'].includes(rank) ? rank : context.byIdent.group });
-    call.reply = call.errorReply = message => { throw new InputError(message); };
-    call.replyAccessDenied = () => { throw new InputError('Acceso denegado.'); };
-    warCommand.call(call, App);
-    let war = wars.getTourData(target);
-    check(war, 'No se pudo crear la guerra.');
-    if (d.mode === 'lineups') {
-        let err = wars.setAuth(target, d.captainA, d.captainB);
-        check(!err, err);
-        for (let side of ['A', 'B']) {
-            err = wars.regParticipants(target, d['captain' + side], 'reg,' + d.rows.map(row => row[side]).join(','));
-            check(!err, err);
-        }
+    if (d.mode === 'total') {
+        format(App, d.tier, d.allowRandom);
     } else {
-        wars.wars[Text.toId(target)].authA = d.captainA;
-        wars.wars[Text.toId(target)].authB = d.captainB;
-        for (let row of d.rows) {
-            for (let side of ['A', 'B']) {
-                let err = wars.joinTeamTour(target, row[side], clanName(d['clan' + side]));
-                check(!err, err);
-            }
+        check(!!d.captainA === !!d.captainB, 'Indica ambos capitanes o deja ambos campos vacíos.');
+        for (let side of ['A', 'B']) {
+            let captain = d['captain' + side];
+            if (!captain) continue;
+            let seen = App.userdata.getLastSeen(captain);
+            check(seen && Text.toId(clans.findClanFromMember(seen.name)) === d['clan' + side],
+                'Selecciona un capitán disponible que pertenezca a cada clan.');
         }
     }
-    wars.startTeamTour(target);
-    war = wars.getTourData(target);
-    for (let row of d.rows) {
-        let matchup = war.matchups[row.A];
-        matchup.to = row.B;
-        if (d.mode === 'lineups') matchup.tier = format(App, row.tier, false);
-    }
-    wars.writeWarData();
-    context.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + wars.viewTourStatus(target), target);
-    if (d.location === 'groupchat') {
-        context.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + wars.viewTourStatus(target, target), ROOM);
-    }
-    return code;
+    return room;
+}
+
+function commandContext(App, context, room, arg) {
+    let call = Object.create(context);
+    let roomData = App.bot.rooms && App.bot.rooms[room];
+    let rank = roomData && roomData.users && roomData.users[context.byIdent.id];
+    call.room = room;
+    call.arg = arg;
+    call.cmd = 'war';
+    call.byIdent = Object.assign({}, context.byIdent, { group: rank || (!context.room ? context.byIdent.group : ' ') });
+    call.reply = call.errorReply = message => { throw new ActionError(message); };
+    call.replyAccessDenied = () => { throw new ActionError('Acceso denegado.'); };
+    check(call.can('war', room), 'Acceso denegado.');
+    return call;
 }
 
 function select(name, values, selected) {
@@ -155,13 +102,7 @@ function input(name, value, maxLength) {
     return '<input name="' + attr(name) + '" maxlength="' + maxLength + '" value="' + attr(value || '') + '">';
 }
 
-function shuffleRows(d) {
-    let shuffled = shuffle(d.rows.map(row => row.B));
-    d.rows.forEach((row, i) => { row.B = shuffled[i]; });
-    d.shuffled = true;
-}
-
-function page(App, context, d, message, error) {
+function page(App, d, message, error) {
     let prefix = '/msg ' + Text.toId(App.bot.getBotNick()) + ', ' + (App.config.parser.tokens[0] || '.') + 'warnew';
     let cmd = value => attr(prefix + ' ' + value);
     let button = (label, action) => '<button class="button" name="send" value="' + cmd(action) + '">' + esc(label) + '</button> ';
@@ -175,9 +116,20 @@ function page(App, context, d, message, error) {
         if (d.war && wars.getTourData(d.war)) {
             let w = wars.getTourData(d.war);
             html += button('← Volver a guerras', 'tab, active') + wars.viewTourStatus(d.war);
+            html += button('Cancelar guerra', 'cancel, ' + Text.toId(d.war));
+            if (w.type === 'lineups' && !w.tourRound) {
+                html += '<p>En la sala de la guerra, asigna capitanes con <code>.war auth, capitán 1, capitán 2</code> si es necesario. ' +
+                    'Cada capitán registra su alineación con <code>.war reg, jugador 1, jugador 2, ...</code>; ' +
+                    'después el staff usa <code>.war start</code>.</p>';
+            }
             for (let match of Object.values(w.matchups)) {
+                if (w.type === 'lineups' && Text.toId(w.format) === 'multitier') {
+                    html += '<div>' + esc(match.from + ' vs ' + match.to) + ' ' +
+                        form('tier, ' + Text.toId(d.war) + ', ' + match.from + ', {tier}',
+                            input('tier', match.tier && Text.toId(match.tier), 80), 'Asignar formato') + '</div>';
+                }
                 for (let side of ['from', 'to']) {
-                    html += '<div>' + esc(match[side]) + ' ' + form('replace, ' + d.war + ', ' + match[side] + ', {replacement}',
+                    html += '<div>' + esc(match[side]) + ' ' + form('replace, ' + Text.toId(d.war) + ', ' + match[side] + ', {replacement}',
                         input('replacement', '', 18), 'Reemplazar') + '</div>';
                 }
             }
@@ -191,39 +143,20 @@ function page(App, context, d, message, error) {
                     ' ' + button('Ver guerra', 'open, ' + id) + '</p>' + wars.viewTourStatus(id);
             }
         }
-    } else if (d.step === 1) {
+    } else {
         let body = '<table><tr><td>Clan 1</td><td>' + input('a', d.clanA, 80) + '</td></tr>' +
             '<tr><td>Clan 2</td><td>' + input('b', d.clanB, 80) + '</td></tr>' +
             '<tr><td>Jugadores</td><td>' + select('size', [3, 4, 5, 6, 7].map(n => [n, n]), d.size) + '</td></tr>' +
             '<tr><td>Destino</td><td>' + select('location', [['room', 'Hispano'], ['groupchat', 'Groupchat']], d.location) + '</td></tr>' +
-            '<tr><td>Modo</td><td>' + select('mode', [['total', 'Total'], ['lineups', 'Lineups']], d.mode) + '</td></tr></table>';
-        html += '<h3>Paso 1</h3><p>Escribe los nombres o identificadores de los clanes.</p>' +
-            form('next, {a}, {b}, {size}, {location}, {mode}', body, 'Siguiente');
-    } else {
-        let body = '<table><tr><td>Capitán 1</td><td>' + input('capA', d.captainA, 18) + '</td></tr>' +
-            '<tr><td>Capitán 2</td><td>' + input('capB', d.captainB, 18) + '</td></tr>';
-        if (d.mode === 'total') {
-            body += '<tr><td>Tier</td><td>' + input('tier', d.tier, 80) +
-                '</td></tr><tr><td>Permitir aleatorios (!)</td><td>' + select('random', [['no', 'No'], ['yes', 'Sí']], d.allowRandom ? 'yes' : 'no') + '</td></tr>';
-        }
-        body += '</table>';
-        let fields = d.mode === 'total' ? '{capA}, {capB}, {tier}, {random}' : '{capA}, {capB}';
-        html += '<h3>Paso 2</h3><p>Escribe los usuarios y formatos y guarda cada selección antes de crear o enviar el código.</p>' + button('← Volver', 'back') +
-            form('savecap, ' + fields, body);
-        for (let i = 0; i < d.size; i++) {
-            let row = d.rows[i] || {};
-            body = '<table><tr><td>' + (i + 1) + '</td><td>' + input('a', row.A, 18) +
-                '</td><td>' + input('b', row.B, 18) + '</td>';
-            let rowFields = '{a}, {b}';
-            if (d.mode === 'lineups') {
-                body += '<td>' + input('tier', row.tier, 80) + '</td>';
-                rowFields += ', {tier}';
-            }
-            html += form('saverow, ' + i + ', ' + rowFields, body + '</tr></table>');
-        }
-        if (d.mode === 'total') html += button('Mezclar cruces', 'shuffle');
-        html += '<p>Código: <code>' + esc(buildCommand(d)) + '</code></p>' +
-            button('Crear guerra', 'create') + button('Enviar código a hispano', 'send');
+            '<tr><td>Modo</td><td>' + select('mode', [['total', 'Total'], ['lineups', 'Lineups / Multi-Tier']], d.mode) + '</td></tr>' +
+            '<tr><td>Tier / Formato (Total)</td><td>' + input('tier', d.tier, 80) + '</td></tr>' +
+            '<tr><td>Permitir formatos aleatorios (Total)</td><td>' +
+            select('random', [['no', 'No'], ['yes', 'Sí']], d.allowRandom ? 'yes' : 'no') + '</td></tr>' +
+            '<tr><td>Capitán 1 (Lineups, opcional)</td><td>' + input('capA', d.captainA, 18) + '</td></tr>' +
+            '<tr><td>Capitán 2 (Lineups, opcional)</td><td>' + input('capB', d.captainB, 18) + '</td></tr></table>';
+        html += '<h3>Paso 1: Nueva guerra</h3><p>Escribe los nombres o identificadores de los clanes. ' +
+            'Para Lineups, los capitanes pueden asignarse ahora o después de crear la guerra.</p>' +
+            form('launch, {a}, {b}, {size}, {location}, {mode}, {tier}, {random}, {capA}, {capB}', body, 'Crear y enviar guerra');
     }
     return (html + '</div>').replace(/[\r\n]/g, '');
 }
@@ -243,49 +176,54 @@ function warnew(App) {
         } else if (action === 'open') {
             check(wars.getTourData(args[0]), 'La guerra ya no existe.');
             d.tab = 'active';
-            d.war = Text.toId(args[0]);
-        } else if (action === 'next') {
-            let next = Object.assign({}, d, { clanA: Text.toId(args[0]), clanB: Text.toId(args[1]),
-                size: Number(args[2]), location: args[3], mode: args[4] });
-            validateStep1(next);
-            Object.assign(d, next, { step: 2, rows: Array.from({ length: next.size }, () => ({})),
-                captainA: '', captainB: '', tier: '', allowRandom: false, success: '' });
-        } else if (action === 'back') {
-            d.step = 1;
-        } else if (action === 'savecap') {
-            check(d.step === 2, 'Completa el paso 1.');
-            d.captainA = Text.toId(args[0]);
-            d.captainB = Text.toId(args[1]);
-            if (d.mode === 'total') {
-                d.tier = Text.toId(args[2]);
-                d.allowRandom = args[3] === 'yes';
+            d.war = warRoom(Text.toId(args[0]));
+        } else if (action === 'launch') {
+            d.tab = 'new';
+            Object.assign(d, { clanA: Text.toId(args[0]), clanB: Text.toId(args[1]),
+                size: Number(args[2]), location: args[3], mode: args[4], tier: Text.toId(args[5]),
+                allowRandom: args[6] === 'yes', captainA: Text.toId(args[7]), captainB: Text.toId(args[8]), success: '' });
+            let target = validateLaunch(App, d);
+            let code = buildCommand(d);
+            if (d.mode === 'lineups' && d.captainA) code += ', ' + d.captainA + ', ' + d.captainB;
+            let call = commandContext(App, this, ROOM, code.slice('.war '.length));
+            warCommand.call(call, App);
+            check(wars.getTourData(target), 'No se pudo crear la guerra.');
+            this.send(code, ROOM);
+            if (d.mode === 'lineups' && d.captainA) {
+                for (let captain of [d.captainA, d.captainB]) {
+                    this.sendPM(captain, 'Eres capitán de una guerra en ' + target +
+                        '. Registra tu alineación allí con .war reg, jugador 1, jugador 2, ...');
+                }
             }
-            message = 'Selección guardada.';
-        } else if (action === 'saverow') {
-            check(d.step === 2, 'Completa el paso 1.');
-            let index = Number(args[0]);
-            check(Number.isInteger(index) && index >= 0 && index < d.size, 'Cruce no válido.');
-            d.rows[index] = { A: Text.toId(args[1]), B: Text.toId(args[2]) };
-            if (d.mode === 'lineups') d.rows[index].tier = Text.toId(args[3]);
-            d.shuffled = false;
-            message = 'Cruce guardado.';
-        } else if (action === 'shuffle') {
-            check(d.step === 2 && d.mode === 'total' && d.rows.length === d.size, 'Guarda primero las selecciones.');
-            shuffleRows(d);
-        } else if (action === 'create') {
-            check(d.step === 2, 'Completa el paso 1.');
-            d.success = execute(App, this, d);
-            d.step = 1;
-        } else if (action === 'send') {
-            check(d.step === 2, 'Completa el paso 1.');
-            validateStep1(d);
-            if (d.mode === 'total') format(App, d.tier, d.allowRandom);
-            this.send(buildCommand(d), ROOM);
-            message = 'Código enviado a hispano.';
+            d.success = code;
+            d.tab = 'active';
+            d.war = target;
+        } else if (action === 'cancel') {
+            check(d.tab === 'active' && d.war && Text.toId(args[0]) === Text.toId(d.war), 'Selecciona una guerra.');
+            check(wars.getTourData(d.war), 'La guerra ya no existe.');
+            let call = commandContext(App, this, d.war, 'end');
+            this.send('.war end', d.war);
+            warCommand.call(call, App);
+            d.war = '';
+            d.success = '';
+            message = 'Guerra cancelada.';
+        } else if (action === 'tier') {
+            check(d.tab === 'active' && d.war && Text.toId(args[0]) === Text.toId(d.war), 'Selecciona una guerra.');
+            let war = wars.getTourData(d.war);
+            check(war && war.type === 'lineups' && Text.toId(war.format) === 'multitier', 'La guerra no es Multi-Tier.');
+            commandContext(App, this, d.war, 'tier');
+            let matchId = wars.findMatchup(d.war, args[1]);
+            check(matchId, 'El jugador no participa en esta guerra.');
+            war.matchups[matchId].tier = format(App, Text.toId(args[2]), false);
+            wars.writeWarData();
+            App.logCommandAction(this);
+            this.send('/adduhtml ' + Text.parseUserIdent(App.bot.getBotNick()).id + ',' + wars.viewTourStatus(d.war), d.war);
+            message = 'Formato asignado.';
         } else if (action === 'replace') {
-            check(d.tab === 'active' && d.war && Text.toId(args[0]) === d.war, 'Selecciona una guerra.');
+            check(d.tab === 'active' && d.war && Text.toId(args[0]) === Text.toId(d.war), 'Selecciona una guerra.');
             let war = wars.getTourData(d.war);
             check(war, 'La guerra ya no existe.');
+            commandContext(App, this, d.war, 'replace');
             let matchId = wars.findMatchup(d.war, args[1]);
             check(matchId, 'El jugador no participa en esta guerra.');
             let match = war.matchups[matchId];
@@ -301,16 +239,11 @@ function warnew(App) {
             check(!action, 'Acción desconocida.');
         }
     } catch (err) {
-        if (!(err instanceof InputError)) throw err;
+        if (!(err instanceof ActionError)) throw err;
         message = err.message;
         error = true;
     }
-    if (d.step === 2 && (!own(clans.clans, d.clanA) || !own(clans.clans, d.clanB))) {
-        d.step = 1;
-        message = 'Uno de los clanes ya no existe.';
-        error = true;
-    }
-    return sendPage(this, 'warnew', page(App, this, d, message, error));
+    return sendPage(this, 'warnew', page(App, d, message, error));
 }
 
 module.exports = { warnew };
