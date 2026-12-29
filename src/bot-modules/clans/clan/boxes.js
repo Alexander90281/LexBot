@@ -26,6 +26,8 @@ function imageUrl(value) {
     }
 }
 
+exports.imageUrl = imageUrl;
+
 function luminance(hex) {
     let digits = hex.slice(1);
     if (digits.length === 3) digits = digits.split('').map(c => c + c).join('');
