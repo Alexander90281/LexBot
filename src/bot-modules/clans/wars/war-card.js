@@ -23,6 +23,14 @@ function stadium(content) {
         '</td></tr></tbody></table>').replace(/[\r\n]/g, '');
 }
 
+function notice(innerHtml) {
+    return ('<table width="100%" cellspacing="0" cellpadding="0" bgcolor="#f3ead2" ' +
+        'style="border-collapse:collapse;background:#f3ead2 url(' + BACKGROUND + ') center/cover;">' +
+        '<tr><td style="padding:2px 8px;border-left:3px solid #2b6777;background-color:#fcf8ea99;' +
+        'font-family:Verdana,sans-serif;font-size:10.5px;line-height:1.2;font-weight:normal;color:#132a33;">' +
+        innerHtml.replace(/<\/?(?:b|strong)\b[^>]*>/gi, '') + '</td></tr></table>').replace(/[\r\n]/g, '');
+}
+
 const hr = margin => '<hr style="border:0;border-top:1px solid ' + RULE + ';margin:' + margin + ';" />';
 
 function medallion(value, size, borderColor) {
@@ -227,3 +235,4 @@ function render(war, final, linkRoom, displayName, plain, logos = {}) {
 module.exports = render;
 module.exports.announcement = announcement;
 module.exports.stadium = stadium;
+module.exports.notice = notice;

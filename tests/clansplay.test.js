@@ -237,6 +237,39 @@ let colorForm = editor.match(/<form data-submitsend="[^"]*\.clansplay colors,[\s
 assert.ok(colorForm);
 assert.ok(colorForm[0].includes('>Guardar</button>') && !colorForm[0].includes('Limpiar'));
 assert.ok(editor.includes('</form><button class="button" name="send" value="/msg lexbot, .clansplay clearcolors, alf">Limpiar</button>'));
+assert.ok(editor.includes('>Limpiar</button> <div style="margin-top:8px;"><b>Miembros</b></div>'));
+assert.ok(editor.indexOf('</table><button class="button" name="send" value="/msg lexbot, .clansplay leave">Abandonar clan') > editor.indexOf('<div style="margin-top:8px;"><b>Miembros</b></div>'));
+
+// The private roster fills columns vertically and paginates independently of management.
+let savedMembers = clanes.clans.alf.members;
+for (let count of [1, 2, 7, 24, 25]) {
+    let names = ['boss'].concat(Array.from({ length: count - 1 }, (_, i) => 'roster' + String(i).padStart(2, '0')));
+    clanes.clans.alf.members = Object.fromEntries(names.map(name => [name, 1]));
+    let page = run('boss', 'view, my, 0').html;
+    let roster = page.split('<div style="margin-top:8px;"><b>Miembros</b></div>')[1];
+    let table = roster.match(/^<table width="100%" cellspacing="0" cellpadding="2" style="border-collapse:collapse;font-size:12px;">(.*?)<\/table>/);
+    assert.ok(table);
+    let cells = [...table[1].matchAll(/<td width="33%" valign="top" style="padding:2px 8px 2px 0;vertical-align:top;">(.*?)<\/td>/g)].map(match => match[1]);
+    let pageNames = names.slice(0, 24).sort((a, b) => a.localeCompare(b));
+    let rows = Math.ceil(pageNames.length / 3);
+    let expected = [];
+    for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < 3; col++) {
+            let name = pageNames[col * rows + row];
+            expected.push(name ? name + ' <small>(' + (name === 'boss' ? 'Capitán' : 'Miembro') + ')</small> ' : '&nbsp;');
+        }
+    }
+    assert.deepStrictEqual(cells, expected);
+    assert.ok(!/display\s*:\s*(?:flex|grid)|column-count|gap\s*:|rgba\(/i.test(table[0]));
+    assert.strictEqual(roster.includes('Página 1 de 2'), count > 24);
+    assert.strictEqual(roster.includes('Siguiente'), count > 24);
+    assert.ok(!roster.includes('Anterior') && !roster.includes('Página 1 de 1'));
+    if (count > 24) {
+        let next = run('boss', 'view, my, 1').html.split('<div style="margin-top:8px;"><b>Miembros</b></div>')[1];
+        assert.ok(next.includes('roster23') && next.includes('Página 2 de 2') && next.includes('Anterior') && !next.includes('Siguiente'));
+    }
+}
+clanes.clans.alf.members = savedMembers;
 for (let user of ['newbie', 'sub']) {
     assert.ok(!run(user).html.includes('Vista previa primario'));
     denied(user, 'colors, alf, #123, #abcdef, #fff');
@@ -467,6 +500,11 @@ let lineupPage = run('boss').html;
 assert.strictEqual((lineupPage.match(/Registrar alineación<\/button>/g) || []).length, 4);
 assert.strictEqual((lineupPage.match(/name="p[1-7]"/g) || []).length, 28);
 assert.ok(lineupPage.includes('.war reg, groupchat-hispano-size0, {p1}'));
+savedMembers = clanes.clans.alf.members;
+clanes.clans.alf.members = Object.fromEntries(['boss'].concat(Array.from({ length: 23 }, (_, i) =>
+    'rosterlongname' + String(i).padStart(2, '0'))).map(name => [name, 1]));
+assert.ok(!run('boss').error);
+clanes.clans.alf.members = savedMembers;
 for (let i = 0; i < 4; i++) wars.setWarTiers('groupchat-hispano-size' + i, Array(7).fill('Gen9randombattle'));
 assert.ok(!run('boss').error);
 for (let i = 0; i < 4; i++) wars.endTeamTour('groupchat-hispano-size' + i);

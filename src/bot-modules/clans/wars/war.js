@@ -367,10 +367,13 @@ exports.setup = function (App) {
         if (!wars[roomId].teamAMembers[userId] && !wars[roomId].teamBMembers[userId]) return 'No estabas inscrito en la guerra.';
         if (wars[roomId].tourRound !== 0) {
             if (!exports.dqTeamTour(room, user, 'cmd')) return 'Ya habías sido descalificado o pasado a la siguiente ronda';
-            let disp = '<b>' + user + '</b> se ha autodescalificado de la guerra.';
-            App.bot.sendTo(room, '/addhtmlbox ' + renderWarCard.stadium(disp));
+            let disp = clans.nameColor(user) + ' se ha autodescalificado de la guerra.';
+            let botId = Text.parseUserIdent(App.bot.getBotNick()).id;
+            App.bot.sendTo(room, '/adduhtml ' + botId + 'notice,' + renderWarCard.notice(disp));
             if (exports.isRoundEnded(roomId)) {
                 exports.autoEnd(roomId);
+            } else {
+                App.bot.sendTo(room, '/adduhtml ' + botId + ',' + exports.viewTourStatus(roomId));
             }
             return 'Has salido de la guerra.';
         } else {
