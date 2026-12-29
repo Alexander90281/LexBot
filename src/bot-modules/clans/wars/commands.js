@@ -20,6 +20,7 @@ function sendTotalCard(App, context, room, format, size, teamA, teamB, groupchat
     try {
         let card = warAnnouncement(context.byIdent.name, format, size, teamA, teamB,
             (clan.getProfile(teamA) || {}).logo, (clan.getProfile(teamB) || {}).logo, groupchat, {
+                hostHtml: clan.nameColor(context.byIdent.name),
                 botRoom: Text.mainRoom(App),
                 botNick: Text.parseUserIdent(App.bot.getBotNick()).id,
                 warRoom: room,
