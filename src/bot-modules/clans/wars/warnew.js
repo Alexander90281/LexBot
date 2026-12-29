@@ -5,9 +5,12 @@ const clans = require('../clan/clan.js');
 const wars = require('./war.js');
 const warCommand = require('./commands.js').war;
 const buildCommand = require('./war-command.js');
+const sendPage = require('../send-page.js');
 const ROOM = 'hispano';
 const drafts = Object.create(null);
 const esc = Text.escapeHTML;
+const attr = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/[\r\n]/g, '');
 const own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 
 class InputError extends Error {}
@@ -148,6 +151,10 @@ function select(name, values, selected) {
             '>' + esc(value[1]) + '</option>').join('') + '</select>';
 }
 
+function input(name, value, maxLength) {
+    return '<input name="' + attr(name) + '" maxlength="' + maxLength + '" value="' + attr(value || '') + '">';
+}
+
 function shuffleRows(d) {
     let shuffled = shuffle(d.rows.map(row => row.B));
     d.rows.forEach((row, i) => { row.B = shuffled[i]; });
@@ -156,7 +163,7 @@ function shuffleRows(d) {
 
 function page(App, context, d, message, error) {
     let prefix = '/msg ' + Text.toId(App.bot.getBotNick()) + ', ' + (App.config.parser.tokens[0] || '.') + 'warnew';
-    let cmd = value => esc(prefix + ' ' + value);
+    let cmd = value => attr(prefix + ' ' + value);
     let button = (label, action) => '<button class="button" name="send" value="' + cmd(action) + '">' + esc(label) + '</button> ';
     let form = (action, body, label) => '<form data-submitsend="' + cmd(action) + '">' + body +
         '<button class="button" type="submit">' + esc(label || 'Guardar') + '</button></form>';
@@ -170,11 +177,8 @@ function page(App, context, d, message, error) {
             html += button('← Volver a guerras', 'tab, active') + wars.viewTourStatus(d.war);
             for (let match of Object.values(w.matchups)) {
                 for (let side of ['from', 'to']) {
-                    let team = side === 'from' ? w.teamA : w.teamB;
-                    let eligible = (clans.getMembers(team) || []).filter(user =>
-                        !own(w.teamAMembers, user) && !own(w.teamBMembers, user) && !own(w.byes, user) && !wars.findMatchup(d.war, user));
                     html += '<div>' + esc(match[side]) + ' ' + form('replace, ' + d.war + ', ' + match[side] + ', {replacement}',
-                        select('replacement', eligible.map(id => [id, id]), ''), 'Reemplazar') + '</div>';
+                        input('replacement', '', 18), 'Reemplazar') + '</div>';
                 }
             }
         } else {
@@ -188,34 +192,31 @@ function page(App, context, d, message, error) {
             }
         }
     } else if (d.step === 1) {
-        let clanOptions = Object.keys(clans.clans).map(id => [id, clanName(id)]);
-        let body = '<table><tr><td>Clan 1</td><td>' + select('a', clanOptions, d.clanA) + '</td></tr>' +
-            '<tr><td>Clan 2</td><td>' + select('b', clanOptions, d.clanB) + '</td></tr>' +
+        let body = '<table><tr><td>Clan 1</td><td>' + input('a', d.clanA, 80) + '</td></tr>' +
+            '<tr><td>Clan 2</td><td>' + input('b', d.clanB, 80) + '</td></tr>' +
             '<tr><td>Jugadores</td><td>' + select('size', [3, 4, 5, 6, 7].map(n => [n, n]), d.size) + '</td></tr>' +
             '<tr><td>Destino</td><td>' + select('location', [['room', 'Hispano'], ['groupchat', 'Groupchat']], d.location) + '</td></tr>' +
             '<tr><td>Modo</td><td>' + select('mode', [['total', 'Total'], ['lineups', 'Lineups']], d.mode) + '</td></tr></table>';
-        html += '<h3>Paso 1</h3>' + form('next, {a}, {b}, {size}, {location}, {mode}', body, 'Siguiente');
+        html += '<h3>Paso 1</h3><p>Escribe los nombres o identificadores de los clanes.</p>' +
+            form('next, {a}, {b}, {size}, {location}, {mode}', body, 'Siguiente');
     } else {
-        let formats = Object.keys(App.bot.formats).map(id => [id, App.bot.formats[id].name]);
-        let captains = side => clans.getMembers(d['clan' + side]).filter(id => clans.authMember(d['clan' + side], id) >= 2).map(id => [id, id]);
-        let members = side => clans.getMembers(d['clan' + side]).map(id => [id, id]);
-        let body = '<table><tr><td>Capitán 1</td><td>' + select('capA', captains('A'), d.captainA) + '</td></tr>' +
-            '<tr><td>Capitán 2</td><td>' + select('capB', captains('B'), d.captainB) + '</td></tr>';
+        let body = '<table><tr><td>Capitán 1</td><td>' + input('capA', d.captainA, 18) + '</td></tr>' +
+            '<tr><td>Capitán 2</td><td>' + input('capB', d.captainB, 18) + '</td></tr>';
         if (d.mode === 'total') {
-            body += '<tr><td>Tier</td><td>' + select('tier', formats, d.tier) +
+            body += '<tr><td>Tier</td><td>' + input('tier', d.tier, 80) +
                 '</td></tr><tr><td>Permitir aleatorios (!)</td><td>' + select('random', [['no', 'No'], ['yes', 'Sí']], d.allowRandom ? 'yes' : 'no') + '</td></tr>';
         }
         body += '</table>';
         let fields = d.mode === 'total' ? '{capA}, {capB}, {tier}, {random}' : '{capA}, {capB}';
-        html += '<h3>Paso 2</h3><p>Guarda las selecciones antes de crear o enviar el código.</p>' + button('← Volver', 'back') +
+        html += '<h3>Paso 2</h3><p>Escribe los usuarios y formatos y guarda cada selección antes de crear o enviar el código.</p>' + button('← Volver', 'back') +
             form('savecap, ' + fields, body);
         for (let i = 0; i < d.size; i++) {
             let row = d.rows[i] || {};
-            body = '<table><tr><td>' + (i + 1) + '</td><td>' + select('a', members('A'), row.A) +
-                '</td><td>' + select('b', members('B'), row.B) + '</td>';
+            body = '<table><tr><td>' + (i + 1) + '</td><td>' + input('a', row.A, 18) +
+                '</td><td>' + input('b', row.B, 18) + '</td>';
             let rowFields = '{a}, {b}';
             if (d.mode === 'lineups') {
-                body += '<td>' + select('tier', formats, row.tier) + '</td>';
+                body += '<td>' + input('tier', row.tier, 80) + '</td>';
                 rowFields += ', {tier}';
             }
             html += form('saverow, ' + i + ', ' + rowFields, body + '</tr></table>');
@@ -309,8 +310,7 @@ function warnew(App) {
         message = 'Uno de los clanes ya no existe.';
         error = true;
     }
-    this.send(('/sendhtmlpage ' + this.byIdent.id + ', warnew, ' +
-        page(App, this, d, message, error)).replace(/[\r\n]/g, ''), ROOM);
+    return sendPage(this, 'warnew', page(App, this, d, message, error));
 }
 
 module.exports = { warnew };

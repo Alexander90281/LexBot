@@ -9,6 +9,7 @@ const Text = Tools('text');
 const clanes = require('./clan.js');
 const wars = require('../wars/war.js');
 const boxes = require('./boxes.js');
+const sendPage = require('../send-page.js');
 const normalizeHex = require('../../../tools/card-colors.js').normalizeHex;
 
 const ROOM = 'hispano';
@@ -17,13 +18,15 @@ const STAFF_RANKS = ['@', '#', '~'];
 const CAPTAIN = 3;
 const SUB_CAPTAIN = 2;
 const MAX_POINTS = 10000000;
+const PAGE_SIZE = 8;
 
 const ROLE_NAMES = { 3: 'Capitán', 2: 'Subcapitán', 1: 'Miembro', 0: 'Miembro' };
 
 const has = (obj, key) => !!obj && Object.prototype.hasOwnProperty.call(obj, key);
 const esc = value => Text.escapeHTML(value);
 // Commands and URLs keep their slashes literal inside attributes
-const attr = value => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+const attr = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/[\r\n]/g, '');
 const cleanText = value => String(value || '').replace(/[\x00-\x1f\x7f<>|]/g, '').replace(/\s+/g, ' ').trim();
 const isImageUrl = url => url.length <= 200 && /^https?:\/\/[^\s"'<>\\]+$/i.test(url);
 
@@ -139,8 +142,8 @@ const actions = {
 
     view: function (App, context, args) {
         let view = Text.toId(args[0]);
-        if (view === 'clan') return { view: 'manage', clanId: manageClan(App, context, args[1]).clanId };
-        if (['my', 'manage', 'clans', 'create'].includes(view)) return { view: view };
+        if (view === 'clan') return { view: 'manage', clanId: manageClan(App, context, args[1]).clanId, page: Number(args[2]) };
+        if (['my', 'manage', 'clans', 'create'].includes(view)) return { view: view, page: Number(args[1]) };
         return { view: 'manage', clanId: manageClan(App, context, view).clanId };
     },
 
@@ -388,11 +391,23 @@ function colorEditor(ui, clanId) {
         ui.button('Limpiar', 'clearcolors', clanId);
 }
 
-function renderMembers(App, ui, clanId, perms) {
+function pageIndex(page, count) {
+    return Math.max(0, Math.min(Number.isSafeInteger(page) ? page : 0, Math.max(0, Math.ceil(count / PAGE_SIZE) - 1)));
+}
+
+function pageLinks(ui, page, count, ...view) {
+    let pages = Math.ceil(count / PAGE_SIZE);
+    if (pages <= 1) return '';
+    return '<br />' + (page > 0 ? ui.button('Anterior', 'view', ...view, page - 1) : '') +
+        'Página ' + (page + 1) + ' de ' + pages + ' ' +
+        (page + 1 < pages ? ui.button('Siguiente', 'view', ...view, page + 1) : '') + '<br />';
+}
+
+function renderMembers(App, ui, clanId, perms, page) {
     let clan = clanes.clans[clanId];
     let members = Object.keys(clan.members).sort((a, b) => roleIn(clanId, b) - roleIn(clanId, a) || a.localeCompare(b));
     if (!members.length) return '<i>Sin miembros.</i><br />';
-    return members.map(userid => {
+    return members.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map(userid => {
         let role = roleIn(clanId, userid);
         let html = esc(userName(App, userid)) + ' <small>(' + ROLE_NAMES[role] + ')</small> ';
         if (perms) {
@@ -405,18 +420,22 @@ function renderMembers(App, ui, clanId, perms) {
     }).join('');
 }
 
-function renderManagement(App, ui, clanId, perms) {
+function renderManagement(App, ui, clanId, perms, requestedPage) {
     let clan = clanes.clans[clanId];
+    let requests = Object.keys(clan.requests);
+    let invitations = Object.keys(clan.invitations);
+    let count = Math.max(requests.length, invitations.length, Object.keys(clan.members).length);
+    let page = pageIndex(requestedPage, count);
+    let range = items => items.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
     let html = '<hr /><b>Gestión de ' + esc(clanLabel(clanId)) + '</b><br />' + boxes.card(clanId) + '<br />';
     html += '<b>Solicitudes</b><br />';
-    let requests = Object.keys(clan.requests);
-    html += requests.length ? requests.map(userid => esc(userName(App, userid)) + ' ' +
+    html += requests.length ? range(requests).map(userid => esc(userName(App, userid)) + ' ' +
         ui.button('Aceptar', 'accept', clanId, userid) + ui.button('Rechazar', 'reject', clanId, userid) + '<br />').join('') :
         '<i>No hay solicitudes pendientes.</i><br />';
-    let invitations = Object.keys(clan.invitations);
-    if (invitations.length) html += '<small>Invitados: ' + invitations.map(esc).join(', ') + '</small><br />';
+    if (invitations.length) html += '<small>Invitados: ' + range(invitations).map(esc).join(', ') + '</small><br />';
     html += ui.form(['invite', clanId, '{user}'], [['user', 'Invitar usuario', 18]], 'Invitar');
-    html += '<b>Miembros</b><br />' + renderMembers(App, ui, clanId, perms);
+    html += '<b>Miembros</b><br />' + renderMembers(App, ui, clanId, perms, page);
+    html += pageLinks(ui, page, count, 'clan', clanId);
     if (perms.staff) {
         html += ui.form(['add', clanId, '{user}'], [['user', 'Añadir miembro', 18]], 'Añadir');
         html += ui.form(['captain', clanId, '{user}'], [['user', 'Asignar capitán', 18]], 'Asignar');
@@ -462,35 +481,38 @@ function renderPage(App, context, result) {
             ui.button('Sí, eliminar', 'delete', result.confirmDelete, 'confirm') + ui.button('Cancelar', 'view', 'clan', result.confirmDelete);
     } else if (view === 'manage') {
         if (staff) html += '<br />' + ui.button('← Volver a clanes', 'view', 'clans');
-        html += renderManagement(App, ui, managedId, access(App, userid, managedId));
+        html += renderManagement(App, ui, managedId, access(App, userid, managedId), result.page);
     } else if (view === 'my') {
         html += '<hr /><b>Mi clan</b><br />' + boxes.card(ownId);
         if (access(App, userid, ownId).lead) html += colorEditor(ui, ownId);
-        html += '<b>Miembros</b><br />' +
-            renderMembers(App, ui, ownId) + ui.button('Abandonar clan', 'leave');
+        let count = Object.keys(clanes.clans[ownId].members).length;
+        let page = pageIndex(result.page, count);
+        html += '<b>Miembros</b><br />' + renderMembers(App, ui, ownId, null, page) +
+            pageLinks(ui, page, count, 'my') + ui.button('Abandonar clan', 'leave');
     } else if (view === 'create') {
         html += '<hr /><b>Crear clan</b>' + ui.createForm();
     } else {
-        html += renderDirectory(App, ui, userid, staff);
+        html += renderDirectory(App, ui, userid, staff, result.page);
     }
     return (html + '</div>').replace(/[\r\n]/g, '');
 }
 
-function renderDirectory(App, ui, userid, staff) {
+function renderDirectory(App, ui, userid, staff, requestedPage) {
     let html = '';
     let clanIds = Object.keys(clanes.clans).sort((a, b) => clanes.clans[b].rating - clanes.clans[a].rating);
     let pending = clanIds.filter(id => has(clanes.clans[id].requests, userid));
-    if (!staff) {
-        clanIds.filter(id => has(clanes.clans[id].invitations, userid)).forEach(id => {
-            html += '<br />Invitación de <b>' + esc(clanLabel(id)) + '</b> ' +
-                ui.button('Aceptar', 'acceptinvite', id) + ui.button('Rechazar', 'declineinvite', id);
-        });
-    }
-
+    let page = pageIndex(requestedPage, clanIds.length);
     html += '<hr /><b>Clanes</b><br />';
     if (!clanIds.length) html += '<i>Todavía no hay clanes.</i><br />';
-    clanIds.forEach(id => {
-        html += boxes.card(id) + '<br />';
+    clanIds.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).forEach(id => {
+        let clan = clanes.clans[id];
+        html += '<b>' + esc(String(clanLabel(id)).slice(0, 80)) + '</b> [' + esc(id) + '] · ' +
+            esc(clan.rating) + ' Pr. · ' + Object.keys(clan.members).length + ' miembros<br />' +
+            '<i>' + esc(String(clan.lema || '').slice(0, 80)) + '</i><br />';
+        if (!staff && has(clan.invitations, userid)) {
+            html += 'Invitación de <b>' + esc(clanLabel(id)) + '</b> ' +
+                ui.button('Aceptar', 'acceptinvite', id) + ui.button('Rechazar', 'declineinvite', id) + '<br />';
+        }
         if (!staff && pending.includes(id)) {
             html += '<small>Solicitud pendiente</small> ' + ui.button('Cancelar solicitud', 'cancel', id);
         } else if (!staff && !pending.length) {
@@ -499,8 +521,7 @@ function renderDirectory(App, ui, userid, staff) {
         if (staff) html += ui.button('Gestionar', 'view', 'clan', id) + ui.button('Publicar ficha', 'publish', id);
         html += '<br />';
     });
-
-    return html;
+    return html + pageLinks(ui, page, clanIds.length, 'clans');
 }
 
 module.exports = {
@@ -524,6 +545,6 @@ module.exports = {
                     clanId: has(clanes.clans, clanId) ? clanId : null };
             }
         }
-        this.send('/sendhtmlpage ' + this.byIdent.id + ', ' + PAGE_ID + ', ' + renderPage(App, this, result), ROOM);
+        return sendPage(this, PAGE_ID, renderPage(App, this, result));
     },
 };
