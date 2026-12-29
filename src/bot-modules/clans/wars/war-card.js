@@ -82,13 +82,19 @@ function render(war, final, linkRoom, displayName, plain) {
     let teamB = esc(war.teamB);
     let mode = war.type === 'lineups' ? 'Clásica' :
         war.type === 'total' ? 'Total' : 'Standard';
+    let rule = '<tr><td colspan="4" style="padding:0;"><hr style="border:0;border-top:1px solid #8a96a3;margin:6px 10px;" /></td></tr>';
     let html = '<table width="100%" cellspacing="0" cellpadding="0" ' +
         'style="border-collapse:collapse;font-size:11.5px;line-height:1.25;">' +
-        '<tbody><tr><td colspan="4" style="padding:6px 10px;text-align:center;background-color:#d9e8f5cc;">' +
-        '<b>' + teamA + ' [' + esc(score.A) + '] vs [' + esc(score.B) + '] ' + teamB + '</b><br />' +
-        esc(mode) + ' · ' + esc(war.format) + '</td></tr>' +
-        '<tr><td colspan="4" style="padding:2px 6px;text-align:center;background-color:#f0f5f8c7;">' +
-        'Verde = Ganó · Rojo = Perdió · Publica tu replay/link y haz clic en tu rival para retarlo</td></tr>';
+        '<tbody>' + rule + '<tr><td colspan="4" style="padding:2px 6px;text-align:center;">' +
+        '<b style="font-size:14px;color:#0b5d1e;">' + teamA + '</b> [' + esc(score.A) + '] vs [' + esc(score.B) + '] ' +
+        '<b style="font-size:14px;color:#0b5d1e;">' + teamB + '</b><br />' +
+        '<span style="font-size:11.5px;color:#222;">' + esc(mode) + ' · ' + esc(war.format) + '</span></td></tr>' + rule;
+    if (!plain) {
+        html += '<tr><td colspan="4" style="padding:2px 6px;text-align:center;">' +
+            '<b style="color:#c62828;">Rojo</b> = Perdió | <b style="color:#0b5d1e;">Verde</b> = Ganó' +
+            '<br /><b style="color:#1b4f72;">¡Asegúrate de publicar el link de tu batalla en el chat!</b>' +
+            '<br /><span style="font-size:11px;color:#222;">(Haz click sobre el nombre del rival para retarlo directamente)</span></td></tr>';
+    }
     if (!war.tourRound) {
         let instructions = war.type === 'lineups' ?
             'Capitanes: ' + esc(war.authA) + ' y ' + esc(war.authB) + ' · Registrar alineaciones: .war reg' :
@@ -109,7 +115,7 @@ function render(war, final, linkRoom, displayName, plain) {
         let padding = plain ? '' : ' style="padding:2px 6px;"';
         html += '<tr><td align="right"' + padding + '>' + left +
             '</td><td align="center"' + padding + '>' + versus +
-            '</td><td' + padding + '>' + right + '</td><td' + padding + '>' +
+            '</td><td align="left"' + padding + '>' + right + '</td><td' + padding + '>' +
             (war.type === 'lineups' ? esc(matchup.tier || matchup.format || (Text.toId(war.format) === 'multitier' ? 'Tier sin asignar' : war.format)) : '') +
             '</td></tr>';
     }
@@ -142,7 +148,7 @@ function render(war, final, linkRoom, displayName, plain) {
         }
         html += '</td></tr>';
     }
-    html = (html + '</tbody></table>').replace(/[\r\n]/g, '');
+    html = (html + rule + '</tbody></table>').replace(/[\r\n]/g, '');
     return plain ? html : stadium(html);
 }
 
